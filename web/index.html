@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100e14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Две Искры" />
+    <title>Две Искры</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/game.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div id="meters" aria-hidden="true">
+      <div class="meter meter-flex">
+        <div class="meter-track">
+          <i class="band" hidden></i>
+          <i class="tick"></i>
+          <i class="fill"></i>
+        </div>
+        <span>Сгибатели</span>
+      </div>
+      <div class="meter meter-ext">
+        <div class="meter-track">
+          <i class="band" hidden></i>
+          <i class="tick"></i>
+          <i class="fill"></i>
+        </div>
+        <span>Разгибатели</span>
+      </div>
+    </div>
+    <main id="app"></main>
+    <p id="vital" aria-live="off"></p>
+    <p id="live" class="sr-only" aria-live="polite"></p>
+    <aside id="emulator" aria-label="Эмулятор двух каналов ЭМГ">
+      <div class="emu-top">
+        <p>Эмулятор протеза · поток 1. Это не кнопки игры.</p>
+        <button id="emu-toggle" type="button">Свернуть</button>
+      </div>
+      <div class="emu-body">
+        <p class="emu-note">Игровое поле слушает только два канала. Панель подменяет сгибатели и разгибатели, пока нет драйвера культи.</p>
+        <div class="emu-sliders">
+          <label>Сгибатели
+            <input id="ch1" type="range" min="0" max="1" step="0.01" value="0" />
+          </label>
+          <label>Разгибатели
+            <input id="ch2" type="range" min="0" max="1" step="0.01" value="0" />
+          </label>
+        </div>
+        <div class="emu-holds">
+          <button id="hold1" type="button" tabindex="-1">Держать сжатие</button>
+          <button id="hold2" type="button" tabindex="-1">Держать раскрытие</button>
+        </div>
+        <label class="emu-effort">Сила клавиш <b id="effort-label">82%</b>
+          <input id="effort" type="range" min="0.2" max="1" step="0.05" value="0.82" />
+        </label>
+        <p class="emu-keys">Клавиши A и L — каналы, на любой раскладке. W и S — сила этих клавиш. Геймпад: LT и RT.</p>
+        <p id="emu-readout">вход 0.00 / 0.00 · тракт 0.00 / 0.00 · Покой</p>
+      </div>
+    </aside>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
