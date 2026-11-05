@@ -1,0 +1,2745 @@
+fileFormatVersion: 2
+guid: db1d1c9c85a621c4e801a724a81c7d17
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5650711285326385116
+    second: spell_4_0
+  - first:
+      213: 3094626659080688419
+    second: spell_4_1
+  - first:
+      213: -4078829106969891488
+    second: spell_4_2
+  - first:
+      213: 8541926870104928980
+    second: spell_4_3
+  - first:
+      213: -5054938962505348232
+    second: spell_4_4
+  - first:
+      213: -8127613062699810615
+    second: spell_4_5
+  - first:
+      213: 5917855301235505417
+    second: spell_4_6
+  - first:
+      213: -154747203176828284
+    second: spell_4_7
+  - first:
+      213: 3815087792031468824
+    second: spell_4_8
+  - first:
+      213: 1186596325597951385
+    second: spell_4_9
+  - first:
+      213: 4477654961574118211
+    second: spell_4_10
+  - first:
+      213: -457221157171734090
+    second: spell_4_11
+  - first:
+      213: -2020900402453488554
+    second: spell_4_12
+  - first:
+      213: -7790180331247012794
+    second: spell_4_13
+  - first:
+      213: -8324108000726850569
+    second: spell_4_14
+  - first:
+      213: 4439868457768904583
+    second: spell_4_15
+  - first:
+      213: -7994040486111247289
+    second: spell_4_16
+  - first:
+      213: 6278979460521174134
+    second: spell_4_17
+  - first:
+      213: 2419171192562295708
+    second: spell_4_18
+  - first:
+      213: -3283392286155539408
+    second: spell_4_19
+  - first:
+      213: -2870998423132663193
+    second: spell_4_20
+  - first:
+      213: 8954725558352267774
+    second: spell_4_21
+  - first:
+      213: -6718030887880803083
+    second: spell_4_22
+  - first:
+      213: 1726820110998149354
+    second: spell_4_23
+  - first:
+      213: 3523023496491119134
+    second: spell_4_24
+  - first:
+      213: 5230735612252716753
+    second: spell_4_25
+  - first:
+      213: 8930148720726335588
+    second: spell_4_26
+  - first:
+      213: 8453419093019971585
+    second: spell_4_27
+  - first:
+      213: -2287963864117569190
+    second: spell_4_28
+  - first:
+      213: -8345635227178495393
+    second: spell_4_29
+  - first:
+      213: -232394149862621323
+    second: spell_4_30
+  - first:
+      213: 1585470492883677103
+    second: spell_4_31
+  - first:
+      213: 6071331034375658487
+    second: spell_4_32
+  - first:
+      213: -2676687131014607663
+    second: spell_4_33
+  - first:
+      213: -482280961069254780
+    second: spell_4_34
+  - first:
+      213: 1593080746016719
+    second: spell_4_35
+  - first:
+      213: 8837773146112939987
+    second: spell_4_36
+  - first:
+      213: -5729098004508187969
+    second: spell_4_37
+  - first:
+      213: -3696497080743425030
+    second: spell_4_38
+  - first:
+      213: 537285049646792422
+    second: spell_4_39
+  - first:
+      213: -6505090956201915754
+    second: spell_4_40
+  - first:
+      213: 4948945772248762076
+    second: spell_4_41
+  - first:
+      213: -8483695339028604081
+    second: spell_4_42
+  - first:
+      213: -8405642616963043120
+    second: spell_4_43
+  - first:
+      213: -2703922284347830103
+    second: spell_4_44
+  - first:
+      213: -8781461614579941946
+    second: spell_4_45
+  - first:
+      213: -8951510275419454195
+    second: spell_4_46
+  - first:
+      213: -1876835135584510158
+    second: spell_4_47
+  - first:
+      213: 8471573514793524222
+    second: spell_4_48
+  - first:
+      213: 4499648559947099998
+    second: spell_4_49
+  - first:
+      213: 6384231148033501680
+    second: spell_4_50
+  - first:
+      213: -1657528788433620197
+    second: spell_4_51
+  - first:
+      213: 1183445915116170868
+    second: spell_4_52
+  - first:
+      213: -6967377935027378478
+    second: spell_4_53
+  - first:
+      213: -2422138686055766936
+    second: spell_4_54
+  - first:
+      213: 6935690532565066822
+    second: spell_4_55
+  - first:
+      213: 4640704106095529724
+    second: spell_4_56
+  - first:
+      213: 3714370591440649473
+    second: spell_4_57
+  - first:
+      213: 8093793421676946044
+    second: spell_4_58
+  - first:
+      213: -8577992315125340417
+    second: spell_4_59
+  - first:
+      213: 5624218352309612006
+    second: spell_4_60
+  - first:
+      213: -836964921451635721
+    second: spell_4_61
+  - first:
+      213: -7052120642303682536
+    second: spell_4_62
+  - first:
+      213: 8994511125645910404
+    second: spell_4_63
+  - first:
+      213: -3634092841695537142
+    second: spell_4_64
+  - first:
+      213: 3961787868216687906
+    second: spell_4_65
+  - first:
+      213: -4164444152899336167
+    second: spell_4_66
+  - first:
+      213: -3066591359503041812
+    second: spell_4_67
+  - first:
+      213: 7063024880513280064
+    second: spell_4_68
+  - first:
+      213: 6996888099164753826
+    second: spell_4_69
+  - first:
+      213: -3704754368623404659
+    second: spell_4_70
+  - first:
+      213: -554406825956425225
+    second: spell_4_71
+  - first:
+      213: -4826563668661018091
+    second: spell_4_72
+  - first:
+      213: -7557258772163345732
+    second: spell_4_73
+  - first:
+      213: 392310446052155575
+    second: spell_4_74
+  - first:
+      213: -1610946383349623765
+    second: spell_4_75
+  - first:
+      213: 3389795919556859892
+    second: spell_4_76
+  - first:
+      213: -4987853395999493613
+    second: spell_4_77
+  - first:
+      213: -5344888032640377696
+    second: spell_4_78
+  - first:
+      213: 1192193138466825968
+    second: spell_4_79
+  - first:
+      213: 8316146013044749288
+    second: spell_4_80
+  - first:
+      213: -8684884406206222403
+    second: spell_4_81
+  - first:
+      213: 1814116573481764096
+    second: spell_4_82
+  - first:
+      213: 8419193672790277779
+    second: spell_4_83
+  - first:
+      213: -7031428615796915798
+    second: spell_4_84
+  - first:
+      213: 8360345959486668773
+    second: spell_4_85
+  - first:
+      213: 4926420600343864209
+    second: spell_4_86
+  - first:
+      213: 1556026929348479507
+    second: spell_4_87
+  - first:
+      213: 2208022984141750815
+    second: spell_4_88
+  - first:
+      213: -3458674252438753659
+    second: spell_4_89
+  - first:
+      213: 8568586635801404655
+    second: spell_4_90
+  - first:
+      213: -4256327341129752381
+    second: spell_4_91
+  - first:
+      213: 7958142840478377919
+    second: spell_4_92
+  - first:
+      213: 8980240672623489330
+    second: spell_4_93
+  - first:
+      213: -3317752930311732743
+    second: spell_4_94
+  - first:
+      213: 4845222140360898763
+    second: spell_4_95
+  - first:
+      213: 1867722384105988871
+    second: spell_4_96
+  - first:
+      213: 4247797099360452579
+    second: spell_4_97
+  - first:
+      213: -488377268205087828
+    second: spell_4_98
+  - first:
+      213: 9107811932584495078
+    second: spell_4_99
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: spell_4_0
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 859
+        width: 221
+        height: 341
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdf8b2aa9fb5b6e40800000000000000
+      internalID: 5650711285326385116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_1
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 31
+        width: 1040
+        height: 1195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32355f6ec8252fa20800000000000000
+      internalID: 3094626659080688419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_2
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 996
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06d298ba9861567c0800000000000000
+      internalID: -4078829106969891488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_3
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 970
+        width: 9
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d2f7f53b350b8670800000000000000
+      internalID: 8541926870104928980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 980
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b469abbcf39d9b0800000000000000
+      internalID: -5054938962505348232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_5
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 964
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c004fd3bfae43f80800000000000000
+      internalID: -8127613062699810615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_6
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 978
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 909fd46da02702250800000000000000
+      internalID: 5917855301235505417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_7
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 915
+        width: 51
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 482f8a41d3a3addf0800000000000000
+      internalID: -154747203176828284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_8
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 953
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81d07f6322ae1f430800000000000000
+      internalID: 3815087792031468824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_9
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 947
+        width: 56
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 995bc0f3213a77010800000000000000
+      internalID: 1186596325597951385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_10
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 947
+        width: 29
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3430463c673d32e30800000000000000
+      internalID: 4477654961574118211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_11
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 962
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b95cfea7cf97a9f0800000000000000
+      internalID: -457221157171734090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_12
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 861
+        width: 42
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65cd0598ac154f3e0800000000000000
+      internalID: -2020900402453488554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_13
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 896
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64479cb4348b3e390800000000000000
+      internalID: -7790180331247012794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_14
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 867
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f360b850e3da7c80800000000000000
+      internalID: -8324108000726850569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_15
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 288
+        width: 796
+        height: 569
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 787e6c2c6d49d9d30800000000000000
+      internalID: 4439868457768904583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_16
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 803
+        width: 59
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7448f3938867f0190800000000000000
+      internalID: -7994040486111247289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_17
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 853
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 674a6584d8a632750800000000000000
+      internalID: 6278979460521174134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_18
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 698
+        width: 98
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c93a88fd16f929120800000000000000
+      internalID: 2419171192562295708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_19
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 762
+        width: 45
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cf075ac1c0f62d0800000000000000
+      internalID: -3283392286155539408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_20
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 803
+        width: 48
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7629876352a2828d0800000000000000
+      internalID: -2870998423132663193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_21
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 787
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef9c2be7373954c70800000000000000
+      internalID: 8954725558352267774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_22
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 771
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fc33c94082c4c2a0800000000000000
+      internalID: -6718030887880803083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_23
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 722
+        width: 80
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae89b0bedb5e6f710800000000000000
+      internalID: 1726820110998149354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_24
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 755
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1235bb443b44e030800000000000000
+      internalID: 3523023496491119134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_25
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 769
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1defe42635e479840800000000000000
+      internalID: 5230735612252716753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_26
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 740
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4606d4292f24eeb70800000000000000
+      internalID: 8930148720726335588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_27
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 740
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 100d5f080e3905570800000000000000
+      internalID: 8453419093019971585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_28
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 706
+        width: 48
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a59975cdcf48f30e0800000000000000
+      internalID: -2287963864117569190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_29
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 722
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f521a0b5af85e2c80800000000000000
+      internalID: -8345635227178495393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_30
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 720
+        width: 86
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57f3f8180ce56ccf0800000000000000
+      internalID: -232394149862621323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_31
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 724
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fafe13a5309b00610800000000000000
+      internalID: 1585470492883677103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_32
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 690
+        width: 28
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb14c19863b14450800000000000000
+      internalID: 6071331034375658487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_33
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 688
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dcc30d6c3f7adad0800000000000000
+      internalID: -2676687131014607663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_34
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 705
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 487788965089e49f0800000000000000
+      internalID: -482280961069254780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_35
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 688
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcff6f306e8a50000800000000000000
+      internalID: 1593080746016719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_36
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 703
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d75c831ad316aa70800000000000000
+      internalID: 8837773146112939987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_37
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 698
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb2e3ed08b72e70b0800000000000000
+      internalID: -5729098004508187969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_38
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 636
+        width: 40
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afb050d6d7763bcc0800000000000000
+      internalID: -3696497080743425030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_39
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 694
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ee335fe7e1d47700800000000000000
+      internalID: 537285049646792422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_40
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 694
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69a8af3ad3649b5a0800000000000000
+      internalID: -6505090956201915754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_41
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 644
+        width: 10
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd60f8f85ff2ea440800000000000000
+      internalID: 4948945772248762076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_42
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 631
+        width: 53
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4b1096a90cd34a80800000000000000
+      internalID: -8483695339028604081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_43
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 602
+        width: 38
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d0780b2398295b80800000000000000
+      internalID: -8405642616963043120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_44
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 674
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a05f25220db97ad0800000000000000
+      internalID: -2703922284347830103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_45
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 656
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cdfb3e003bf12680800000000000000
+      internalID: -8781461614579941946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_46
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 664
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d054d56e4d8d5c380800000000000000
+      internalID: -8951510275419454195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_47
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 596
+        width: 62
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f5389536424f5e0800000000000000
+      internalID: -1876835135584510158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_48
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 626
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb10e53a33119570800000000000000
+      internalID: 8471573514793524222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_49
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 620
+        width: 19
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5faebd6686f17e30800000000000000
+      internalID: 4499648559947099998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_50
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 618
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f9658e6768599850800000000000000
+      internalID: 6384231148033501680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_51
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 616
+        width: 32
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b133e6059564ff8e0800000000000000
+      internalID: -1657528788433620197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_52
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 622
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47ee2652ac17c6010800000000000000
+      internalID: 1183445915116170868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_53
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 583
+        width: 20
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d66ccecea6ee4f90800000000000000
+      internalID: -6967377935027378478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_54
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 612
+        width: 16
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8642ae4b2b5d26ed0800000000000000
+      internalID: -2422138686055766936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_55
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 562
+        width: 47
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 644a491eac5804060800000000000000
+      internalID: 6935690532565066822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_56
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 567
+        width: 13
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfe45870cc7176040800000000000000
+      internalID: 4640704106095529724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_57
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 542
+        width: 34
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10d3af29f581c8330800000000000000
+      internalID: 3714370591440649473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_58
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 529
+        width: 91
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c72a278fb3ee25070800000000000000
+      internalID: 8093793421676946044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_59
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 578
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff66ce20079d4f880800000000000000
+      internalID: -8577992315125340417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_60
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 578
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6eda5a40bcc3d0e40800000000000000
+      internalID: 5624218352309612006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_61
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 529
+        width: 27
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb996f96d08264f0800000000000000
+      internalID: -836964921451635721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_62
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 537
+        width: 13
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8181a4ab3a5d12e90800000000000000
+      internalID: -7052120642303682536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_63
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 552
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4816c6cb63ce2dc70800000000000000
+      internalID: 8994511125645910404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_64
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 560
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0892f190db119dc0800000000000000
+      internalID: -3634092841695537142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_65
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 553
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22df18063191bf630800000000000000
+      internalID: 3961787868216687906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_66
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 425
+        width: 80
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9188b7b6b1ce436c0800000000000000
+      internalID: -4164444152899336167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_67
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 439
+        width: 21
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceaf981f7674175d0800000000000000
+      internalID: -3066591359503041812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_68
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 423
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0486db215b7e40260800000000000000
+      internalID: 7063024880513280064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_69
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 431
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2af8fd3b7a0f91160800000000000000
+      internalID: 6996888099164753826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_70
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 457
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d891026c781169cc0800000000000000
+      internalID: -3704754368623404659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_71
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 417
+        width: 74
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f1c0dddde95e48f0800000000000000
+      internalID: -554406825956425225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_72
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 421
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51267a36ae9940db0800000000000000
+      internalID: -4826563668661018091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_73
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 484
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2cf71df293f1790800000000000000
+      internalID: -7557258772163345732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_74
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 417
+        width: 18
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b02d9aa544c17500800000000000000
+      internalID: 392310446052155575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_75
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 487
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b24de3cacc4c4a9e0800000000000000
+      internalID: -1610946383349623765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_76
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 466
+        width: 45
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f7514ecd69fa0f20800000000000000
+      internalID: 3389795919556859892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_77
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 403
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31279bb53c597cab0800000000000000
+      internalID: -4987853395999493613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_78
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 399
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0acdb3a17a423d5b0800000000000000
+      internalID: -5344888032640377696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_79
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 415
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f629f9c7558b8010800000000000000
+      internalID: 1192193138466825968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_80
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 408
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e330dfecb2e86370800000000000000
+      internalID: 8316146013044749288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_81
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 400
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbfafb4a5a7197780800000000000000
+      internalID: -8684884406206222403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_82
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 395
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 005878779690d2910800000000000000
+      internalID: 1814116573481764096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_83
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 383
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39e71e1e90cf6d470800000000000000
+      internalID: 8419193672790277779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_84
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 375
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa188e39de85b6e90800000000000000
+      internalID: -7031428615796915798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_85
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 353
+        width: 76
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef339aea5ae50470800000000000000
+      internalID: 8360345959486668773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_86
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 401
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 193a9a94f692e5440800000000000000
+      internalID: 4926420600343864209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_87
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 383
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31a02c08f3e189510800000000000000
+      internalID: 1556026929348479507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_88
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 385
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12caa9943974ae10800000000000000
+      internalID: 2208022984141750815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_89
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 367
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58e299d97125000d0800000000000000
+      internalID: -3458674252438753659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_90
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 381
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe42a1e952cb9e670800000000000000
+      internalID: 8568586635801404655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_91
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 385
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c0ad2095dc7ee4c0800000000000000
+      internalID: -4256327341129752381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_92
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 363
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb72886dfb0017e60800000000000000
+      internalID: 7958142840478377919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_93
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 371
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 231fc39ff4930ac70800000000000000
+      internalID: 8980240672623489330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_94
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 356
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f10240c949f4f1d0800000000000000
+      internalID: -3317752930311732743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_95
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 352
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc8b1169ddfad3340800000000000000
+      internalID: 4845222140360898763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_96
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 359
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 703eeabdc9b7be910800000000000000
+      internalID: 1867722384105988871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_97
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 351
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ef7051c4f433fa30800000000000000
+      internalID: 4247797099360452579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_98
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 357
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca3924c467fe839f0800000000000000
+      internalID: -488377268205087828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spell_4_99
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 337
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e743ca82b2756e70800000000000000
+      internalID: 9107811932584495078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      spell_4_0: 5650711285326385116
+      spell_4_1: 3094626659080688419
+      spell_4_10: 4477654961574118211
+      spell_4_11: -457221157171734090
+      spell_4_12: -2020900402453488554
+      spell_4_13: -7790180331247012794
+      spell_4_14: -8324108000726850569
+      spell_4_15: 4439868457768904583
+      spell_4_16: -7994040486111247289
+      spell_4_17: 6278979460521174134
+      spell_4_18: 2419171192562295708
+      spell_4_19: -3283392286155539408
+      spell_4_2: -4078829106969891488
+      spell_4_20: -2870998423132663193
+      spell_4_21: 8954725558352267774
+      spell_4_22: -6718030887880803083
+      spell_4_23: 1726820110998149354
+      spell_4_24: 3523023496491119134
+      spell_4_25: 5230735612252716753
+      spell_4_26: 8930148720726335588
+      spell_4_27: 8453419093019971585
+      spell_4_28: -2287963864117569190
+      spell_4_29: -8345635227178495393
+      spell_4_3: 8541926870104928980
+      spell_4_30: -232394149862621323
+      spell_4_31: 1585470492883677103
+      spell_4_32: 6071331034375658487
+      spell_4_33: -2676687131014607663
+      spell_4_34: -482280961069254780
+      spell_4_35: 1593080746016719
+      spell_4_36: 8837773146112939987
+      spell_4_37: -5729098004508187969
+      spell_4_38: -3696497080743425030
+      spell_4_39: 537285049646792422
+      spell_4_4: -5054938962505348232
+      spell_4_40: -6505090956201915754
+      spell_4_41: 4948945772248762076
+      spell_4_42: -8483695339028604081
+      spell_4_43: -8405642616963043120
+      spell_4_44: -2703922284347830103
+      spell_4_45: -8781461614579941946
+      spell_4_46: -8951510275419454195
+      spell_4_47: -1876835135584510158
+      spell_4_48: 8471573514793524222
+      spell_4_49: 4499648559947099998
+      spell_4_5: -8127613062699810615
+      spell_4_50: 6384231148033501680
+      spell_4_51: -1657528788433620197
+      spell_4_52: 1183445915116170868
+      spell_4_53: -6967377935027378478
+      spell_4_54: -2422138686055766936
+      spell_4_55: 6935690532565066822
+      spell_4_56: 4640704106095529724
+      spell_4_57: 3714370591440649473
+      spell_4_58: 8093793421676946044
+      spell_4_59: -8577992315125340417
+      spell_4_6: 5917855301235505417
+      spell_4_60: 5624218352309612006
+      spell_4_61: -836964921451635721
+      spell_4_62: -7052120642303682536
+      spell_4_63: 8994511125645910404
+      spell_4_64: -3634092841695537142
+      spell_4_65: 3961787868216687906
+      spell_4_66: -4164444152899336167
+      spell_4_67: -3066591359503041812
+      spell_4_68: 7063024880513280064
+      spell_4_69: 6996888099164753826
+      spell_4_7: -154747203176828284
+      spell_4_70: -3704754368623404659
+      spell_4_71: -554406825956425225
+      spell_4_72: -4826563668661018091
+      spell_4_73: -7557258772163345732
+      spell_4_74: 392310446052155575
+      spell_4_75: -1610946383349623765
+      spell_4_76: 3389795919556859892
+      spell_4_77: -4987853395999493613
+      spell_4_78: -5344888032640377696
+      spell_4_79: 1192193138466825968
+      spell_4_8: 3815087792031468824
+      spell_4_80: 8316146013044749288
+      spell_4_81: -8684884406206222403
+      spell_4_82: 1814116573481764096
+      spell_4_83: 8419193672790277779
+      spell_4_84: -7031428615796915798
+      spell_4_85: 8360345959486668773
+      spell_4_86: 4926420600343864209
+      spell_4_87: 1556026929348479507
+      spell_4_88: 2208022984141750815
+      spell_4_89: -3458674252438753659
+      spell_4_9: 1186596325597951385
+      spell_4_90: 8568586635801404655
+      spell_4_91: -4256327341129752381
+      spell_4_92: 7958142840478377919
+      spell_4_93: 8980240672623489330
+      spell_4_94: -3317752930311732743
+      spell_4_95: 4845222140360898763
+      spell_4_96: 1867722384105988871
+      spell_4_97: 4247797099360452579
+      spell_4_98: -488377268205087828
+      spell_4_99: 9107811932584495078
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,38 @@
+# Unity generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Builds and local editor install (never commit the ~15 GB Unity editor copy)
+[Bb]uild/
+[Bb]uilds/
+UnityBuild/
+
+# IDE / generated project files
+.vs/
+.gradle/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Crash / player leftovers
+*.apk
+*.aab
+sysinfo.txt
+crashlytics-buildid.txt
