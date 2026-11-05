@@ -14,8 +14,10 @@ UnityBuild/
 
 # IDE / generated project files
 .vs/
+.idea/
 .gradle/
 ExportedObj/
+*.tmp
 *.csproj
 *.unityproj
 *.sln
@@ -32,6 +34,7 @@ ExportedObj/
 *.VC.db
 
 # Crash / player leftovers
+CrashReports/
 *.apk
 *.aab
 sysinfo.txt
