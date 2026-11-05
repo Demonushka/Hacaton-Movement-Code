@@ -39,3 +39,9 @@ CrashReports/
 *.aab
 sysinfo.txt
 crashlytics-buildid.txt
+
+# Web/server leftovers already in the remote repo
+__pycache__/
+*.pyc
+server/data/
+.DS_Store
