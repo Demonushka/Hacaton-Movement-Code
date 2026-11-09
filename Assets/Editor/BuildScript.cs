@@ -5,17 +5,22 @@ using UnityEngine;
 
 public static class BuildScript
 {
-    public const string ApkPath = @"C:\Users\danii\Hacaton\Builds\TriTropy.apk";
+    public const string ApkPath = @"C:\Users\danii\Hacaton\Builds\Android\TriTropy.apk";
 
     public static void BuildAndroid()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
         EditorUserBuildSettings.buildAppBundle = false;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.DefaultCompany.TriTropy");
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.Tritropy.TriTropy");
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = false;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+        PlayerSettings.allowedAutorotateToLandscapeRight = true;
 
         var options = new BuildPlayerOptions
         {
