@@ -10,8 +10,8 @@
                 <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
                 <ui:VisualElement class="card-well">
                     <ui:Label text="—  ·  —" class="kicker" />
-                    <ui:Label text="Три тропы" class="title" />
-                    <ui:Label text="Одна здоровая рука&#10;и два канала протеза" class="subtitle" />
+                    <ui:Label name="menu-title" text="Aetheria" class="title" />
+                    <ui:VisualElement class="title-gap" picking-mode="Ignore" />
                     <ui:VisualElement class="rule" picking-mode="Ignore" />
                     <ui:Button name="new-game" text="Играть" class="shell-button shell-button-primary" />
                     <ui:Button name="settings" text="Настройки" class="shell-button" />

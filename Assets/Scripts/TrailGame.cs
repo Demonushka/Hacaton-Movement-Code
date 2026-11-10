@@ -1227,7 +1227,7 @@ public sealed class TrailGame : MonoBehaviour
 			bool bookOpen = alchemyBook != null && alchemyBook.IsOpen;
 			bool shelfOpenNow = alchemyShelf != null && alchemyShelf.IsOpen;
 			bool labTools = mode == Mode.Alchemy && !GameLocked && !bookOpen && !shelfOpenNow && !rewardCard;
-			labToolsBlend = Mathf.MoveTowards(labToolsBlend, (labTools && labToolsOpen) ? 1f : 0f, dt * 5.5f);
+			labToolsBlend = Mathf.MoveTowards(labToolsBlend, (labTools && labToolsOpen) ? 1f : 0f, dt * 4.2f);
 			if (labToolsToggle != null)
 			{
 				labToolsToggle.gameObject.SetActive(labTools);
@@ -3078,7 +3078,7 @@ public sealed class TrailGame : MonoBehaviour
 		case Mode.Help:
 		case Mode.Victory:
 		case Mode.AlchemyPick:
-			PlayLoop("hearth");
+			ShowMenuBack();
 			break;
 		case Mode.Rope:
 		case Mode.Vine:
@@ -5240,6 +5240,66 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
+	private void ShowMenuBack()
+	{
+		Texture2D texture2D = Resources.Load<Texture2D>("Art/courtyard");
+		if (texture2D == null)
+		{
+			PlayLoop("hearth");
+			return;
+		}
+		if (currentLoop == "courtyard" && backdrop != null && backdrop.texture == texture2D)
+		{
+			return;
+		}
+		if (canyonMist != null)
+		{
+			canyonMist.gameObject.SetActive(false);
+		}
+		if (player != null)
+		{
+			player.Stop();
+			player.clip = null;
+			player.targetTexture = null;
+		}
+		if (rt != null)
+		{
+			rt.Release();
+			UnityEngine.Object.Destroy(rt);
+			rt = null;
+		}
+		currentLoop = "courtyard";
+		texture2D.wrapMode = TextureWrapMode.Clamp;
+		texture2D.filterMode = FilterMode.Bilinear;
+		backdrop.texture = texture2D;
+		backdrop.color = Color.white;
+		backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
+		if (fitter != null)
+		{
+			fitter.aspectRatio = (float)texture2D.width / Mathf.Max(1, texture2D.height);
+			fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+		}
+		if (plate != null)
+		{
+			plate.color = PlateOf("hearth");
+		}
+		TickMenuBack();
+	}
+
+	private void TickMenuBack()
+	{
+		if (currentLoop != "courtyard" || backdrop == null)
+		{
+			return;
+		}
+		float t = Time.unscaledTime;
+		float zoom = 0.86f + Mathf.Sin(t * 0.09f) * 0.03f;
+		float x = (1f - zoom) * (0.5f + 0.45f * Mathf.Sin(t * 0.055f));
+		float y = (1f - zoom) * (0.5f + 0.32f * Mathf.Sin(t * 0.07f + 1.1f));
+		backdrop.uvRect = new Rect(x, y, zoom, zoom);
+		backdrop.color = Color.white;
+	}
+
 	private void ShowCanyon()
 	{
 		Texture2D texture2D = Resources.Load<Texture2D>("Art/agility_canyon");
@@ -5314,6 +5374,11 @@ public sealed class TrailGame : MonoBehaviour
 		if (currentLoop == "canyon")
 		{
 			TickCanyon();
+			return;
+		}
+		if (currentLoop == "courtyard")
+		{
+			TickMenuBack();
 			return;
 		}
 		if (!(player == null) && !(player.clip == null) && !(backdrop == null))
@@ -5850,8 +5915,20 @@ public sealed class TrailGame : MonoBehaviour
 		Color color = new Color(0.95f, 0.84f, 0.58f, 1f);
 		Color color2 = new Color(0.97f, 0.92f, 0.82f, 0.94f);
 		PinMenuLine(UiKit.Label(menuPage.transform, "—  ·  —", 22, TextAnchor.MiddleCenter, color), 1);
-		PinMenuLine(UiKit.Label(menuPage.transform, "Три тропы", 40, TextAnchor.MiddleCenter, color), 1);
-		PinMenuLine(UiKit.Label(menuPage.transform, "Одна здоровая рука\nи два канала протеза", 22, TextAnchor.MiddleCenter, color2), 2);
+		TMP_Text menuTitle = UiKit.Label(menuPage.transform, "Aetheria", 56, TextAnchor.MiddleCenter, color);
+		PinMenuLine(menuTitle, 1);
+		Outline titleGlow = menuTitle.gameObject.AddComponent<Outline>();
+		titleGlow.effectColor = new Color(0.95f, 0.84f, 0.52f, 0.55f);
+		titleGlow.effectDistance = new Vector2(2.5f, -2.5f);
+		Shadow titleBloom = menuTitle.gameObject.AddComponent<Shadow>();
+		titleBloom.effectColor = new Color(0.89f, 0.7f, 0.28f, 0.4f);
+		titleBloom.effectDistance = new Vector2(0f, 0f);
+		GameObject titleGap = new GameObject("TitleGap", typeof(RectTransform), typeof(LayoutElement));
+		titleGap.transform.SetParent(menuPage.transform, worldPositionStays: false);
+		LayoutElement gap = titleGap.GetComponent<LayoutElement>();
+		gap.minHeight = 88f;
+		gap.preferredHeight = 88f;
+		gap.flexibleHeight = 0f;
 		MenuRule(menuPage.transform);
 		Button button4 = UiKit.Button(menuPage.transform, "Играть", StartNew, 28, 72f);
 		playLabel = button4.GetComponentInChildren<TMP_Text>();

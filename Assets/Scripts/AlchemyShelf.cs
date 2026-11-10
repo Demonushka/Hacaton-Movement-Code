@@ -14,6 +14,14 @@ public sealed class AlchemyShelf : MonoBehaviour
 
 	private const float Aspect = 819f / 545f;
 
+	private const float IconSize = 136f;
+
+	private const float OpenTime = 0.22f;
+
+	private const float CloseTime = 0.18f;
+
+	private const float IconX = -276f;
+
 	private static readonly float[] SlotX = { 0.1512f, 0.2965f, 0.4381f, 0.5785f, 0.7238f };
 
 	private RectTransform icon;
@@ -124,7 +132,7 @@ public sealed class AlchemyShelf : MonoBehaviour
 		}
 	}
 
-	public void PlaceDock(float reveal, float shownX = -260f)
+	public void PlaceDock(float reveal, float shownX = IconX)
 	{
 		if (icon == null)
 		{
@@ -133,17 +141,17 @@ public sealed class AlchemyShelf : MonoBehaviour
 		icon.anchorMin = new Vector2(1f, 0f);
 		icon.anchorMax = new Vector2(1f, 0f);
 		icon.pivot = new Vector2(1f, 0f);
-		icon.sizeDelta = new Vector2(108f, 108f);
-		icon.anchoredPosition = new Vector2(Mathf.Lerp(28f, shownX, reveal), 16f);
-		icon.localScale = Vector3.one;
+		icon.sizeDelta = new Vector2(IconSize, IconSize);
+		icon.anchoredPosition = new Vector2(shownX, 16f);
+		float fade = Smooth(Mathf.Clamp01(reveal));
 		CanvasGroup group = icon.GetComponent<CanvasGroup>();
 		if (group == null)
 		{
 			group = icon.gameObject.AddComponent<CanvasGroup>();
 		}
-		group.alpha = reveal;
-		group.blocksRaycasts = reveal > 0.55f;
-		group.interactable = reveal > 0.55f;
+		group.alpha = fade;
+		group.blocksRaycasts = fade > 0.55f;
+		group.interactable = fade > 0.55f;
 	}
 
 	public void Tick(float dt)
@@ -157,12 +165,17 @@ public sealed class AlchemyShelf : MonoBehaviour
 		{
 			return;
 		}
-		anim += dt / (motion == Motion.Open ? 0.4f : 0.32f);
+		anim += dt / (motion == Motion.Open ? OpenTime : CloseTime);
 		float u = Mathf.Clamp01(anim);
-		float shownScale = motion == Motion.Open ? Smooth(u) : 1f - Smooth(u);
+		float shownFade = motion == Motion.Open ? Smooth(u) : 1f - Smooth(u);
 		if (board != null)
 		{
-			board.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, shownScale);
+			board.localScale = Vector3.one;
+		}
+		CanvasGroup fade = OverlayFade();
+		if (fade != null)
+		{
+			fade.alpha = shownFade;
 		}
 		if (dim != null)
 		{
@@ -203,7 +216,12 @@ public sealed class AlchemyShelf : MonoBehaviour
 		anim = 0f;
 		if (board != null)
 		{
-			board.localScale = Vector3.one * 0.84f;
+			board.localScale = Vector3.one;
+		}
+		CanvasGroup fade = OverlayFade();
+		if (fade != null)
+		{
+			fade.alpha = 0f;
 		}
 		if (icon != null)
 		{
@@ -219,6 +237,20 @@ public sealed class AlchemyShelf : MonoBehaviour
 			motion = Motion.Close;
 			anim = 0f;
 		}
+	}
+
+	private CanvasGroup OverlayFade()
+	{
+		if (overlay == null)
+		{
+			return null;
+		}
+		CanvasGroup group = overlay.GetComponent<CanvasGroup>();
+		if (group == null)
+		{
+			group = overlay.gameObject.AddComponent<CanvasGroup>();
+		}
+		return group;
 	}
 
 	public void Dismiss()
@@ -302,7 +334,7 @@ public sealed class AlchemyShelf : MonoBehaviour
 
 	private RectTransform MakeIcon(Transform canvas, Sprite shelf)
 	{
-		Button button = UiKit.RoundIcon(canvas, shelf, Open, 108f, Color.white);
+		Button button = UiKit.RoundIcon(canvas, shelf, Open, IconSize, Color.white);
 		button.gameObject.name = "Shelf Icon";
 		button.navigation = new Navigation { mode = Navigation.Mode.None };
 		LayoutElement layout = button.GetComponent<LayoutElement>();
@@ -314,8 +346,8 @@ public sealed class AlchemyShelf : MonoBehaviour
 		rect.anchorMin = new Vector2(1f, 0f);
 		rect.anchorMax = new Vector2(1f, 0f);
 		rect.pivot = new Vector2(1f, 0f);
-		rect.anchoredPosition = new Vector2(-260f, 16f);
-		rect.sizeDelta = new Vector2(108f, 108f);
+		rect.anchoredPosition = new Vector2(IconX, 16f);
+		rect.sizeDelta = new Vector2(IconSize, IconSize);
 		rect.localScale = Vector3.one;
 		UiKit.EmphasizeCircle(button);
 		button.gameObject.AddComponent<BookIconPress>();
@@ -347,6 +379,6 @@ public sealed class AlchemyShelf : MonoBehaviour
 	private static float Smooth(float u)
 	{
 		float t = Mathf.Clamp01(u);
-		return t * t * (3f - 2f * t);
+		return t * t * t * (t * (t * 6f - 15f) + 10f);
 	}
 }

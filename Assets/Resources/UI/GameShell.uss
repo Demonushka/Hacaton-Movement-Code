@@ -332,13 +332,19 @@
 }
 
 .menu-root .title {
-    font-size: 96px;
-    margin-bottom: 12px;
+    font-size: 124px;
+    margin-top: 4px;
+    margin-bottom: 0;
+    color: #FFE7A8;
+    -unity-text-outline-width: 0.6px;
+    -unity-text-outline-color: rgba(240, 213, 139, 0.7);
+    text-shadow: 0 0 22px rgba(240, 213, 139, 0.55);
 }
 
-.menu-root .subtitle {
-    font-size: 26px;
-    margin-bottom: 14px;
+.menu-root .title-gap {
+    height: 96px;
+    min-height: 96px;
+    flex-shrink: 0;
 }
 
 .menu-root .rule {
@@ -671,10 +677,11 @@
 
 .handbook-column {
     width: 84%;
-    min-width: 72%;
-    max-width: none;
+    min-width: 0;
+    max-width: 92%;
     height: 92%;
     min-height: 72%;
+    overflow: hidden;
     background-color: rgba(28, 20, 16, 0.96);
     border-width: 2px;
     border-color: rgba(214, 166, 77, 0.55);
@@ -732,15 +739,36 @@
 
 .handbook-scroll {
     flex-grow: 1;
+    min-width: 0;
     min-height: 58%;
     margin-bottom: 10px;
     background-color: rgba(18, 12, 10, 0.35);
     border-width: 0;
     border-radius: 12px;
     padding: 4px;
+    overflow: hidden;
+}
+
+.handbook-scroll > .unity-scroll-view__content-viewport {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.handbook-scroll .unity-scroll-view__content-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    align-items: stretch;
+    padding-right: 10px;
 }
 
 .handbook-aspect {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    align-self: stretch;
+    flex-shrink: 0;
+    overflow: hidden;
     background-color: rgba(49, 35, 26, 0.94);
     border-width: 2px;
     border-color: rgba(214, 166, 77, 0.4);
@@ -753,22 +781,32 @@
     padding-right: 18px;
     margin-top: 8px;
     margin-bottom: 12px;
-    margin-left: 6px;
-    margin-right: 6px;
+    margin-left: 0;
+    margin-right: 0;
 }
 
 .handbook-head {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
     font-size: 36px;
     color: #F0D58B;
     -unity-font-style: bold;
     white-space: normal;
     margin-top: 14px;
     margin-bottom: 6px;
-    margin-left: 6px;
+    margin-left: 0;
     padding-left: 8px;
 }
 
 .handbook-body {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
     font-size: 32px;
     color: #F4E8CC;
     white-space: normal;
@@ -776,6 +814,11 @@
 }
 
 .handbook-item {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
     font-size: 32px;
     color: #FFF6E0;
     white-space: normal;

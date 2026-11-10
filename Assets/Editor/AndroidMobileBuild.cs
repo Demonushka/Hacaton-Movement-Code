@@ -73,6 +73,6 @@ public static class AndroidMobileBuild
 			PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kinds[k], slots);
 		}
 		AssetDatabase.SaveAssets();
-		Debug.Log("Три тропы: иконка приложения назначена.");
+		Debug.Log("Aetheria: иконка приложения назначена.");
 	}
 }

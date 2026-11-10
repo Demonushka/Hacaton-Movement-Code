@@ -66,6 +66,8 @@ public sealed class GameShell : MonoBehaviour
 
 	private VisualElement menuRoot;
 
+	private Label menuTitle;
+
 	private VisualElement alchemyRoot;
 
 	private Button continueButton;
@@ -305,6 +307,7 @@ public sealed class GameShell : MonoBehaviour
 			BuildResultFallback(rootVisualElement);
 		}
 		menuRoot = rootVisualElement.Q<VisualElement>("menu-root");
+		menuTitle = rootVisualElement.Q<Label>("menu-title");
 		alchemyRoot = rootVisualElement.Q<VisualElement>("alchemy-root");
 		if (menuRoot != null)
 		{
@@ -1438,6 +1441,11 @@ public sealed class GameShell : MonoBehaviour
 		handbookScroll.AddToClassList("handbook-scroll");
 		handbookScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
 		handbookScroll.verticalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
+		handbookScroll.contentContainer.style.width = Length.Percent(100f);
+		handbookScroll.contentContainer.style.maxWidth = Length.Percent(100f);
+		handbookScroll.contentContainer.style.minWidth = 0f;
+		handbookScroll.contentContainer.style.flexShrink = 0f;
+		handbookScroll.contentContainer.style.alignItems = Align.Stretch;
 		Button close = new Button { text = "Закрыть" };
 		close.AddToClassList("shell-button");
 		close.clicked += CloseHandbook;
@@ -1538,10 +1546,22 @@ public sealed class GameShell : MonoBehaviour
 		}
 		if (block.StartsWith("§ "))
 		{
-			AddHandbookLine(handbookScroll, block.Substring(2), "handbook-head");
+			string rest = block.Substring(2);
+			int lineBreak = rest.IndexOf('\n');
+			string title = lineBreak < 0 ? rest.Trim() : rest.Substring(0, lineBreak).Trim();
+			string leftover = lineBreak < 0 ? "" : rest.Substring(lineBreak + 1).Trim();
+			AddHandbookLine(handbookScroll, title, "handbook-head");
 			aspect = new VisualElement();
 			aspect.AddToClassList("handbook-aspect");
+			aspect.style.minWidth = 0f;
+			aspect.style.width = Length.Percent(100f);
+			aspect.style.maxWidth = Length.Percent(100f);
+			aspect.style.overflow = Overflow.Hidden;
 			handbookScroll.Add(aspect);
+			if (leftover.Length > 0)
+			{
+				AddHandbookBlock(leftover, ref aspect);
+			}
 			return;
 		}
 		VisualElement parent = aspect != null ? aspect : handbookScroll;
@@ -1581,6 +1601,12 @@ public sealed class GameShell : MonoBehaviour
 		Label label = new Label(text);
 		label.enableRichText = true;
 		label.AddToClassList(style);
+		label.style.whiteSpace = WhiteSpace.Normal;
+		label.style.overflow = Overflow.Hidden;
+		label.style.flexShrink = 0f;
+		label.style.minWidth = 0f;
+		label.style.width = Length.Percent(100f);
+		label.style.maxWidth = Length.Percent(100f);
 		parent.Add(label);
 	}
 
@@ -1604,6 +1630,23 @@ public sealed class GameShell : MonoBehaviour
 		{
 			button.clicked += action;
 		}
+	}
+
+	private void Update()
+	{
+		if (!menuShown || menuTitle == null)
+		{
+			return;
+		}
+		float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.1f);
+		menuTitle.style.unityTextOutlineWidth = 0.45f + 0.55f * pulse;
+		menuTitle.style.unityTextOutlineColor = new Color(1f, 0.9f, 0.58f, 0.4f + 0.45f * pulse);
+		menuTitle.style.textShadow = new TextShadow
+		{
+			offset = Vector2.zero,
+			blurRadius = 12f + 16f * pulse,
+			color = new Color(0.95f, 0.84f, 0.5f, 0.28f + 0.42f * pulse)
+		};
 	}
 
 	private static void Fade(VisualElement element)

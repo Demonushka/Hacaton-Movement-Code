@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -30,23 +29,21 @@ public static class TrailSceneSetup
         try
         {
             if (!System.IO.File.Exists(Path))
-                AssetDatabase.CopyAsset("Assets/Scenes/SampleScene.unity", Path);
+            {
+                Debug.Log("Aetheria: нет сцены Assets/Scenes/Main.unity.");
+                return;
+            }
 
-            var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(Path, true) };
-            const string sample = "Assets/Scenes/SampleScene.unity";
-            if (System.IO.File.Exists(sample))
-                scenes.Add(new EditorBuildSettingsScene(sample, false));
-            EditorBuildSettings.scenes = scenes.ToArray();
-            PlayerSettings.productName = "Три тропы";
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Path, true) };
+            PlayerSettings.productName = "Aetheria";
 
             var active = EditorSceneManager.GetActiveScene();
             bool canSwitch = !active.isDirty &&
                              (string.IsNullOrEmpty(active.path) ||
-                              active.path.EndsWith("SampleScene.unity") ||
                               active.path.EndsWith("Main.unity"));
             if (!canSwitch)
             {
-                Debug.Log("Три тропы: сцена готова в Assets/Scenes/Main.unity. Откройте её и нажмите Play.");
+                Debug.Log("Aetheria: сцена готова в Assets/Scenes/Main.unity. Откройте её и нажмите Play.");
                 return;
             }
 
@@ -58,7 +55,7 @@ public static class TrailSceneSetup
                 EditorSceneManager.MarkSceneDirty(opened);
                 EditorSceneManager.SaveScene(opened);
             }
-            Debug.Log("Три тропы: сцена Main собрана. Нажмите Play.");
+            Debug.Log("Aetheria: сцена Main собрана. Нажмите Play.");
         }
         catch (System.Exception e)
         {

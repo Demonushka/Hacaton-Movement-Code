@@ -15,11 +15,15 @@ public sealed class AlchemyBook : MonoBehaviour
 		Close
 	}
 
-	private const float OpenTime = 0.62f;
+	private const float OpenTime = 0.22f;
 
-	private const float TurnTime = 0.48f;
+	private const float TurnTime = 0.58f;
 
-	private const float CloseTime = 0.46f;
+	private const float CloseTime = 0.18f;
+
+	private const float IconSize = 136f;
+
+	private const float IconX = -132f;
 
 	private Texture2D[] pages;
 
@@ -229,7 +233,7 @@ public sealed class AlchemyBook : MonoBehaviour
 		}
 	}
 
-	public void PlaceDock(float reveal, float shownX = -138f)
+	public void PlaceDock(float reveal, float shownX = IconX)
 	{
 		if (icon == null)
 		{
@@ -238,16 +242,17 @@ public sealed class AlchemyBook : MonoBehaviour
 		icon.anchorMin = new Vector2(1f, 0f);
 		icon.anchorMax = new Vector2(1f, 0f);
 		icon.pivot = new Vector2(1f, 0f);
-		icon.sizeDelta = new Vector2(108f, 108f);
-		icon.anchoredPosition = new Vector2(Mathf.Lerp(28f, shownX, reveal), 16f);
+		icon.sizeDelta = new Vector2(IconSize, IconSize);
+		icon.anchoredPosition = new Vector2(shownX, 16f);
+		float fade = Smooth(Mathf.Clamp01(reveal));
 		CanvasGroup group = icon.GetComponent<CanvasGroup>();
 		if (group == null)
 		{
 			group = icon.gameObject.AddComponent<CanvasGroup>();
 		}
-		group.alpha = reveal;
-		group.blocksRaycasts = reveal > 0.55f;
-		group.interactable = reveal > 0.55f;
+		group.alpha = fade;
+		group.blocksRaycasts = fade > 0.55f;
+		group.interactable = fade > 0.55f;
 	}
 
 	public void Tick(float dt)
@@ -264,25 +269,26 @@ public sealed class AlchemyBook : MonoBehaviour
 		float num;
 		if (motion == Motion.Open)
 		{
-			num = 0.62f;
+			num = OpenTime;
 		}
 		else
 		{
-			num = ((motion == Motion.Turn) ? 0.48f : 0.46f);
+			num = ((motion == Motion.Turn) ? TurnTime : CloseTime);
 		}
 		anim += dt / num;
 		float num2 = Mathf.Clamp01(anim);
+		float eased = Smooth(num2);
 		if (motion == Motion.Open)
 		{
-			PoseOpen(Smooth(num2));
+			PoseOpen(eased);
 		}
 		else if (motion == Motion.Close)
 		{
-			PoseOpen(1f - Smooth(num2));
+			PoseOpen(1f - eased);
 		}
 		else
 		{
-			PoseTurn(Smooth(num2));
+			PoseTurn(eased);
 		}
 		if (!(num2 < 1f))
 		{
@@ -563,30 +569,37 @@ public sealed class AlchemyBook : MonoBehaviour
 		{
 			return;
 		}
-		float num = Mathf.Clamp01(u);
-		float num2 = Smooth(num);
 		book.localScale = Vector3.one;
 		book.localEulerAngles = Vector3.zero;
-		book.anchoredPosition = new Vector2(0f, Mathf.Lerp(-28f, 0f, num2));
-		bool flag = num2 < 0.985f;
+		book.anchoredPosition = Vector2.zero;
+		HideTurn();
 		if (face != null)
 		{
-			face.gameObject.SetActive(false);
+			face.gameObject.SetActive(true);
 		}
-		if (flag && pages != null && page >= 0 && page < pages.Length)
+		CanvasGroup fade = OverlayFade();
+		if (fade != null)
 		{
-			Paint(underLeft, pages[page], 0f, 0.5f);
-			Paint(underRight, pages[page], 0.5f, 0.5f);
+			fade.alpha = Mathf.Clamp01(u);
 		}
-		SetOn(underLeft, flag);
-		SetOn(underRight, flag);
-		float num3 = Mathf.Lerp(0.02f, 1f, num2);
-		Spread(underLeft, num3, left: true);
-		Spread(underRight, num3, left: false);
 		if (dim != null)
 		{
 			dim.color = new Color(1f, 1f, 1f, 0f);
 		}
+	}
+
+	private CanvasGroup OverlayFade()
+	{
+		if (overlay == null)
+		{
+			return null;
+		}
+		CanvasGroup group = overlay.GetComponent<CanvasGroup>();
+		if (group == null)
+		{
+			group = overlay.gameObject.AddComponent<CanvasGroup>();
+		}
+		return group;
 	}
 
 	private static void Spread(RawImage image, float amount, bool left)
@@ -648,7 +661,7 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private RectTransform MakeIcon(Transform canvas)
 	{
-		Button button = UiKit.RoundIcon(canvas, LoadArt("book_icon"), Open, 108f, Color.white);
+		Button button = UiKit.RoundIcon(canvas, LoadArt("book_icon"), Open, IconSize, Color.white);
 		button.gameObject.name = "Book Icon";
 		button.navigation = new Navigation { mode = Navigation.Mode.None };
 		LayoutElement layout = button.GetComponent<LayoutElement>();
@@ -660,8 +673,8 @@ public sealed class AlchemyBook : MonoBehaviour
 		rect.anchorMin = new Vector2(1f, 0f);
 		rect.anchorMax = new Vector2(1f, 0f);
 		rect.pivot = new Vector2(1f, 0f);
-		rect.anchoredPosition = new Vector2(-138f, 16f);
-		rect.sizeDelta = new Vector2(108f, 108f);
+		rect.anchoredPosition = new Vector2(IconX, 16f);
+		rect.sizeDelta = new Vector2(IconSize, IconSize);
 		rect.localScale = Vector3.one;
 		iconAspect = 1f;
 		iconPlate = button.GetComponent<Image>();
@@ -799,7 +812,8 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private static float Smooth(float t)
 	{
-		return t * t * (3f - 2f * t);
+		float u = Mathf.Clamp01(t);
+		return u * u * u * (u * (u * 6f - 15f) + 10f);
 	}
 
 	private static float EaseOutBack(float t)

@@ -31,18 +31,18 @@ public static class BuildScript
         };
 
         AndroidMobileBuild.ApplyAppIcon();
-        Debug.Log("Три тропы: сборка APK → " + ApkPath);
+        Debug.Log("Aetheria: сборка APK → " + ApkPath);
         BuildReport report = BuildPipeline.BuildPlayer(options);
         BuildSummary summary = report.summary;
         if (summary.result != BuildResult.Succeeded)
         {
-            Debug.LogError("Три тропы: сборка не удалась, " + summary.result + ", ошибок " + summary.totalErrors);
+            Debug.LogError("Aetheria: сборка не удалась, " + summary.result + ", ошибок " + summary.totalErrors);
             if (Application.isBatchMode)
                 EditorApplication.Exit(1);
             return;
         }
 
-        Debug.Log("Три тропы: APK готов, " + summary.totalSize + " байт, " + ApkPath);
+        Debug.Log("Aetheria: APK готов, " + summary.totalSize + " байт, " + ApkPath);
         if (Application.isBatchMode)
             EditorApplication.Exit(0);
     }
