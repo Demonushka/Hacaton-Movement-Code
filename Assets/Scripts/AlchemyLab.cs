@@ -264,9 +264,25 @@ public static class AlchemyLab
 
 	private static readonly string[] Lore = new string[10] { "Гриб, наполненный магией ночи.", "Частицы древней магии.", "Цветок, сохраняющий тепло пламени.", "Кристалл с холодной энергией.", "Растение из сумрачных лесов.", "Концентрированная магическая энергия.", "Частицы упавших звёзд.", "Корень с необычной жизненной силой.", "Лепесток, наполненный светом.", "Редкий алхимический компонент." };
 
-	private static readonly string[] How = new string[10] { "Сжать канал A и удерживать 2 сек.", "Сжать канал B и удерживать 1 сек.", "Сильно сжать канал A, 80–100%.", "Сжать канал B и удерживать 2 сек.", "Быстро сжать канал A, 0,2–0,5 сек.", "Удерживать каналы A и B по 1 сек, один за другим.", "Коротко сжать канал A, затем B, по 0,2–0,5 сек.", "Удерживать канал B 3 сек.", "Сильно сжать канал B, 80–100%.", "Чередовать сильные A и B: три удержания по 1 сек." };
+	private static readonly string[] How = new string[10] { "Сжать канал A и удерживать 2 сек.", "Сжать канал B и удерживать 1 сек.", "Сильно сжать канал A, 80–100%.", "Сжать канал B и удерживать 2 сек.", "Удержите каналы A и B вместе около 40% одну секунду.", "Удержите каналы A и B вместе около 60% одну секунду.", "Удержите каналы A и B вместе около 80% одну секунду.", "Удерживать канал B 3 сек.", "Сильно сжать канал B, 80–100%.", "Удержите каналы A и B вместе от 90% одну секунду." };
 
 	public static readonly string[] PotionNames = new string[10] { "Лунная роса", "Искра очага", "Теневой настой", "Солнечный бальзам", "Эфирный свет", "Кровь и лёд", "Ночной огонь", "Корень звёзд", "Пыльца дракона", "Венец алхимика" };
+
+	public static readonly string[] PotionPurpose = new string[10] { "Тихий ночной сбор.", "Согревает очаг.", "Укрывает в сумраке.", "Мягкий дневной свет.", "Собранный магический свет.", "Холодный стойкий отвар.", "Тёплое пламя для темноты.", "Крепкий звёздный отвар.", "Редкая сияющая пыльца.", "Итоговое зелье кампании." };
+
+	public static readonly string[] Discovery = new string[10]
+	{
+		"Нежный серебристый настой, вобравший силу ночного света. Его капли мерцают в темноте и помогают сохранять ясность мысли.",
+		"Тёплое зелье, в котором живёт крошечный огонь очага. Оно светится ровным янтарным светом и пахнет домом после долгой дороги.",
+		"Тёмный отвар из сумрачных трав. В закрытой склянке он держит тишину леса и не выпускает свет наружу.",
+		"Светлое зелье, согретое полуденным солнцем. Золотистые капли пахнут тёплыми травами академии.",
+		"Прозрачный настой, в котором собрано мягкое магическое сияние. В темноте склянка светится сама, без пламени.",
+		"Холодный отвар, где жар и стужа стоят рядом и не гасят друг друга. Склянка остаётся прохладной даже у огня.",
+		"Тёмное зелье с тихим внутренним пламенем. Оно горит без дыма и освещает только то, что находится совсем рядом.",
+		"Густой отвар из звёздной пыли и корня мандрагоры. На дне склянки медленно кружатся крошечные искры.",
+		"Редкое зелье с лёгким золотым блеском. Пыльца держится в жидкости и переливается, если повернуть склянку.",
+		"Итоговое зелье десяти опытов. В нём сходятся ночь, огонь и холод, и склянка светится спокойным ровным светом."
+	};
 
 	private static readonly int[][] Recipes = new int[10][]
 	{
@@ -274,12 +290,12 @@ public static class AlchemyLab
 		new int[3] { 3, 7, 9 },
 		new int[3] { 4, 5, 8 },
 		new int[3] { 2, 3, 9 },
-		new int[4] { 2, 6, 7, 9 },
+		new int[3] { 2, 6, 7 },
 		new int[3] { 4, 8, 10 },
-		new int[4] { 1, 3, 5, 10 },
+		new int[3] { 1, 3, 5 },
 		new int[3] { 6, 7, 8 },
-		new int[4] { 2, 5, 9, 10 },
-		new int[4] { 1, 4, 6, 8 }
+		new int[3] { 2, 5, 9 },
+		new int[3] { 1, 4, 6 }
 	};
 
 	private static readonly string[] UnstableNames = new string[8] { "Мутный осадок", "Кислая жижа", "Серый пар", "Лопнувшая пена", "Горькая муть", "Треснувшая склянка", "Холодный дым", "Ржавый отвар" };
@@ -327,6 +343,57 @@ public static class AlchemyLab
 	public static string GestureLine(int id)
 	{
 		return Name(id) + ". " + How[Mathf.Clamp(id, 1, 10) - 1];
+	}
+
+	public static string Purpose(int potion)
+	{
+		return PotionPurpose[Mathf.Clamp(potion, 1, 10) - 1];
+	}
+
+	public static string DiscoveryText(int potion)
+	{
+		return Discovery[Mathf.Clamp(potion, 1, 10) - 1];
+	}
+
+	public static int[] RecipeOf(int level)
+	{
+		if (level < 1 || level > 10)
+		{
+			return Array.Empty<int>();
+		}
+		return (int[])Recipes[level - 1].Clone();
+	}
+
+	public static string RecipeCard(int level)
+	{
+		int[] array = RecipeOf(level);
+		if (array.Length == 0)
+		{
+			return "";
+		}
+		string text = PotionName(level) + "\n" + Purpose(level);
+		for (int i = 0; i < array.Length; i++)
+		{
+			text = text + "\n" + GestureLine(array[i]) + " · 1";
+		}
+		return text;
+	}
+
+	public static bool MatchesLevel(int level, IList<int> ids)
+	{
+		int[] array = RecipeOf(level);
+		if (array.Length == 0 || ids == null || ids.Count != array.Length)
+		{
+			return false;
+		}
+		int[] array2 = new int[ids.Count];
+		for (int i = 0; i < ids.Count; i++)
+		{
+			array2[i] = ids[i];
+		}
+		Array.Sort(array);
+		Array.Sort(array2);
+		return Same(array2, array);
 	}
 
 	public static string LessonRecipe(int level)
@@ -378,7 +445,7 @@ public static class AlchemyLab
 			{
 				return text;
 			}
-			return text + " · готово";
+			return text + " · Готово";
 		}
 		int num = level - 3;
 		if (!open)
@@ -441,7 +508,7 @@ public static class AlchemyLab
 
 	public static int Match(IList<int> ids)
 	{
-		if (ids == null || ids.Count < 3 || ids.Count > 4)
+		if (ids == null || ids.Count != 3)
 		{
 			return 0;
 		}
@@ -453,7 +520,9 @@ public static class AlchemyLab
 		Array.Sort(array);
 		for (int j = 0; j < Recipes.Length; j++)
 		{
-			if (Same(array, Recipes[j]))
+			int[] array2 = (int[])Recipes[j].Clone();
+			Array.Sort(array2);
+			if (Same(array, array2))
 			{
 				return j + 1;
 			}
@@ -596,9 +665,9 @@ public static class AlchemyLab
 		for (int i = 0; i < Recipes.Length; i++)
 		{
 			int[] array = Recipes[i];
-			if (array.Length < 3 || array.Length > 4)
+			if (array.Length != 3)
 			{
-				error = "рецепт " + (i + 1) + " не из 3–4 ингредиентов";
+				error = "рецепт " + (i + 1) + " не из трёх ингредиентов";
 				return false;
 			}
 			string item = JoinIds(array);

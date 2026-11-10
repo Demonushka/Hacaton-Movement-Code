@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="result-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label name="result-title" text="" class="title alchemy-title" />
+                    <ui:Label name="result-body" text="" class="subtitle" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Button name="result-next" text="Следующий уровень" class="shell-button shell-button-primary" />
+                    <ui:Button name="result-retry" text="Ещё раз" class="shell-button" />
+                    <ui:Button name="result-back" text="К уровням" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="reward-root" class="screen" picking-mode="Ignore" style="display: none;">
+        <ui:VisualElement class="reward-veil" picking-mode="Position" />
+        <ui:VisualElement class="card-stack reward-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label name="reward-kicker" text="Новое зелье!" class="reward-kicker" />
+                    <ui:VisualElement name="reward-art" class="reward-art" picking-mode="Ignore" />
+                    <ui:Label name="reward-name" text="" class="title alchemy-title" />
+                    <ui:Label name="reward-cheer" text="" class="subtitle" />
+                    <ui:Label name="reward-lore" text="" class="reward-lore" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Button name="reward-continue" text="Дальше" class="shell-button shell-button-primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

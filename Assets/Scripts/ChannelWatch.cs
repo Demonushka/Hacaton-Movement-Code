@@ -20,6 +20,8 @@ public sealed class ChannelWatch
 
 	private float strongDwell;
 
+	private bool settle;
+
 	public bool InBand
 	{
 		get
@@ -40,11 +42,25 @@ public sealed class ChannelWatch
 		Delta = value - previous;
 		previous = Value;
 		Value = value;
+		if (settle)
+		{
+			if (value < 0.22f)
+			{
+				settle = false;
+			}
+			else
+			{
+				armed = false;
+				strongDwell = 0f;
+				return;
+			}
+		}
 		if (value >= 0.9f)
 		{
 			Ready = GestureKind.Pinned;
 			armed = false;
 			strongDwell = 0f;
+			settle = true;
 			return;
 		}
 		if (value >= 0.7f)
@@ -59,6 +75,8 @@ public sealed class ChannelWatch
 		{
 			Ready = GestureKind.Strong;
 			strongDwell = 0f;
+			settle = true;
+			return;
 		}
 		if (!armed)
 		{
@@ -104,6 +122,7 @@ public sealed class ChannelWatch
 			{
 				Ready = GestureKind.TooLong;
 			}
+			settle = true;
 		}
 		armed = false;
 		sawPin = false;

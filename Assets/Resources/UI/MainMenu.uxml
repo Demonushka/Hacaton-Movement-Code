@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="menu-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack home-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="menu-card" class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label text="Три тропы" class="title" />
+                    <ui:Label text="Одна здоровая рука&#10;и два канала протеза" class="subtitle" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Button name="new-game" text="Играть" class="shell-button shell-button-primary" />
+                    <ui:Button name="settings" text="Настройки" class="shell-button" />
+                    <ui:Button name="help" text="Справочник" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

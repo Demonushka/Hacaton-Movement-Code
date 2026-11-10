@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using UnityEngine.Events;
+using TMPro;
 using UnityEngine.UI;
 
 public sealed class AlchemyBook : MonoBehaviour
@@ -56,6 +57,14 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private Button close;
 
+	private TMP_Text recipeText;
+
+	private readonly Image[] captionPlates = new Image[4];
+
+	private readonly TMP_Text[] captionLines = new TMP_Text[4];
+
+	private float iconAspect = 0.83f;
+
 	private bool available;
 
 	private bool shown;
@@ -66,7 +75,13 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private int page;
 
-	private int turnTo;
+	private int turnDir = 1;
+
+	private const int Leaves = 5;
+
+	private TMP_Text readerTitle;
+
+	private TMP_Text readerBody;
 
 	public bool IsOpen
 	{
@@ -104,24 +119,13 @@ public sealed class AlchemyBook : MonoBehaviour
 		//IL_0440: Expected Obj, but got Unknown
 		//IL_046c: Unknown result type (might be due to invalid IL or missing references)
 		//IL_047c: Unknown result type (might be due to invalid IL or missing references)
-		pages = new Texture2D[2]
+		Texture2D spread = Resources.Load<Texture2D>("Art/book_spread_2");
+		if (spread == null)
 		{
-			Resources.Load<Texture2D>("Art/book_spread_1"),
-			Resources.Load<Texture2D>("Art/book_spread_2")
-		};
-		if ((Object)(object)pages[0] == (Object)null && (Object)(object)pages[1] == (Object)null)
-		{
-			Debug.LogWarning((object)"Книга: в Resources/Art нет book_spread_1 и book_spread_2.");
+			Debug.LogWarning("Книга: в Resources/Art нет book_spread_2.");
 			return;
 		}
-		if ((Object)(object)pages[0] == (Object)null)
-		{
-			pages[0] = pages[1];
-		}
-		if ((Object)(object)pages[1] == (Object)null)
-		{
-			pages[1] = pages[0];
-		}
+		pages = new Texture2D[1] { spread };
 		voice = ((Component)this).gameObject.AddComponent<AudioSource>();
 		voice.playOnAwake = false;
 		voice.spatialBlend = 0f;
@@ -130,8 +134,18 @@ public sealed class AlchemyBook : MonoBehaviour
 		closeClip = Rustle(0.3f, 70f, 47);
 		icon = MakeIcon(canvas);
 		overlay = UiKit.Stretch(canvas, "Alchemy Book");
-		dim = UiKit.Image((Transform)(object)overlay, "Dim", new Color(0.02f, 0.01f, 0.01f, 0f), raycast: true);
+		dim = UiKit.Image((Transform)(object)overlay, "Dim", new Color(1f, 1f, 1f, 0f), raycast: true);
 		UiKit.Stretch(((Graphic)dim).rectTransform);
+		Button dimClose = ((Component)dim).gameObject.AddComponent<Button>();
+		((Selectable)dimClose).targetGraphic = (Graphic)(object)dim;
+		ColorBlock dimColors = ((Selectable)dimClose).colors;
+		dimColors.normalColor = new Color(1f, 1f, 1f, 0f);
+		dimColors.highlightedColor = new Color(1f, 1f, 1f, 0f);
+		dimColors.pressedColor = new Color(1f, 1f, 1f, 0f);
+		dimColors.selectedColor = new Color(1f, 1f, 1f, 0f);
+		dimColors.fadeDuration = 0f;
+		((Selectable)dimClose).colors = dimColors;
+		((UnityEvent)dimClose.onClick).AddListener((UnityAction)Close);
 		Texture2D val = pages[0];
 		float num = (float)((Texture)val).width / (float)Mathf.Max(1, ((Texture)val).height);
 		float num2 = 1500f;
@@ -150,32 +164,54 @@ public sealed class AlchemyBook : MonoBehaviour
 		book.pivot = new Vector2(0.5f, 0.5f);
 		book.sizeDelta = new Vector2(num2, num3);
 		book.anchoredPosition = Vector2.zero;
-		RawImage val5 = Half(book, "Shadow", (Texture)(object)pages[0], 0f, 1f);
-		((Graphic)val5).color = new Color(0f, 0f, 0f, 0.45f);
-		((Graphic)val5).rectTransform.anchorMin = new Vector2(-0.02f, -0.03f);
-		((Graphic)val5).rectTransform.anchorMax = new Vector2(1.03f, 1.01f);
-		((Graphic)val5).raycastTarget = false;
 		face = Half(book, "Face", (Texture)(object)pages[0], 0f, 1f);
-		underLeft = Half(book, "Under Left", (Texture)(object)pages[1], 0f, 0.5f);
-		underRight = Half(book, "Under Right", (Texture)(object)pages[1], 0.5f, 0.5f);
+		((Graphic)face).raycastTarget = true;
+		Button faceClose = ((Component)face).gameObject.AddComponent<Button>();
+		((Selectable)faceClose).targetGraphic = (Graphic)(object)face;
+		ColorBlock faceColors = ((Selectable)faceClose).colors;
+		faceColors.normalColor = Color.white;
+		faceColors.highlightedColor = Color.white;
+		faceColors.pressedColor = Color.white;
+		faceColors.selectedColor = Color.white;
+		faceColors.fadeDuration = 0f;
+		((Selectable)faceClose).colors = faceColors;
+		((UnityEvent)faceClose.onClick).AddListener((UnityAction)Close);
+		underLeft = Half(book, "Under Left", (Texture)(object)pages[0], 0f, 0.5f);
+		underRight = Half(book, "Under Right", (Texture)(object)pages[0], 0.5f, 0.5f);
 		overLeft = Half(book, "Over Left", (Texture)(object)pages[0], 0f, 0.5f);
 		overRight = Half(book, "Over Right", (Texture)(object)pages[0], 0.5f, 0.5f);
 		Spine(overLeft, left: true);
 		Spine(overRight, left: false);
 		HideTurn();
-		previous = Zone(book, "Prev", 0f, 0.12f, 0.1f, 0.9f, () =>
+		previous = null;
+		next = null;
+		close = null;
+		BuildReader();
+		recipeText = UiKit.Label((Transform)(object)book, "", 18, (TextAnchor)0, new Color(0.98f, 0.93f, 0.82f, 0.96f));
+		if (recipeText != null)
 		{
-			Turn(-1);
-		});
-		next = Zone(book, "Next", 0.9f, 0.12f, 1f, 0.9f, () =>
-		{
-			Turn(1);
-		});
-		close = Zone(book, "Close", 0.4f, 0f, 0.6f, 0.14f, Close);
-		((Transform)UiKit.Label(((Component)close).transform, "Закрыть", 18, (TextAnchor)4, new Color(0.98f, 0.9f, 0.62f, 0.95f), singleLine: true).rectTransform).localScale = Vector3.one;
+			RectTransform recipeRect = recipeText.rectTransform;
+			recipeRect.anchorMin = new Vector2(0.12f, 0.74f);
+			recipeRect.anchorMax = new Vector2(0.88f, 0.96f);
+			recipeRect.offsetMin = Vector2.zero;
+			recipeRect.offsetMax = Vector2.zero;
+			recipeText.alignment = TextAlignmentOptions.TopLeft;
+			recipeText.fontSize = 18f;
+		}
+		BuildCaptions();
 		((Component)overlay).gameObject.SetActive(false);
 		shown = false;
+		FitBook();
 		SetAvailable(on: false);
+	}
+
+	public void SetRecipe(string text)
+	{
+		if (recipeText != null)
+		{
+			recipeText.text = "";
+			recipeText.gameObject.SetActive(false);
+		}
 	}
 
 	public void SetAvailable(bool on)
@@ -193,8 +229,34 @@ public sealed class AlchemyBook : MonoBehaviour
 		}
 	}
 
+	public void PlaceDock(float reveal, float shownX = -138f)
+	{
+		if (icon == null)
+		{
+			return;
+		}
+		icon.anchorMin = new Vector2(1f, 0f);
+		icon.anchorMax = new Vector2(1f, 0f);
+		icon.pivot = new Vector2(1f, 0f);
+		icon.sizeDelta = new Vector2(108f, 108f);
+		icon.anchoredPosition = new Vector2(Mathf.Lerp(28f, shownX, reveal), 16f);
+		CanvasGroup group = icon.GetComponent<CanvasGroup>();
+		if (group == null)
+		{
+			group = icon.gameObject.AddComponent<CanvasGroup>();
+		}
+		group.alpha = reveal;
+		group.blocksRaycasts = reveal > 0.55f;
+		group.interactable = reveal > 0.55f;
+	}
+
 	public void Tick(float dt)
 	{
+		FitBook();
+		if (shown && overlay != null)
+		{
+			overlay.SetAsLastSibling();
+		}
 		if (pages == null || motion == Motion.None)
 		{
 			return;
@@ -212,7 +274,7 @@ public sealed class AlchemyBook : MonoBehaviour
 		float num2 = Mathf.Clamp01(anim);
 		if (motion == Motion.Open)
 		{
-			PoseOpen(EaseOutBack(num2));
+			PoseOpen(Smooth(num2));
 		}
 		else if (motion == Motion.Close)
 		{
@@ -224,10 +286,6 @@ public sealed class AlchemyBook : MonoBehaviour
 		}
 		if (!(num2 < 1f))
 		{
-			if (motion == Motion.Turn)
-			{
-				page = turnTo;
-			}
 			if (motion == Motion.Close)
 			{
 				shown = false;
@@ -245,12 +303,14 @@ public sealed class AlchemyBook : MonoBehaviour
 		if (available && !Busy && !shown && !((Object)(object)overlay == (Object)null))
 		{
 			shown = true;
-			((Transform)overlay).SetAsLastSibling();
-			((Component)overlay).gameObject.SetActive(true);
+			overlay.SetAsLastSibling();
+			overlay.gameObject.SetActive(true);
+			FitBook();
 			Settle();
 			motion = Motion.Open;
 			anim = 0f;
 			PoseOpen(0f);
+			PlaceCaptions();
 			Play(openClip);
 			if ((Object)(object)icon != (Object)null)
 			{
@@ -266,6 +326,7 @@ public sealed class AlchemyBook : MonoBehaviour
 		{
 			motion = Motion.Close;
 			anim = 0f;
+			PlaceCaptions();
 			Play(closeClip);
 		}
 	}
@@ -294,13 +355,10 @@ public sealed class AlchemyBook : MonoBehaviour
 		if (shown && !Busy)
 		{
 			int num = page + dir;
-			if (num >= 0 && num < pages.Length)
+			if (pages != null && num >= 0 && num < pages.Length)
 			{
-				turnTo = num;
-				motion = Motion.Turn;
-				anim = 0f;
-				ShowTurn(page, num);
-				Play(turnClip);
+				page = num;
+				Settle();
 			}
 		}
 	}
@@ -315,7 +373,7 @@ public sealed class AlchemyBook : MonoBehaviour
 		HideTurn();
 		if ((Object)(object)face != (Object)null)
 		{
-			face.texture = (Texture)(object)pages[page];
+			face.texture = (Texture)(object)pages[Mathf.Clamp(page, 0, pages.Length - 1)];
 			((Component)face).gameObject.SetActive(true);
 			((Transform)((Graphic)face).rectTransform).localScale = Vector3.one;
 		}
@@ -327,7 +385,7 @@ public sealed class AlchemyBook : MonoBehaviour
 		}
 		if ((Object)(object)dim != (Object)null)
 		{
-			((Graphic)dim).color = new Color(0.02f, 0.01f, 0.01f, 0.62f);
+			((Graphic)dim).color = new Color(1f, 1f, 1f, 0f);
 		}
 		if ((Object)(object)previous != (Object)null)
 		{
@@ -335,69 +393,249 @@ public sealed class AlchemyBook : MonoBehaviour
 		}
 		if ((Object)(object)next != (Object)null)
 		{
-			((Selectable)next).interactable = page < pages.Length - 1;
+			((Selectable)next).interactable = pages != null && page < pages.Length - 1;
 		}
+		PaintReader();
+	}
+
+	private void BuildReader()
+	{
+		Image plate = UiKit.Image((Transform)(object)book, "Reader", new Color(0.96f, 0.9f, 0.74f, 0.96f), raycast: false);
+		RectTransform plateRect = ((Graphic)plate).rectTransform;
+		plateRect.anchorMin = Vector2.zero;
+		plateRect.anchorMax = Vector2.one;
+		plateRect.offsetMin = Vector2.zero;
+		plateRect.offsetMax = Vector2.zero;
+		readerTitle = UiKit.Label(((Component)plate).transform, "Ингредиенты", 34, (TextAnchor)4, new Color(0.36f, 0.16f, 0.07f, 1f), singleLine: true);
+		RectTransform titleRect = readerTitle.rectTransform;
+		titleRect.anchorMin = new Vector2(0.04f, 0.84f);
+		titleRect.anchorMax = new Vector2(0.96f, 0.98f);
+		titleRect.offsetMin = Vector2.zero;
+		titleRect.offsetMax = Vector2.zero;
+		readerTitle.alignment = TextAlignmentOptions.Center;
+		readerBody = UiKit.Label(((Component)plate).transform, "", 26, (TextAnchor)0, new Color(0.29f, 0.15f, 0.08f, 1f));
+		RectTransform bodyRect = readerBody.rectTransform;
+		bodyRect.anchorMin = new Vector2(0.06f, 0.16f);
+		bodyRect.anchorMax = new Vector2(0.94f, 0.82f);
+		bodyRect.offsetMin = Vector2.zero;
+		bodyRect.offsetMax = Vector2.zero;
+		readerBody.alignment = TextAlignmentOptions.TopLeft;
+		readerBody.overflowMode = TextOverflowModes.Overflow;
+		((Component)plate).gameObject.SetActive(false);
+	}
+
+	private void PaintReader()
+	{
+		if (readerBody == null)
+		{
+			return;
+		}
+		int first = page * 2 + 1;
+		string text = "";
+		for (int id = first; id <= first + 1 && id <= 10; id++)
+		{
+			string line = AlchemyLab.GestureLine(id);
+			string name = AlchemyLab.Name(id);
+			string how = line.StartsWith(name) ? line.Substring(name.Length).TrimStart('.', ' ') : line;
+			text += id + ". " + name + "\n" + how + "\n\n";
+		}
+		readerBody.text = text.TrimEnd();
+		if (readerTitle != null)
+		{
+			readerTitle.text = "Ингредиенты  " + (page + 1) + "/" + Leaves;
+		}
+	}
+
+	private void BuildCaptions()
+	{
+		string[] lines = new string[4]
+		{
+			"A и B\nоколо 40%\n1 секунда",
+			"A и B\nоколо 60%\n1 секунда",
+			"A и B\nоколо 80%\n1 секунда",
+			"A и B\nот 90%\n1 секунда"
+		};
+		for (int i = 0; i < captionPlates.Length; i++)
+		{
+			Image plate = UiKit.Image((Transform)(object)book, "Caption " + i, new Color(0.99f, 0.79f, 0.6f, 1f), raycast: false);
+			TMP_Text line = UiKit.Label(((Component)plate).transform, lines[i], 15, (TextAnchor)4, new Color(0.29f, 0.15f, 0.08f, 1f));
+			RectTransform lineRect = line.rectTransform;
+			lineRect.anchorMin = Vector2.zero;
+			lineRect.anchorMax = Vector2.one;
+			lineRect.offsetMin = new Vector2(4f, 2f);
+			lineRect.offsetMax = new Vector2(-4f, -2f);
+			line.alignment = TextAlignmentOptions.Center;
+			((Component)plate).gameObject.SetActive(false);
+			captionPlates[i] = plate;
+			captionLines[i] = line;
+		}
+	}
+
+	private void PlaceCaptions()
+	{
+		bool show = false;
+		for (int i = 0; i < captionPlates.Length; i++)
+		{
+			if (captionPlates[i] == null)
+			{
+				continue;
+			}
+			((Component)captionPlates[i]).gameObject.SetActive(show);
+			if (!show)
+			{
+				continue;
+			}
+			float x0;
+			float y0;
+			float x1;
+			float y1;
+			if (page == 0)
+			{
+				switch (i)
+				{
+				case 0:
+					x0 = 0.369f; y0 = 0.119f; x1 = 0.51f; y1 = 0.303f;
+					break;
+				case 1:
+					x0 = 0.763f; y0 = 0.69f; x1 = 0.985f; y1 = 0.874f;
+					break;
+				case 2:
+					x0 = 0.763f; y0 = 0.541f; x1 = 0.985f; y1 = 0.713f;
+					break;
+				default:
+					x0 = 0.763f; y0 = 0.094f; x1 = 0.985f; y1 = 0.289f;
+					break;
+				}
+			}
+			else
+			{
+				switch (i)
+				{
+				case 0:
+					x0 = 0.366f; y0 = 0.083f; x1 = 0.507f; y1 = 0.257f;
+					break;
+				case 1:
+					x0 = 0.769f; y0 = 0.661f; x1 = 0.983f; y1 = 0.78f;
+					break;
+				case 2:
+					x0 = 0.769f; y0 = 0.494f; x1 = 0.983f; y1 = 0.637f;
+					break;
+				default:
+					x0 = 0.769f; y0 = 0.073f; x1 = 0.983f; y1 = 0.239f;
+					break;
+				}
+			}
+			RectTransform rect = ((Graphic)captionPlates[i]).rectTransform;
+			rect.anchorMin = new Vector2(x0, y0);
+			rect.anchorMax = new Vector2(x1, y1);
+			rect.offsetMin = Vector2.zero;
+			rect.offsetMax = Vector2.zero;
+		}
+	}
+
+	private void FitBook()
+	{
+		if (book == null || overlay == null || pages == null || pages[0] == null)
+		{
+			return;
+		}
+		float num = overlay.rect.width;
+		float num2 = overlay.rect.height;
+		if (num < 32f || num2 < 32f)
+		{
+			return;
+		}
+		float aspect = (float)((Texture)pages[0]).width / (float)Mathf.Max(1, ((Texture)pages[0]).height);
+		float width = num * 0.98f;
+		float height = width / Mathf.Max(0.01f, aspect);
+		float limit = num2 * 0.96f;
+		if (height > limit)
+		{
+			height = limit;
+			width = height * aspect;
+		}
+		book.sizeDelta = new Vector2(width, height);
 	}
 
 	private void PoseOpen(float u)
 	{
-		//IL_0060: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0094: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ae: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00b3: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00c3: Unknown result type (might be due to invalid IL or missing references)
-		//IL_010a: Unknown result type (might be due to invalid IL or missing references)
-		if (!((Object)(object)book == (Object)null))
+		if (book == null)
 		{
-			float num = Mathf.Lerp(0.05f, 1f, u);
-			float num2 = Mathf.Lerp(0.42f, 1f, Smooth(Mathf.Clamp01(u)));
-			float num3 = Mathf.Sin(Mathf.Clamp01(u) * MathF.PI) * 3.2f;
-			((Transform)book).localScale = new Vector3(num, num2, 1f);
-			((Transform)book).localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(7f, 0f, u) + num3 * (1f - u));
-			book.anchoredPosition = Vector2.Lerp(new Vector2(520f, -360f), Vector2.zero, Smooth(Mathf.Clamp01(u)));
-			if ((Object)(object)dim != (Object)null)
-			{
-				((Graphic)dim).color = new Color(0.02f, 0.01f, 0.01f, Mathf.Lerp(0f, 0.62f, Smooth(Mathf.Clamp01(u))));
-			}
+			return;
 		}
+		float num = Mathf.Clamp01(u);
+		float num2 = Smooth(num);
+		book.localScale = Vector3.one;
+		book.localEulerAngles = Vector3.zero;
+		book.anchoredPosition = new Vector2(0f, Mathf.Lerp(-28f, 0f, num2));
+		bool flag = num2 < 0.985f;
+		if (face != null)
+		{
+			face.gameObject.SetActive(false);
+		}
+		if (flag && pages != null && page >= 0 && page < pages.Length)
+		{
+			Paint(underLeft, pages[page], 0f, 0.5f);
+			Paint(underRight, pages[page], 0.5f, 0.5f);
+		}
+		SetOn(underLeft, flag);
+		SetOn(underRight, flag);
+		float num3 = Mathf.Lerp(0.02f, 1f, num2);
+		Spread(underLeft, num3, left: true);
+		Spread(underRight, num3, left: false);
+		if (dim != null)
+		{
+			dim.color = new Color(1f, 1f, 1f, 0f);
+		}
+	}
+
+	private static void Spread(RawImage image, float amount, bool left)
+	{
+		if (image == null)
+		{
+			return;
+		}
+		RectTransform rectTransform = image.rectTransform;
+		rectTransform.pivot = new Vector2(left ? 1f : 0f, 0.5f);
+		rectTransform.localScale = new Vector3(amount, 1f, 1f);
 	}
 
 	private void PoseTurn(float t)
 	{
-		//IL_0049: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0077: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)face != (Object)null)
+		if (face != null)
 		{
-			((Component)face).gameObject.SetActive(false);
+			face.gameObject.SetActive(false);
 		}
-		if ((Object)(object)overRight != (Object)null)
+		RawImage rawImage = ((turnDir > 0) ? overRight : overLeft);
+		if (rawImage != null)
 		{
-			((Transform)((Graphic)overRight).rectTransform).localScale = new Vector3(1f - t, 1f, 1f);
-		}
-		if ((Object)(object)overLeft != (Object)null)
-		{
-			((Transform)((Graphic)overLeft).rectTransform).localScale = new Vector3(t, 1f, 1f);
+			rawImage.rectTransform.localScale = new Vector3(Mathf.Lerp(1f, 0.02f, t), 1f, 1f);
 		}
 	}
 
 	private void ShowTurn(int from, int to)
 	{
-		//IL_00dd: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00f2: Unknown result type (might be due to invalid IL or missing references)
-		if ((Object)(object)face != (Object)null)
+		turnDir = ((to >= from) ? 1 : -1);
+		if (face != null)
 		{
-			((Component)face).gameObject.SetActive(false);
+			face.gameObject.SetActive(false);
 		}
-		Paint(underLeft, (Texture)(object)pages[to], 0f, 0.5f);
-		Paint(underRight, (Texture)(object)pages[to], 0.5f, 0.5f);
-		Paint(overLeft, (Texture)(object)pages[to], 0f, 0.5f);
-		Paint(overRight, (Texture)(object)pages[from], 0.5f, 0.5f);
+		Paint(underLeft, pages[to], 0f, 0.5f);
+		Paint(underRight, pages[to], 0.5f, 0.5f);
 		SetOn(underLeft, on: true);
 		SetOn(underRight, on: true);
+		if (turnDir > 0)
+		{
+			Paint(overRight, pages[from], 0.5f, 0.5f);
+			SetOn(overRight, on: true);
+			SetOn(overLeft, on: false);
+			overRight.rectTransform.localScale = Vector3.one;
+			return;
+		}
+		Paint(overLeft, pages[from], 0f, 0.5f);
 		SetOn(overLeft, on: true);
-		SetOn(overRight, on: true);
-		((Transform)((Graphic)overLeft).rectTransform).localScale = new Vector3(0f, 1f, 1f);
-		((Transform)((Graphic)overRight).rectTransform).localScale = Vector3.one;
+		SetOn(overRight, on: false);
+		overLeft.rectTransform.localScale = Vector3.one;
 	}
 
 	private void HideTurn()
@@ -410,81 +648,59 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private RectTransform MakeIcon(Transform canvas)
 	{
-		//IL_001a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_003b: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0040: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0046: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0057: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0081: Unknown result type (might be due to invalid IL or missing references)
-		//IL_008c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00b0: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00b5: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00cc: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00ec: Unknown result type (might be due to invalid IL or missing references)
-		//IL_010c: Unknown result type (might be due to invalid IL or missing references)
-		//IL_011a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0131: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0143: Unknown result type (might be due to invalid IL or missing references)
-		//IL_014d: Expected Obj, but got Unknown
-		//IL_017e: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0183: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01b6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01c1: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01d6: Unknown result type (might be due to invalid IL or missing references)
-		//IL_01ea: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0213: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0240: Unknown result type (might be due to invalid IL or missing references)
-		//IL_025a: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0282: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02af: Unknown result type (might be due to invalid IL or missing references)
-		//IL_02c8: Unknown result type (might be due to invalid IL or missing references)
-		Image val = UiKit.Image(canvas, "Book Icon", new Color(0.36f, 0.16f, 0.07f, 0.94f), raycast: true);
-		RectTransform rectTransform = ((Graphic)val).rectTransform;
-		Vector2 anchorMin = (rectTransform.anchorMax = new Vector2(1f, 0f));
-		rectTransform.anchorMin = anchorMin;
-		rectTransform.pivot = new Vector2(1f, 0f);
-		rectTransform.anchoredPosition = new Vector2(-28f, 28f);
-		rectTransform.sizeDelta = new Vector2(168f, 112f);
-		((Transform)rectTransform).localScale = Vector3.one;
-		iconPlate = val;
-		Button val3 = ((Component)val).gameObject.AddComponent<Button>();
-		((Selectable)val3).targetGraphic = (Graphic)(object)val;
-		ColorBlock colors = ((Selectable)val3).colors;
-		colors.normalColor = new Color(0.46f, 0.22f, 0.08f, 0.96f);
-		colors.highlightedColor = new Color(0.72f, 0.42f, 0.16f, 1f);
-		colors.pressedColor = new Color(0.28f, 0.12f, 0.05f, 1f);
-		colors.selectedColor = colors.highlightedColor;
-		colors.fadeDuration = 0.08f;
-		((Selectable)val3).colors = colors;
-		((UnityEvent)val3.onClick).AddListener((UnityAction)Open);
-		((Component)val).gameObject.AddComponent<BookIconPress>();
-		GameObject val4 = new GameObject("Thumb", new Type[2]
+		Button button = UiKit.RoundIcon(canvas, LoadArt("book_icon"), Open, 108f, Color.white);
+		button.gameObject.name = "Book Icon";
+		button.navigation = new Navigation { mode = Navigation.Mode.None };
+		LayoutElement layout = button.GetComponent<LayoutElement>();
+		if (layout != null)
 		{
-			typeof(RectTransform),
-			typeof(RawImage)
-		});
-		val4.transform.SetParent(((Component)val).transform, false);
-		RawImage component = val4.GetComponent<RawImage>();
-		component.texture = (Texture)(object)pages[0];
-		((Graphic)component).raycastTarget = false;
-		RectTransform rectTransform2 = ((Graphic)component).rectTransform;
-		rectTransform2.anchorMin = Vector2.zero;
-		rectTransform2.anchorMax = Vector2.one;
-		rectTransform2.offsetMin = new Vector2(8f, 8f);
-		rectTransform2.offsetMax = new Vector2(-8f, -8f);
-		Image val5 = UiKit.Image(((Component)val).transform, "Edge", new Color(0.95f, 0.8f, 0.42f, 0.9f));
-		((Graphic)val5).raycastTarget = false;
-		UiKit.Stretch(((Graphic)val5).rectTransform);
-		((Graphic)val5).rectTransform.offsetMin = new Vector2(3f, 3f);
-		((Graphic)val5).rectTransform.offsetMax = new Vector2(-3f, -3f);
-		Image val6 = UiKit.Image(((Component)val5).transform, "Hole", new Color(0.36f, 0.16f, 0.07f, 1f));
-		((Graphic)val6).raycastTarget = false;
-		UiKit.Stretch(((Graphic)val6).rectTransform);
-		((Graphic)val6).rectTransform.offsetMin = new Vector2(2f, 2f);
-		((Graphic)val6).rectTransform.offsetMax = new Vector2(-2f, -2f);
-		((Component)component).transform.SetAsLastSibling();
-		return rectTransform;
+			layout.ignoreLayout = true;
+		}
+		RectTransform rect = button.GetComponent<RectTransform>();
+		rect.anchorMin = new Vector2(1f, 0f);
+		rect.anchorMax = new Vector2(1f, 0f);
+		rect.pivot = new Vector2(1f, 0f);
+		rect.anchoredPosition = new Vector2(-138f, 16f);
+		rect.sizeDelta = new Vector2(108f, 108f);
+		rect.localScale = Vector3.one;
+		iconAspect = 1f;
+		iconPlate = button.GetComponent<Image>();
+		UiKit.EmphasizeCircle(button);
+		button.gameObject.AddComponent<BookIconPress>();
+		return rect;
+	}
+
+	private static Sprite LoadArt(string key)
+	{
+		Sprite sprite = Resources.Load<Sprite>("Art/" + key);
+		if (sprite != null)
+		{
+			return sprite;
+		}
+		Sprite[] all = Resources.LoadAll<Sprite>("Art/" + key);
+		if (all == null)
+		{
+			return null;
+		}
+		for (int i = 0; i < all.Length; i++)
+		{
+			if (all[i] != null)
+			{
+				return all[i];
+			}
+		}
+		return null;
+	}
+
+	private static void Mark(Transform parent, string name, Color color, float x0, float y0, float x1, float y1)
+	{
+		Image image = UiKit.Image(parent, name, color);
+		image.raycastTarget = false;
+		RectTransform rectTransform = image.rectTransform;
+		rectTransform.anchorMin = new Vector2(x0, y0);
+		rectTransform.anchorMax = new Vector2(x1, y1);
+		rectTransform.offsetMin = Vector2.zero;
+		rectTransform.offsetMax = Vector2.zero;
 	}
 
 	private static RawImage Half(RectTransform parent, string name, Texture tex, float u, float w)

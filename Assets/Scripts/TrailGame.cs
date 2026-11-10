@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,7 +23,8 @@ public sealed class TrailGame : MonoBehaviour
 		Spar,
 		Parry,
 		Duel,
-		Victory
+		Victory,
+		AlchemyPick
 	}
 
 	private enum BeatKind
@@ -67,6 +69,10 @@ public sealed class TrailGame : MonoBehaviour
 		public float Hold;
 
 		public string Say;
+
+		public bool ResetLeave;
+
+		public bool Sharp;
 
 		public static Beat Band(float hold, string say)
 		{
@@ -114,6 +120,39 @@ public sealed class TrailGame : MonoBehaviour
 				Kind = BeatKind.Vine,
 				Ramp = 3.2f,
 				Hold = 2.4f,
+				Say = say
+			};
+		}
+
+		public static Beat Steady(bool channelB, float seconds, bool resetOnLeave, string say)
+		{
+			return new Beat
+			{
+				Kind = BeatKind.Band,
+				ChannelB = channelB,
+				Hold = seconds,
+				ResetLeave = resetOnLeave,
+				Say = say
+			};
+		}
+
+		public static Beat Lift(bool channelB, string say)
+		{
+			return new Beat
+			{
+				Kind = BeatKind.Ramp,
+				ChannelB = channelB,
+				Say = say
+			};
+		}
+
+		public static Beat Surge(bool channelB, string say)
+		{
+			return new Beat
+			{
+				Kind = BeatKind.Ramp,
+				ChannelB = channelB,
+				Sharp = true,
 				Say = say
 			};
 		}
@@ -338,11 +377,19 @@ public sealed class TrailGame : MonoBehaviour
 
 	private RawImage backdrop;
 
+	private RawImage canyonMist;
+
 	private Image actor;
 
 	private Image actorGhost;
 
 	private Image alchemyTable;
+
+	private bool vaultWasOpen;
+
+	private bool shelfWasOpen;
+
+	private bool handbookWasOpen;
 
 	private Image foe;
 
@@ -402,11 +449,35 @@ public sealed class TrailGame : MonoBehaviour
 
 	private TMP_Text playMeters;
 
+	private TMP_Text meterLineA;
+
+	private TMP_Text meterLineB;
+
 	private Image linkDot;
 
 	private RectTransform meterPanel;
 
+	private RectTransform meterTrackA;
+
+	private RectTransform meterTrackB;
+
+	private Image meterFillA;
+
+	private Image meterFillB;
+
+	private float meterShownA;
+
+	private float meterShownB;
+
 	private TMP_Text pauseLabel;
+
+	private Image pauseGlyph;
+
+	private Sprite pauseSprite;
+
+	private Sprite playSprite;
+
+	private RectTransform lifeRoot;
 
 	private Image[] lifePips;
 
@@ -414,9 +485,29 @@ public sealed class TrailGame : MonoBehaviour
 
 	private RectTransform hudButtons;
 
-	private Image debugMark;
+	private AlchemyBook alchemyBook;
+
+	private AlchemyShelf alchemyShelf;
+
+	private AlchemyCampaign campaign;
+
+	private GameShell shell;
 
 	private bool debugHud = true;
+
+	private bool slidersOpen;
+
+	private Button sliderToggle;
+
+	private Button labToolsToggle;
+
+	private Button backButton;
+
+	private Button handbookButton;
+
+	private bool labToolsOpen;
+
+	private float labToolsBlend;
 
 	private Slider sliderA;
 
@@ -446,13 +537,29 @@ public sealed class TrailGame : MonoBehaviour
 
 	private int briefKind;
 
+	private int pendingCourt;
+
+	private int pendingLevel;
+
 	private TMP_Text agilityLock;
 
 	private TMP_Text fightLock;
 
 	private TMP_Text victoryBody;
 
+	private GameObject agilityFinish;
+
+	private GameObject fightDefeat;
+
+	private Button agilityNext;
+
+	private Button agilityAgain;
+
+	private Button victoryNext;
+
 	private TMP_Text playLabel;
+
+	private Button menuContinue;
 
 	private Button leftHand;
 
@@ -477,6 +584,30 @@ public sealed class TrailGame : MonoBehaviour
 	private bool rampLive;
 
 	private bool paused;
+
+	private bool restHold;
+
+	private DialogueReel dialogue;
+
+	private readonly HashSet<int> alchemyIntroSeen = new HashSet<int>();
+
+	private readonly HashSet<int> alchemyDropSeen = new HashSet<int>();
+
+	private readonly HashSet<int> alchemyFailSeen = new HashSet<int>();
+
+	private readonly HashSet<int> alchemyRewardSeen = new HashSet<int>();
+
+	private readonly HashSet<int> agilityIntroSeen = new HashSet<int>();
+
+	private readonly HashSet<int> agilityFallSeen = new HashSet<int>();
+
+	private readonly HashSet<int> fightIntroSeen = new HashSet<int>();
+
+	private bool agilityFinishSaid;
+
+	private bool fightCheerSaid;
+
+	private bool fightMissSaid;
 
 	private float feedbackLeft;
 
@@ -530,6 +661,192 @@ public sealed class TrailGame : MonoBehaviour
 
 	private Vector2 shotTo;
 
+	[Header("Синхронизация снаряда и блока")]
+	[Tooltip("Скорость снаряда игрока в долях экрана за секунду. От неё считается и полёт, и момент блока.")]
+	[Min(0.05f)]
+	[SerializeField]
+	private float projectileSpeed = 0.45f;
+
+	[Tooltip("0 — дистанция реакции считается из скорости и момента блока. Иначе это дистанция при скорости 0,45; другая скорость масштабирует её, чтобы упреждение не сбивалось.")]
+	[Min(0f)]
+	[SerializeField]
+	private float blockReactionDistance;
+
+	[Tooltip("Сколько секунд длится анимация блока противника. Ролик foe_guard подгоняется под это время.")]
+	[Min(0.05f)]
+	[SerializeField]
+	private float blockAnimationDuration = 0.7f;
+
+	[Tooltip("Секунда внутри анимации блока, когда рука уже поднята и защита готова принять удар. По умолчанию кадр foe_guard_4.")]
+	[Min(0.05f)]
+	[SerializeField]
+	private float blockImpactOffset = 0.3f;
+
+	[Tooltip("Насколько близко снаряд должен подойти к защите, чтобы столкновение засчиталось.")]
+	[Min(0.005f)]
+	[SerializeField]
+	private float projectileImpactRadius = 0.045f;
+
+	[Tooltip("Небольшой запас: блок выходит в готовую позу чуть раньше, чем снаряд входит в зону удара.")]
+	[Min(0f)]
+	[SerializeField]
+	private float blockSyncSlack = 0.04f;
+
+	[Tooltip("Секунда анимации броска, на которой снаряд отделяется от руки. Каст — восемь кадров по 12 в секунду, выпуск на четвёртом, когда рука вытянута.")]
+	[Min(0f)]
+	[SerializeField]
+	private float castReleaseTime = 0.25f;
+
+	[Header("Алхимия: время подсказок")]
+	[Tooltip("Нижняя граница: столько секунд подсказка точно остаётся на экране, даже если текст короткий.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyHintMin = 4f;
+
+	[Tooltip("Сколько держать короткую подсказку, чтобы её успели прочитать.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyHintShort = 5f;
+
+	[Tooltip("Сколько держать длинную инструкцию. Средний текст берёт время между короткой и длинной.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyHintLong = 10f;
+
+	[Tooltip("Пауза после успешного действия, прежде чем появится следующая подсказка. На экране остаётся одна, текущая.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyNextDelay = 2f;
+
+	[Tooltip("0 — ждать действие игрока без ограничения. Иначе после прочтения через столько секунд бездействие на импульсе считается опозданием.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyActionWait = 0f;
+
+	[Header("Алхимия: удержание")]
+	[Tooltip("Нижняя граница полосы удержания. 0,4 = 40%.")]
+	[Range(0f, 1f)]
+	[SerializeField]
+	private float alchemyHoldMin = 0.4f;
+
+	[Tooltip("Верхняя граница полосы удержания. 0,6 = 60%.")]
+	[Range(0f, 1f)]
+	[SerializeField]
+	private float alchemyHoldMax = 0.6f;
+
+	[Tooltip("0 — длительность берётся из задания. Иначе столько секунд нужно держать полосу в любом задании на удержание.")]
+	[Min(0f)]
+	[SerializeField]
+	private float alchemyHoldOverride = 0f;
+
+	[Tooltip("Включено — выход из полосы сбрасывает прогресс во всех заданиях на удержание. Выключено — задание само решает, сбросить или поставить на паузу.")]
+	[SerializeField]
+	private bool alchemyResetOnLeave = false;
+
+	[Header("Алхимия: плавный подъём и импульс")]
+	[Tooltip("Канал должен вернуться к этому значению, прежде чем подъём начнётся. 0,08 = около 0%.")]
+	[Range(0f, 0.3f)]
+	[SerializeField]
+	private float alchemyRestMax = 0.08f;
+
+	[Tooltip("Промежуточная отметка плавного подъёма. 0,4 = 40%.")]
+	[Range(0.05f, 0.95f)]
+	[SerializeField]
+	private float alchemyRiseMark = 0.4f;
+
+	[Tooltip("Резкий подъём засчитывается выше этого уровня. 0,85 — выше 85%, до максимума дожимать не нужно.")]
+	[Range(0.5f, 1f)]
+	[SerializeField]
+	private float alchemySpikeMin = 0.85f;
+
+	[Header("Испытание ловкости")]
+	[Tooltip("Выключено — прыжок с канала A, сжатие. Включено — с канала B, раскрытие.")]
+	[SerializeField]
+	private bool agilityChannelB = false;
+
+	[Tooltip("Прыжок начинается, когда выбранный канал достигает этого значения. 0,4 = 40%.")]
+	[Range(0.05f, 1f)]
+	[SerializeField]
+	private float agilityJumpMin = 0.4f;
+
+	[Tooltip("Верх ориентира для подсказки. Прыжок уже разрешён с нижнего порога, сильнее жать не требуется.")]
+	[Range(0.05f, 1f)]
+	[SerializeField]
+	private float agilityJumpMax = 0.5f;
+
+	[Tooltip("После приземления канал должен опуститься до этого значения, иначе новый прыжок не начнётся.")]
+	[Range(0f, 0.4f)]
+	[SerializeField]
+	private float agilityRestMax = 0.12f;
+
+	[Tooltip("Сглаживание канала перед расчётом силы. Выше — спокойнее, ниже — отзывчивее.")]
+	[SerializeField]
+	private float agilitySignalSmooth = 8f;
+
+	[Tooltip("Вертикальная скорость слабого прыжка, на самом пороге.")]
+	[SerializeField]
+	private float agilityJumpVyMin = 6.8f;
+
+	[Tooltip("Вертикальная скорость самого сильного прыжка.")]
+	[SerializeField]
+	private float agilityJumpVyMax = 12.2f;
+
+	[Tooltip("Горизонтальная скорость слабого прыжка.")]
+	[SerializeField]
+	private float agilityJumpVxMin = 3.4f;
+
+	[Tooltip("Горизонтальная скорость самого сильного прыжка.")]
+	[SerializeField]
+	private float agilityJumpVxMax = 8.4f;
+
+	[Tooltip("Притяжение во время полёта. Сила прыжка после отрыва уже не меняется.")]
+	[SerializeField]
+	private float agilityGravity = 18f;
+
+	private AgilityRun agilityRun;
+
+	private readonly ChannelAccess access = new ChannelAccess();
+
+	private int agilityLevel;
+
+	private int fightLevel = -1;
+
+	private const string AgilityDoneKey = "tt_agility_done";
+
+	private const string FightDoneKey = "tt_fight_done";
+
+	private const float AuthoredProjectileSpeed = 0.45f;
+
+	private bool castReleasePending;
+
+	private float castReleaseClock;
+
+	private float hintAge;
+
+	private bool alchemyPassQueued;
+
+	private bool alchemyBetween;
+
+	private float alchemyBetweenLeft;
+
+	private bool alchemyFresh;
+
+	private float alchemyRisePrev = -1f;
+
+	private FrameReel pendingReel;
+
+	private bool foeBlockArmed;
+
+	private bool shotBlocked;
+
+	private float shotTravel;
+
+	private float shotSpan;
+
+	private float foeGuardRate = 1f;
+
+	private float impactClock;
+
 	private bool built;
 
 	private VideoPlayer player;
@@ -556,6 +873,10 @@ public sealed class TrailGame : MonoBehaviour
 
 	private FrameReel sparkReel;
 
+	private FrameReel dustReel;
+
+	private FrameReel poisonReel;
+
 	private FrameReel[] spellbook;
 
 	private FrameReel shotReel;
@@ -572,18 +893,48 @@ public sealed class TrailGame : MonoBehaviour
 
 	private const float JumpHeight = 0.48f;
 
-	private static readonly Vector4[] JumpFits = new Vector4[4]
+	private static readonly Vector4[] JumpFits = new Vector4[8]
 	{
-		new Vector4(0.4073f, 0.0618f, 1f, 1f),
-		new Vector4(0.3342f, 0.0892f, 1f, 1f),
-		new Vector4(0.4795f, 0.2244f, 1.16f, 1.0311f),
-		new Vector4(0.3822f, 0.0658f, 1f, 1f)
+		new Vector4(0.4469f, 0.2578f, 1.2037f, 0.9362f),
+		new Vector4(0.3975f, 0.2316f, 1.2037f, 0.9362f),
+		new Vector4(0.4505f, 0.1858f, 1.2037f, 0.9362f),
+		new Vector4(0.4753f, 0.2288f, 1.2037f, 0.9362f),
+		new Vector4(0.4303f, 0.2706f, 1.2037f, 0.9362f),
+		new Vector4(0.3825f, 0.2232f, 1.2037f, 0.9362f),
+		new Vector4(0.3968f, 0.2333f, 1.2037f, 0.9362f),
+		new Vector4(0.3581f, 0.2807f, 1.2037f, 0.9362f)
 	};
 
-	private static readonly Vector4[] FallFits = new Vector4[2]
+	private static readonly Vector2[] AgilityJumpSole = new Vector2[8]
 	{
-		new Vector4(0.4507f, 0.0207f, 1f, 1f),
-		new Vector4(0.7356f, 0.1133f, 1f, 1f)
+		new Vector2(0.4469f, 0.2578f),
+		new Vector2(0.3975f, 0.2316f),
+		new Vector2(0.4505f, 0.1858f),
+		new Vector2(0.4753f, 0.2288f),
+		new Vector2(0.4303f, 0.2706f),
+		new Vector2(0.3825f, 0.2232f),
+		new Vector2(0.3968f, 0.2333f),
+		new Vector2(0.3581f, 0.2807f)
+	};
+
+	private static readonly Vector2[] AgilityFallSole = new Vector2[6]
+	{
+		new Vector2(0.5576f, 0.255f),
+		new Vector2(0.5407f, 0.2623f),
+		new Vector2(0.641f, 0.2612f),
+		new Vector2(0.6491f, 0.2768f),
+		new Vector2(0.6504f, 0.2734f),
+		new Vector2(0.6488f, 0.2751f)
+	};
+
+	private static readonly Vector4[] FallFits = new Vector4[6]
+	{
+		new Vector4(0.5791f, 0.255f, 1.8537f, 1.622f),
+		new Vector4(0.5609f, 0.2617f, 1.8537f, 1.622f),
+		new Vector4(0.6494f, 0.26f, 1.8537f, 1.622f),
+		new Vector4(0.6631f, 0.2757f, 1.8537f, 1.622f),
+		new Vector4(0.6523f, 0.2723f, 1.8537f, 1.622f),
+		new Vector4(0.6488f, 0.274f, 1.8537f, 1.622f)
 	};
 
 	private static readonly Vector4[] AlchemyFits = new Vector4[13]
@@ -605,11 +956,16 @@ public sealed class TrailGame : MonoBehaviour
 
 	private static readonly Vector2 TableFit = new Vector2(0.3087f, 0.0214f);
 
-	private static readonly Vector3[] CastFits = new Vector3[3]
+	private static readonly Vector3[] CastFits = new Vector3[8]
 	{
-		new Vector3(0.3078f, 0.0051f, 0.7341125f),
-		new Vector3(0.344f, 0.1109f, 0.6780227f),
-		new Vector3(0.371f, 0.0315f, 0.6833448f)
+		new Vector3(0.3005f, 0.0383f, 0.9f),
+		new Vector3(0.3046f, 0.0361f, 0.9f),
+		new Vector3(0.202f, 0.0399f, 0.9f),
+		new Vector3(0.201f, 0.042f, 0.9f),
+		new Vector3(0.1839f, 0.0413f, 0.9f),
+		new Vector3(0.183f, 0.0405f, 0.9f),
+		new Vector3(0.2546f, 0.0413f, 0.9f),
+		new Vector3(0.202f, 0.0413f, 0.9f)
 	};
 
 	private static readonly Vector3[] GuardFits = new Vector3[8]
@@ -635,15 +991,19 @@ public sealed class TrailGame : MonoBehaviour
 		new Vector3(0.4559f, 0.0703f, 2f / 3f)
 	};
 
-	private static readonly Vector3[] FoeAtkFits = new Vector3[4]
+	private static readonly Vector3[] FoeAtkFits = new Vector3[8]
 	{
-		new Vector3(0.5892f, 0.0646f, 0.75f),
-		new Vector3(0.5306f, 0.1199f, 0.7512094f),
-		new Vector3(0.6015f, 0.0714f, 0.75f),
-		new Vector3(0.6111f, 0.0666f, 0.75f)
+		new Vector3(0.299f, 0.0558f, 0.9f),
+		new Vector3(0.2318f, 0.0561f, 0.9f),
+		new Vector3(0.2255f, 0.0558f, 0.9f),
+		new Vector3(0.2262f, 0.0546f, 0.9f),
+		new Vector3(0.2079f, 0.0552f, 0.9f),
+		new Vector3(0.2102f, 0.0558f, 0.9f),
+		new Vector3(0.2424f, 0.0552f, 0.9f),
+		new Vector3(0.2271f, 0.0558f, 0.9f)
 	};
 
-	private bool Unlocked => true;
+	private const string SaveMarkKey = "tt_run";
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 	private static void LockLandscape()
@@ -669,6 +1029,7 @@ public sealed class TrailGame : MonoBehaviour
 	private void Awake()
 	{
 		rig.Load();
+		access.Load();
 		rig.AllowKeys = SystemInfo.deviceType == DeviceType.Desktop;
 		rig.Listen();
 	}
@@ -688,10 +1049,149 @@ public sealed class TrailGame : MonoBehaviour
 		}
 		QualitySettings.globalTextureMipmapLimit = 0;
 		Application.targetFrameRate = 60;
-		PlayerPrefs.DeleteKey("tt_courtyards");
-		PlayerPrefs.DeleteKey("tt_clear");
-		PlayerPrefs.Save();
 		BuildUi();
+		alchemyBook = base.gameObject.AddComponent<AlchemyBook>();
+		alchemyBook.Build(safe);
+		alchemyShelf = base.gameObject.AddComponent<AlchemyShelf>();
+		alchemyShelf.Build(safe);
+		labToolsToggle = UiKit.RoundIcon(safe, UiKit.MoreGlyph, ToggleLabTools, 108f);
+		UiKit.EmphasizeCircle(labToolsToggle);
+		RectTransform toolsRect = labToolsToggle.GetComponent<RectTransform>();
+		toolsRect.anchorMin = new Vector2(1f, 0f);
+		toolsRect.anchorMax = new Vector2(1f, 0f);
+		toolsRect.pivot = new Vector2(1f, 0f);
+		toolsRect.anchoredPosition = new Vector2(-16f, 16f);
+		toolsRect.sizeDelta = new Vector2(108f, 108f);
+		labToolsToggle.gameObject.SetActive(false);
+		campaign = base.gameObject.AddComponent<AlchemyCampaign>();
+		campaign.Build(safe);
+		campaign.OnLeave = () =>
+		{
+			Show(Mode.Map);
+		};
+		shell = base.gameObject.AddComponent<GameShell>();
+		shell.Build();
+		shell.Attach(access);
+		campaign.UseLegacyMap = !shell.Ready;
+		shell.OnContinue = ContinueRun;
+		shell.OnNewGame = StartNew;
+		shell.OnCourts = () =>
+		{
+			Show(Mode.Map);
+		};
+		shell.OnSettings = () =>
+		{
+			Show(Mode.Settings);
+		};
+		shell.OnHelp = () =>
+		{
+			if (shell.Ready)
+			{
+				shell.OpenHandbook(0);
+			}
+			else
+			{
+				Show(Mode.Help);
+			}
+		};
+		shell.OnLevel = delegate(int index)
+		{
+			if (index <= 3)
+			{
+				OfferLevelBrief(1, index);
+			}
+			else
+			{
+				StartLab(index);
+			}
+		};
+		shell.OnLeave = delegate
+		{
+			Show(Mode.Map);
+		};
+		shell.OnAlchemy = OpenAlchemyPick;
+		shell.OnAgility = OpenAgilityTrack;
+		shell.OnFight = OpenFightTrack;
+		shell.OnTrackPick = StartTrack;
+		shell.OnTrackBack = delegate
+		{
+			Show(Mode.Map);
+		};
+		shell.OnCourtBack = delegate
+		{
+			Show(Mode.Menu);
+		};
+		shell.OnLeftHand = delegate
+		{
+			SetHand(right: false);
+		};
+		shell.OnRightHand = delegate
+		{
+			SetHand(right: true);
+		};
+		shell.OnSettingsBack = delegate
+		{
+			Show(Mode.Menu);
+		};
+		shell.OnHelpBack = delegate
+		{
+			Show(Mode.Menu);
+		};
+		shell.OnBriefStart = ConfirmBrief;
+		shell.OnBriefBack = BackBrief;
+		shell.OnRetry = delegate
+		{
+			if (campaign != null)
+			{
+				campaign.RetryLevel();
+			}
+		};
+		shell.OnNext = delegate
+		{
+			if (campaign != null)
+			{
+				campaign.NextLevel();
+			}
+		};
+		shell.OnResultBack = delegate
+		{
+			OpenAlchemyPick();
+		};
+		shell.OnReward = delegate
+		{
+			if (campaign == null)
+			{
+				return;
+			}
+			bool next = campaign.TakeReward();
+			shell.HideReward();
+			if (next)
+			{
+				campaign.NextLevel();
+			}
+			else
+			{
+				OpenAlchemyPick();
+			}
+		};
+		campaign.OnExit = delegate
+		{
+			OpenAlchemyPick();
+		};
+		campaign.OnLevelStarted = delegate(int index)
+		{
+			if (alchemyBook != null)
+			{
+				alchemyBook.SetRecipe(AlchemyLab.RecipeCard(index));
+			}
+			if (shell != null)
+			{
+				shell.HideResult();
+				shell.HideReward();
+			}
+			OfferAlchemyIntro(index);
+		};
+		campaign.OnIngredient = OfferAlchemyDrop;
 		LoadReels();
 		Show(Mode.Menu);
 	}
@@ -713,14 +1213,69 @@ public sealed class TrailGame : MonoBehaviour
 			rig.DragClose = dragA != null && dragA.Dragging;
 			rig.DragOpen = dragB != null && dragB.Dragging;
 			rig.Tick(dt);
+			access.Tick(rig.A, rig.B, dt);
+			if (shell != null)
+			{
+				shell.RefreshAccess();
+			}
 			Keyboard current = Keyboard.current;
 			if (current != null && current[Key.F8].wasPressedThisFrame)
 			{
-				SetDebugHud(!debugHud);
+				ToggleSliders();
 			}
-			if (!paused && IsPlay(mode))
+			bool rewardCard = campaign != null && (campaign.RewardOpen || campaign.ResultOpen);
+			bool bookOpen = alchemyBook != null && alchemyBook.IsOpen;
+			bool shelfOpenNow = alchemyShelf != null && alchemyShelf.IsOpen;
+			bool labTools = mode == Mode.Alchemy && !GameLocked && !bookOpen && !shelfOpenNow && !rewardCard;
+			labToolsBlend = Mathf.MoveTowards(labToolsBlend, (labTools && labToolsOpen) ? 1f : 0f, dt * 5.5f);
+			if (labToolsToggle != null)
 			{
-				sense.Tick(rig.A, rig.B, dt);
+				labToolsToggle.gameObject.SetActive(labTools);
+				if (labTools)
+				{
+					labToolsToggle.transform.SetAsLastSibling();
+				}
+			}
+			if (alchemyBook != null)
+			{
+				alchemyBook.PlaceDock(labToolsBlend);
+				alchemyBook.SetAvailable(labTools && labToolsBlend > 0.12f);
+				alchemyBook.Tick(dt);
+			}
+			if (alchemyShelf != null)
+			{
+				alchemyShelf.PlaceDock(labToolsBlend);
+				alchemyShelf.SetAvailable(labTools && labToolsBlend > 0.12f && !rewardCard);
+				alchemyShelf.Tick(dt);
+			}
+			bool shelfOpen = alchemyShelf != null && alchemyShelf.IsOpen;
+			if (shelfWasOpen && !shelfOpen && IsPlay(mode))
+			{
+				restHold = true;
+			}
+			shelfWasOpen = shelfOpen;
+			bool handbookOpen = shell != null && shell.HandbookOpen;
+			if (handbookWasOpen && !handbookOpen && IsPlay(mode))
+			{
+				restHold = true;
+			}
+			handbookWasOpen = handbookOpen;
+			bool flag = (alchemyBook != null && alchemyBook.IsOpen) || shelfOpen;
+			bool vaultOpen = shell != null && shell.VaultOpen;
+			if (vaultWasOpen && !vaultOpen && IsPlay(mode))
+			{
+				restHold = true;
+			}
+			vaultWasOpen = vaultOpen;
+			if (restHold && !GameLocked && ChannelsResting())
+			{
+				sense.Tick(access.A, access.B, dt);
+				sense.Clear();
+				restHold = false;
+			}
+			if (!InputLocked && IsPlay(mode) && !flag && !vaultOpen && !handbookOpen)
+			{
+				sense.Tick(access.A, access.B, dt);
 				TickPlay(dt);
 			}
 			SyncBars();
@@ -756,6 +1311,61 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickPlay(float dt)
 	{
+		if (mode == Mode.Alchemy && campaign != null && campaign.Busy)
+		{
+			campaign.Place(rig.RightHand);
+			campaign.Tick(dt, access.A, access.B);
+			if (campaign.TakeStir())
+			{
+				BeginAlchemyStir();
+			}
+			title.text = campaign.Heading;
+			prompt.text = string.IsNullOrEmpty(campaign.Coach) ? campaign.Banner : campaign.Banner + "\n" + campaign.Coach;
+			if (shell != null && shell.Ready)
+			{
+				shell.ShowAlchemy(false, "");
+				if (campaign.RewardOpen)
+				{
+					shell.HideResult();
+					if (dialogue != null && dialogue.Open)
+					{
+						shell.HideReward();
+					}
+					else if (OfferAlchemyReward())
+					{
+						shell.HideReward();
+					}
+					else
+					{
+						shell.ShowReward(campaign.RewardLevel);
+					}
+				}
+				else if (campaign.ResultOpen)
+				{
+					shell.HideReward();
+					if (dialogue != null && dialogue.Open)
+					{
+						shell.HideResult();
+					}
+					else if (!campaign.ResultOk && OfferAlchemyFail())
+					{
+						shell.HideResult();
+					}
+					else
+					{
+						shell.ShowResult(campaign.ResultOk, campaign.ResultTitle, campaign.ResultBody, campaign.CanNext);
+					}
+				}
+				else
+				{
+					shell.HideReward();
+					shell.HideResult();
+				}
+			}
+			status.text = StatusLine();
+			PaintHud();
+			return;
+		}
 		if (mode == Mode.Jumps || mode == Mode.Rope || mode == Mode.Vine)
 		{
 			TickJump(dt);
@@ -770,30 +1380,96 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickLesson(float dt)
 	{
-		if (lesson != null && beat < lesson.Beats.Length)
+		if (lesson == null || beat >= lesson.Beats.Length)
 		{
-			Beat step = lesson.Beats[beat];
-			if (step.Kind == BeatKind.Cue)
+			return;
+		}
+		if (mode == Mode.Alchemy)
+		{
+			hintAge += dt;
+			if (alchemyBetween)
 			{
-				TickCue(step, dt);
+				alchemyBetweenLeft -= dt;
+				if (alchemyBetweenLeft <= 0f)
+				{
+					CommitAlchemyPass();
+				}
+				return;
 			}
-			else if (step.Kind == BeatKind.Band)
+			if (alchemyPassQueued)
 			{
-				TickBand(step, dt, failOnLeave: true);
-			}
-			else if (step.Kind == BeatKind.Ramp)
-			{
-				TickRamp(step, dt, vine: false);
-			}
-			else
-			{
-				TickRamp(step, dt, vine: true);
+				if (!AlchemyReading())
+				{
+					HoldAlchemyPass();
+				}
+				return;
 			}
 		}
+		Beat step = lesson.Beats[beat];
+		if (mode == Mode.Alchemy && step.Kind == BeatKind.Band)
+		{
+			TickAlchemyHold(step, dt);
+		}
+		else if (mode == Mode.Alchemy && step.Kind == BeatKind.Ramp)
+		{
+			TickAlchemyRise(step, dt);
+		}
+		else if (step.Kind == BeatKind.Cue)
+		{
+			TickCue(step, dt);
+		}
+		else if (step.Kind == BeatKind.Band)
+		{
+			TickBand(step, dt, failOnLeave: true);
+		}
+		else if (step.Kind == BeatKind.Ramp)
+		{
+			TickRamp(step, dt, vine: false);
+		}
+		else
+		{
+			TickRamp(step, dt, vine: true);
+		}
+	}
+
+	private float HintReadTime(string text)
+	{
+		int num = text != null ? text.Length : 0;
+		float num2 = (num <= 48) ? alchemyHintShort : ((num >= 96) ? alchemyHintLong : ((alchemyHintShort + alchemyHintLong) * 0.5f));
+		return Mathf.Max(alchemyHintMin, num2);
+	}
+
+	private bool AlchemyReading()
+	{
+		if (mode != Mode.Alchemy || prompt == null)
+		{
+			return false;
+		}
+		return hintAge < HintReadTime(prompt.text);
+	}
+
+	private void HoldAlchemyPass()
+	{
+		alchemyPassQueued = false;
+		if (alchemyNextDelay > 0f)
+		{
+			alchemyBetween = true;
+			alchemyBetweenLeft = alchemyNextDelay;
+			return;
+		}
+		CommitAlchemyPass();
 	}
 
 	private string Describe(Beat step)
 	{
+		if (mode == Mode.Alchemy && step.Kind == BeatKind.Band)
+		{
+			return AlchemyHoldLine(step);
+		}
+		if (mode == Mode.Alchemy && step.Kind == BeatKind.Ramp)
+		{
+			return AlchemyRiseLine(step);
+		}
 		if (step.Kind == BeatKind.Cue)
 		{
 			return CueLine(step, wait: false);
@@ -807,6 +1483,247 @@ public sealed class TrailGame : MonoBehaviour
 			return "Канал A, сжатие: начните с 14–30%, затем плавно с 20% до 55%.";
 		}
 		return step.Say;
+	}
+
+	private string AlchemyHoldLine(Beat step)
+	{
+		string text = (step.ChannelB ? "Канал B, раскрытие" : "Канал A, сжатие");
+		string text2 = (alchemyResetOnLeave || step.ResetLeave) ? "Выход из полосы сбрасывает прогресс." : "Выход из полосы ставит прогресс на паузу.";
+		return text + ": держите " + Pct(alchemyHoldMin) + "–" + Pct(alchemyHoldMax) + " " + Seconds(HoldNeed(step)) + " с. " + text2;
+	}
+
+	private string AlchemyRiseLine(Beat step)
+	{
+		string text = (step.ChannelB ? "Канал B, раскрытие" : "Канал A, сжатие");
+		if (step.Sharp)
+		{
+			return text + ": от нуля резко поднимите выше " + Pct(SpikeLevel()) + ".";
+		}
+		return text + ": от нуля плавно поднимите примерно до " + Pct(alchemyRiseMark) + ".";
+	}
+
+	private float SpikeLevel()
+	{
+		if (alchemySpikeMin >= 0.97f)
+		{
+			alchemySpikeMin = 0.85f;
+		}
+		return alchemySpikeMin;
+	}
+
+	private void OnValidate()
+	{
+		SpikeLevel();
+	}
+
+	private float HoldNeed(Beat step)
+	{
+		if (alchemyHoldOverride > 0f)
+		{
+			return alchemyHoldOverride;
+		}
+		return Mathf.Max(0.1f, step.Hold);
+	}
+
+	private float AlchemyValue(Beat step)
+	{
+		return step.ChannelB ? sense.B.Value : sense.A.Value;
+	}
+
+	private void TickAlchemyHold(Beat step, float dt)
+	{
+		prompt.text = AlchemyHoldLine(step);
+		float num = AlchemyValue(step);
+		float num2 = Mathf.Min(alchemyHoldMin, alchemyHoldMax);
+		float num3 = Mathf.Max(alchemyHoldMin, alchemyHoldMax);
+		bool flag = num >= num2 && num <= num3;
+		if (alchemyFresh)
+		{
+			if (!flag)
+			{
+				alchemyFresh = false;
+			}
+			return;
+		}
+		if (flag)
+		{
+			accum += dt;
+			if (accum >= HoldNeed(step))
+			{
+				Pass("Держите ровно");
+			}
+			return;
+		}
+		if (alchemyResetOnLeave || step.ResetLeave)
+		{
+			accum = 0f;
+		}
+	}
+
+	private void TickAlchemyRise(Beat step, float dt)
+	{
+		prompt.text = AlchemyRiseLine(step);
+		float num = AlchemyValue(step);
+		float num2 = alchemyRisePrev;
+		float num3 = SpikeLevel();
+		alchemyRisePrev = num;
+		if (phase == 0)
+		{
+			if (num <= alchemyRestMax)
+			{
+				phase = 1;
+				clock = 0f;
+			}
+			return;
+		}
+		if (num <= alchemyRestMax)
+		{
+			phase = 1;
+			clock = 0f;
+			return;
+		}
+		if (step.Sharp)
+		{
+			if (num > num3)
+			{
+				Pass("Резко");
+			}
+			return;
+		}
+		if (num > num3 && num2 < alchemyRiseMark - 0.12f)
+		{
+			phase = 0;
+			return;
+		}
+		if (num >= alchemyRiseMark && num <= num3 && num2 < alchemyRiseMark && num2 >= alchemyRiseMark - 0.25f)
+		{
+			Pass("Плавно");
+		}
+	}
+
+	private string CuePrompt(Beat step, bool wait)
+	{
+		if (IsFight(mode) && access.FightHints)
+		{
+			return FightCuePrompt(step);
+		}
+		return CueLine(step, wait);
+	}
+
+	private string FightCuePrompt(Beat step)
+	{
+		string sign = step.Block ? "Блок" : (step.ChannelB ? (step.Strong ? "B3, сильный удар" : "B1, короткий удар") : (step.Strong ? "A3, сильный удар" : "A1, короткий удар"));
+		string how = step.Block ? "Раскрытие B, 70–90%. Снаряд не выходит." : (step.ChannelB ? (step.Strong ? "Раскрытие B, 70–90%, затем отпустить." : "Короткое раскрытие B, 35–70%, сразу отпустить.") : (step.Strong ? "Сжатие A, 70–90%, затем отпустить." : "Короткое сжатие A, 35–70%, сразу отпустить."));
+		int left = (lesson != null) ? Mathf.Max(0, lesson.Beats.Length - beat - 1) : 0;
+		string tail = " Осталось знаков: " + left + ". " + how;
+		if (beatRest > 0f)
+		{
+			return sign + ". Пауза " + Seconds(beatRest) + " с, ввод сейчас не читается." + tail;
+		}
+		if (!gate)
+		{
+			return sign + ". Сначала отпустите оба канала ниже 22%." + tail;
+		}
+		if (phase == 1)
+		{
+			return sign + ". Тишина " + Seconds(Mathf.Max(0f, 0.9f - clock)) + " с. Жест сейчас — слишком рано." + tail;
+		}
+		if (phase == 3)
+		{
+			return sign + ". Знак принят.";
+		}
+		float window = FightActLimit();
+		if (window <= 0f)
+		{
+			return sign + ". Шаг ждёт. Таймера нет, сделайте жест, когда будете готовы." + tail;
+		}
+		return sign + ". Сейчас можно делать жест. Осталось " + Seconds(Mathf.Max(0f, window - clock)) + " с." + tail;
+	}
+
+	private bool TrackFight()
+	{
+		return fightLevel >= 0 && IsFight(mode);
+	}
+
+	private float FightActLimit()
+	{
+		if (!IsFight(mode))
+		{
+			return 1.35f;
+		}
+		if (fightLevel < 0)
+		{
+			return 2.4f;
+		}
+		if (fightLevel < 7)
+		{
+			return 0f;
+		}
+		if (fightLevel == 7)
+		{
+			return 8f;
+		}
+		if (fightLevel == 8)
+		{
+			return 7f;
+		}
+		return 6f;
+	}
+
+	private string FightBandPrompt(Beat step)
+	{
+		float need = Mathf.Max(0.1f, step.Hold);
+		float left = Mathf.Max(0f, need - accum);
+		string warn = "";
+		if (sense.A.Value >= 0.9f)
+		{
+			warn = " Слишком высоко: 90% — промах.";
+		}
+		else if (outside > 0f)
+		{
+			warn = " Вы вышли из полосы. Вернитесь за " + Seconds(Mathf.Max(0f, 0.2f - outside)) + " с.";
+		}
+		else if (!sense.A.InBand)
+		{
+			warn = " Сейчас вне полосы 40–60%.";
+		}
+		int leftSigns = (lesson != null) ? Mathf.Max(0, lesson.Beats.Length - beat - 1) : 0;
+		return "Защита A2. Держите сжатие A в полосе 40–60%. Набрано " + Seconds(accum) + " из " + Seconds(need) + " с, осталось " + Seconds(left) + "." + warn + " Осталось знаков: " + leftSigns + ".";
+	}
+
+	private string Pretty(string why)
+	{
+		if (!access.ErrorDetail)
+		{
+			return why;
+		}
+		Beat step = default(Beat);
+		bool known = lesson != null && beat >= 0 && beat < lesson.Beats.Length;
+		if (known)
+		{
+			step = lesson.Beats[beat];
+		}
+		switch (why)
+		{
+		case "Рано":
+			return "Слишком рано: жест попал в тишину.";
+		case "Поздно":
+			return "Слишком поздно: время знака вышло.";
+		case "Не тот жест":
+			return known && step.ChannelB ? "Другой канал. Нужно раскрытие B." : "Другой канал. Нужно сжатие A.";
+		case "Максимум — провал":
+			return "Слишком высокая интенсивность: 90% и выше.";
+		case "Слишком долго":
+			return "Слишком долгое удержание для этого знака.";
+		case "Слабо для этого знака":
+			return "Недостаточная интенсивность: нужно 70–90%.";
+		case "Слишком сильно":
+			return "Слишком высокая интенсивность для короткого удара.";
+		case "Вышли из полосы":
+			return "Выход из полосы 40–60% дольше 0,2 с.";
+		default:
+			return why;
+		}
 	}
 
 	private string CueLine(Beat step, bool wait)
@@ -825,7 +1742,8 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			return "Подождите. Жест сейчас — рано. Затем " + text + ": " + text2 + ".";
 		}
-		string text3 = (IsFight(mode) ? "2,4 с" : "1,35 с");
+		float actLimit = FightActLimit();
+		string text3 = (actLimit <= 0f) ? "без ограничения по времени" : (Seconds(actLimit) + " с");
 		string text4;
 		if (step.Block)
 		{
@@ -858,7 +1776,7 @@ public sealed class TrailGame : MonoBehaviour
 		if (beatRest > 0f)
 		{
 			beatRest = Mathf.Max(0f, beatRest - dt);
-			prompt.text = CueLine(step, wait: false);
+			prompt.text = CuePrompt(step, wait: false);
 			return;
 		}
 		if (step.Block && shotLive && shotOut)
@@ -870,18 +1788,25 @@ public sealed class TrailGame : MonoBehaviour
 			if (!sense.Resting)
 			{
 				sense.Clear();
-				prompt.text = "Сначала отпустите оба канала ниже 22%.";
+				if (!(mode == Mode.Alchemy && AlchemyReading()))
+				{
+					prompt.text = "Сначала отпустите оба канала ниже 22%.";
+				}
 				return;
 			}
 			sense.Clear();
 			gate = true;
-			phase = 1;
+			phase = (mode == Mode.Alchemy || TrackFight()) ? 2 : 1;
 			clock = 0f;
+			if (TrackFight() && IsBlocking())
+			{
+				LooseEnemy();
+			}
 			return;
 		}
 		if (phase == 1)
 		{
-			prompt.text = CueLine(step, wait: true);
+			prompt.text = CuePrompt(step, wait: true);
 			clock += dt;
 			if (SawEarly())
 			{
@@ -901,7 +1826,7 @@ public sealed class TrailGame : MonoBehaviour
 			}
 			return;
 		}
-		prompt.text = CueLine(step, wait: false);
+		prompt.text = CuePrompt(step, wait: false);
 		if (phase == 3)
 		{
 			if (step.Block)
@@ -909,7 +1834,7 @@ public sealed class TrailGame : MonoBehaviour
 				EndShot();
 				Pass("Чисто");
 			}
-			else if (!shotLive)
+			else if (!shotLive && !castReleasePending)
 			{
 				Pass("Чисто");
 			}
@@ -956,8 +1881,16 @@ public sealed class TrailGame : MonoBehaviour
 			break;
 		default:
 		{
-			float num2 = (IsFight(mode) ? 2.4f : 1.35f);
-			if (clock >= num2)
+			float num2 = FightActLimit();
+			if (mode == Mode.Alchemy)
+			{
+				if (alchemyActionWait <= 0f)
+				{
+					break;
+				}
+				num2 = alchemyActionWait;
+			}
+			if (num2 > 0f && clock >= num2)
 			{
 				Miss("Поздно");
 			}
@@ -997,6 +1930,15 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
+	private static int AttackPose(FrameReel reel)
+	{
+		if (reel == null || reel.Frames == null || reel.Frames.Length == 0)
+		{
+			return 0;
+		}
+		return Mathf.Min(3, reel.Frames.Length - 1);
+	}
+
 	private bool IsBlocking()
 	{
 		if (lesson == null || beat < 0 || beat >= lesson.Beats.Length)
@@ -1012,7 +1954,7 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			EndShot();
 		}
-		else if (!(actor == null) && !(fx == null))
+		else if (!(actor == null) && !(fx == null) && !castReleasePending && !shotLive)
 		{
 			Vector2 vector = CastNorm();
 			Vector2 to = ((foe != null) ? BodyNorm(foe.rectTransform, 0.44f, 0.58f) : (vector + new Vector2(0.4f, 0f)));
@@ -1020,14 +1962,24 @@ public sealed class TrailGame : MonoBehaviour
 			{
 				to.x = vector.x + 0.08f;
 			}
-			StartShot(outward: true, vector, to, TakeSpell());
+			shotFrom = vector;
+			shotTo = to;
+			shotOut = true;
+			pendingReel = PlayerShot();
+			castReleaseClock = 0f;
+			castReleasePending = true;
+			foeBlockArmed = false;
+			shotBlocked = false;
 			BeginCast();
-			BeginFoeGuard();
 		}
 	}
 
-	private void BeginFoeGuard()
+	private void BeginFoeGuard(float skip = 0f)
 	{
+		if (foeGuarding)
+		{
+			return;
+		}
 		foeSwinging = false;
 		foeGuardHold = 0.3f;
 		if (foeGuardReel == null || foeGuardReel.Frames == null || foeGuardReel.Frames.Length == 0)
@@ -1036,7 +1988,165 @@ public sealed class TrailGame : MonoBehaviour
 			return;
 		}
 		foeGuardReel.Restart();
+		if (skip > 0f)
+		{
+			foeGuardReel.Tick(skip);
+		}
 		foeGuarding = true;
+	}
+
+	private float BlockReadyTime()
+	{
+		return Mathf.Clamp(blockImpactOffset, 0.05f, Mathf.Max(0.05f, blockAnimationDuration));
+	}
+
+	private float BlockLeadTime()
+	{
+		return BlockReadyTime() + Mathf.Max(0f, blockSyncSlack);
+	}
+
+	private float ReactionDistance()
+	{
+		blockReactionDistance = Mathf.Max(0f, blockReactionDistance);
+		float num = Mathf.Max(0.05f, projectileSpeed);
+		float num2 = num * BlockLeadTime() + Mathf.Max(0f, projectileImpactRadius);
+		if (blockReactionDistance <= 0.0001f)
+		{
+			return num2;
+		}
+		return blockReactionDistance * (num / AuthoredProjectileSpeed);
+	}
+
+	private float GuardFitRate()
+	{
+		float num = 0.7f;
+		if (foeGuardReel != null && foeGuardReel.Frames != null && foeGuardReel.Frames.Length > 0)
+		{
+			num = (float)foeGuardReel.Frames.Length / Mathf.Max(0.01f, foeGuardReel.Fps);
+		}
+		return num / Mathf.Max(0.05f, blockAnimationDuration);
+	}
+
+	private void ArmFoeBlock(float timeToImpact)
+	{
+		float num = BlockReadyTime();
+		foeBlockArmed = false;
+		if (timeToImpact <= projectileImpactRadius / Mathf.Max(0.05f, projectileSpeed))
+		{
+			foeGuardRate = GuardFitRate();
+			BeginFoeGuard(BlockReadyTime() * GuardFitRate());
+			return;
+		}
+		if (timeToImpact <= BlockLeadTime())
+		{
+			float num2 = Mathf.Max(0.05f, timeToImpact);
+			foeGuardRate = GuardFitRate() * ((num2 < num) ? (num / num2) : 1f);
+			BeginFoeGuard((timeToImpact <= 0.02f) ? (num * GuardFitRate()) : 0f);
+			return;
+		}
+		foeGuardRate = GuardFitRate();
+		foeBlockArmed = true;
+	}
+
+	private void TickCastRelease(float dt)
+	{
+		castReleaseClock += dt;
+		if (!(castReleaseClock < Mathf.Max(0f, castReleaseTime)))
+		{
+			castReleasePending = false;
+			Vector2 vector = CastNorm();
+			if (shotTo.x < vector.x + 0.08f)
+			{
+				shotTo.x = vector.x + 0.08f;
+			}
+			StartShot(outward: true, vector, shotTo, pendingReel);
+			pendingReel = null;
+			shotTravel = 0f;
+			shotBlocked = false;
+			shotSpan = Vector2.Distance(shotFrom, shotTo);
+			if (shotSpan < 0.02f)
+			{
+				shotSpan = 0.4f;
+			}
+			ArmFoeBlock(Mathf.Max(0f, shotSpan - projectileImpactRadius) / Mathf.Max(0.05f, projectileSpeed));
+		}
+	}
+
+	private void ConsiderFoeBlock(float remaining, float dt)
+	{
+		if (!foeBlockArmed || foeGuarding || shotBlocked || remaining > ReactionDistance())
+		{
+			return;
+		}
+		float num = Mathf.Max(0f, remaining) / Mathf.Max(0.05f, projectileSpeed);
+		float num2 = BlockReadyTime();
+		foeGuardRate = GuardFitRate() * ((num < num2) ? (num2 / Mathf.Max(0.05f, num)) : 1f);
+		foeBlockArmed = false;
+		BeginFoeGuard((num <= dt) ? (num2 * GuardFitRate()) : 0f);
+	}
+
+	private void BeginBlockedImpact()
+	{
+		if (shotBlocked)
+		{
+			return;
+		}
+		shotBlocked = true;
+		foeBlockArmed = false;
+		impactClock = 0f;
+		shotReel?.Restart();
+		Sprite frame = shotReel?.Tick(0f);
+		float num = (shotSpan > 0.02f) ? Mathf.Clamp01(shotTravel / shotSpan) : 1f;
+		PlaceShot(num);
+		PresentFx(frame, 1f);
+	}
+
+	private void TickBlockedImpact(float dt)
+	{
+		impactClock += dt;
+		Sprite frame = shotReel?.Tick(dt);
+		float num = 0.2f;
+		if (shotReel != null && shotReel.Frames != null && shotReel.Frames.Length > 0)
+		{
+			num = (float)shotReel.Frames.Length / Mathf.Max(0.01f, shotReel.Fps);
+		}
+		float num2 = (shotSpan > 0.02f) ? Mathf.Clamp01(shotTravel / shotSpan) : 1f;
+		PlaceShot(num2);
+		float num3 = 1f;
+		if (impactClock >= num - 0.12f)
+		{
+			num3 = Mathf.Clamp01((num - impactClock) / 0.12f);
+		}
+		PresentFx(frame, num3);
+		if (impactClock >= num)
+		{
+			EndShot();
+		}
+	}
+
+	private void TickOutgoingFlight(float dt)
+	{
+		float num = Mathf.Max(0.05f, projectileSpeed);
+		float num2 = shotTravel + num * dt;
+		float num3 = shotSpan - num2;
+		ConsiderFoeBlock(num3, dt);
+		float num4 = Mathf.Max(0f, shotSpan - projectileImpactRadius);
+		if (num2 >= num4)
+		{
+			shotTravel = num4;
+			if (!foeGuarding)
+			{
+				foeGuardRate = GuardFitRate();
+				foeBlockArmed = false;
+				BeginFoeGuard(BlockReadyTime() * GuardFitRate());
+			}
+			BeginBlockedImpact();
+			return;
+		}
+		shotTravel = num2;
+		float u2 = (shotSpan > 0.02f) ? Mathf.Clamp01(shotTravel / shotSpan) : 1f;
+		PlaceShot(u2);
+		PresentFx(shotReel?.FrameAt(u2), ShotAlpha(Mathf.Clamp(u2, 0.15f, 0.9f)));
 	}
 
 	private void LooseEnemy()
@@ -1070,13 +2180,34 @@ public sealed class TrailGame : MonoBehaviour
 			float num6 = (stageWorldLive ? (stageWorld.yMin + 0.08f * stageWorld.height) : 0.08f);
 			float num7 = num5 + -0.5361f * num4 / num2;
 			float y = num6 + 0.55840003f * num3 / num;
-			Vector2 to = ((actor != null) ? BodyNorm(actor.rectTransform, 0.48f, 0.58f) : new Vector2(num7 - 0.4f, y));
-			if (to.x > num7 - 0.08f)
+			Vector2 from = (foe != null && foe.color.a > 0.05f) ? BodyNorm(foe.rectTransform, 0.44f, 0.58f) : new Vector2(num7, y);
+			from.x = Mathf.Clamp01(from.x);
+			from.y = Mathf.Clamp01(from.y);
+			Vector2 to = ((actor != null) ? BodyNorm(actor.rectTransform, 0.48f, 0.58f) : new Vector2(from.x - 0.4f, from.y));
+			if (to.x > from.x - 0.08f)
 			{
-				to.x = num7 - 0.08f;
+				to.x = from.x - 0.08f;
 			}
-			StartShot(outward: false, new Vector2(num7, y), to, TakeSpell());
+			StartShot(outward: false, from, to, FoeShot());
 		}
+	}
+
+	private FrameReel PlayerShot()
+	{
+		if (dustReel != null && dustReel.Frames != null && dustReel.Frames.Length > 0)
+		{
+			return dustReel;
+		}
+		return TakeSpell();
+	}
+
+	private FrameReel FoeShot()
+	{
+		if (poisonReel != null && poisonReel.Frames != null && poisonReel.Frames.Length > 0)
+		{
+			return poisonReel;
+		}
+		return TakeSpell();
 	}
 
 	private FrameReel TakeSpell()
@@ -1177,6 +2308,12 @@ public sealed class TrailGame : MonoBehaviour
 	private void EndShot()
 	{
 		shotLive = false;
+		castReleasePending = false;
+		foeBlockArmed = false;
+		shotBlocked = false;
+		shotTravel = 0f;
+		impactClock = 0f;
+		pendingReel = null;
 		if (fx != null)
 		{
 			fx.color = new Color(1f, 1f, 1f, 0f);
@@ -1191,23 +2328,46 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickShot(float dt)
 	{
-		if (IsBlocking() && shotOut)
+		if (IsBlocking() && (shotOut || castReleasePending))
 		{
 			EndShot();
 		}
-		else if (shotLive && !(fx == null) && !paused)
+		else if (!(fx == null) && !GameLocked)
 		{
-			shotTime += dt;
-			float num = (IsFight(mode) ? 1.15f : 0.64f);
-			float num2 = Mathf.Clamp01(shotTime / num);
-			TrackShotToHand();
-			PlaceShot(num2);
-			Sprite frame = shotReel?.FrameAt(num2);
-			float alpha = ShotAlpha(num2);
-			PresentFx(frame, alpha);
-			if (num2 >= 1f)
+			if (castReleasePending)
 			{
-				EndShot();
+				TickCastRelease(dt);
+			}
+			if (shotLive)
+			{
+				if (shotBlocked)
+				{
+					TickBlockedImpact(dt);
+				}
+				else if (shotOut && IsFight(mode))
+				{
+					TickOutgoingFlight(dt);
+				}
+				else
+				{
+					shotTime += dt;
+					float num = (IsFight(mode) ? 1.15f : 0.64f);
+					float num2 = Mathf.Clamp01(shotTime / num);
+					bool holdIncoming = TrackFight() && !shotOut;
+					if (holdIncoming)
+					{
+						num2 = Mathf.Min(num2, 0.72f);
+					}
+					TrackShotToHand();
+					PlaceShot(num2);
+					Sprite frame = shotReel?.FrameAt(num2);
+					float alpha = ShotAlpha(num2);
+					PresentFx(frame, alpha);
+					if (!holdIncoming && num2 >= 1f)
+					{
+						EndShot();
+					}
+				}
 			}
 		}
 	}
@@ -1221,7 +2381,7 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void PlaceShot(float u)
 	{
-		float t = (shotOut ? (1f - (1f - u) * (1f - u)) : Mathf.SmoothStep(0f, 1f, u));
+		float t = (shotOut ? Mathf.Clamp01(u) : Mathf.SmoothStep(0f, 1f, u));
 		Vector2 vector = Vector2.Lerp(shotFrom, shotTo, t);
 		RectTransform rectTransform = fx.rectTransform;
 		rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -1273,8 +2433,9 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickBand(Beat step, float dt, bool failOnLeave)
 	{
-		prompt.text = BandLine(step);
-		if (sense.A.Value >= 0.9f)
+		prompt.text = (IsFight(mode) && access.FightHints) ? FightBandPrompt(step) : BandLine(step);
+		bool flag = mode == Mode.Alchemy && AlchemyReading();
+		if (!flag && sense.A.Value >= 0.9f)
 		{
 			Miss("Максимум — провал");
 		}
@@ -1287,7 +2448,7 @@ public sealed class TrailGame : MonoBehaviour
 				Pass("Держите ровно");
 			}
 		}
-		else if ((accum > 0.12f) & failOnLeave)
+		else if (!flag && (accum > 0.12f) & failOnLeave)
 		{
 			outside += dt;
 			if (outside > 0.2f)
@@ -1299,6 +2460,22 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickRamp(Beat step, float dt, bool vine)
 	{
+		if (!vine && mode == Mode.Alchemy && AlchemyReading() && phase == 0)
+		{
+			prompt.text = "Канал A, сжатие: начните с 14–30%. Выше 34% — рывок.";
+			float value = sense.A.Value;
+			if (value >= 0.14f && value <= 0.3f)
+			{
+				rampLive = true;
+				clock = 0f;
+				jerkTime = 0f;
+			}
+			else if (value < 0.14f)
+			{
+				rampLive = false;
+			}
+			return;
+		}
 		if (phase == 0)
 		{
 			float value = sense.A.Value;
@@ -1345,23 +2522,31 @@ public sealed class TrailGame : MonoBehaviour
 				accum = 0f;
 				outside = 0f;
 				clock = 0f;
+				if (!vine && mode == Mode.Alchemy)
+				{
+					hintAge = 0f;
+				}
 			}
 			MoveVine(vine, 0f);
 		}
 		else if (phase == 1)
 		{
 			prompt.text = (vine ? "Канал A: держите 40–60%. Уход из полосы дольше 0,2 с — падение." : ("Канал A: теперь держите 40–60% " + Seconds(step.Hold) + " с. 90% или уход дольше 0,2 с — промах."));
-			if (sense.A.Value >= 0.9f)
+			bool flag = !vine && mode == Mode.Alchemy && AlchemyReading();
+			if (!flag && sense.A.Value >= 0.9f)
 			{
 				Miss("Максимум — провал");
 				return;
 			}
 			if (!sense.A.InBand)
 			{
-				outside += dt;
-				if (outside > 0.2f)
+				if (!flag)
 				{
-					Miss(vine ? "Упали с лозы" : "Вышли из полосы");
+					outside += dt;
+					if (outside > 0.2f)
+					{
+						Miss(vine ? "Упали с лозы" : "Вышли из полосы");
+					}
 				}
 				return;
 			}
@@ -1405,12 +2590,71 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void TickJump(float dt)
 	{
-		title.text = "Двор ловкости";
+		title.text = "Испытание ловкости";
 		SetSprite(prop, null);
 		SetSprite(propB, null);
+		if (mode == Mode.Jumps)
+		{
+			PrepareAgility();
+			float channel = (agilityChannelB ? sense.B.Value : sense.A.Value);
+			agilityRun.Tick(dt, channel);
+			title.text = (agilityLevel + 1) + ". " + agilityRun.Title;
+			if (agilityRun.Cleared)
+			{
+				RememberStep(AgilityDoneKey, agilityLevel);
+				if (!agilityFinishSaid)
+				{
+					agilityFinishSaid = true;
+					if (Say(new DialogueReel.Line[2]
+					{
+						new DialogueReel.Line("Герой", "Получилось! Отличный маршрут.", "hero_joy"),
+						new DialogueReel.Line("Герой", "Вот это был прыжок!", "hero_laugh")
+					}, ShowAgilityPlaque))
+					{
+						return;
+					}
+				}
+				if (dialogue != null && dialogue.Open)
+				{
+					return;
+				}
+				ShowAgilityPlaque();
+			}
+			prompt.text = agilityRun.Hint;
+			air = (agilityRun.Pose == 1) ? Air.Rise : ((agilityRun.Pose == 2) ? Air.Fall : Air.Ground);
+			airTime = agilityRun.AirTime;
+			hop = 0f;
+			return;
+		}
 		if (air == Air.Ground)
 		{
 			hop = 0f;
+			if (mode == Mode.Jumps)
+			{
+				float num = (agilityChannelB ? sense.B.Value : sense.A.Value);
+				string text = (agilityChannelB ? "Канал B, раскрытие" : "Канал A, сжатие");
+				if (!jumpArmed)
+				{
+					prompt.text = "Сначала отпустите " + text + " ниже " + Pct(agilityRestMax) + ". Новый прыжок — после приземления.";
+					if (num <= agilityRestMax)
+					{
+						jumpArmed = true;
+					}
+					return;
+				}
+				prompt.text = text + ": поднимите до " + Pct(agilityJumpMin) + "–" + Pct(agilityJumpMax) + ". Сильнее жать не нужно.";
+				if (num >= agilityJumpMin)
+				{
+					jumpArmed = false;
+					air = Air.Rise;
+					airTime = 0f;
+					if (jumpReel != null)
+					{
+						jumpReel.Restart();
+					}
+				}
+				return;
+			}
 			prompt.text = (jumpArmed ? "Канал A, сжатие: импульс от 35% и ниже 70%, сразу отпустите. Сильный жест не прыгает." : "Сначала оба канала ниже 22%. Потом короткий импульс A. Следующий — после приземления.");
 			if (!jumpArmed)
 			{
@@ -1468,28 +2712,47 @@ public sealed class TrailGame : MonoBehaviour
 		}
 		else
 		{
-			prompt.text = "Приземление. Новый прыжок — когда оба канала снова ниже 22%.";
+			prompt.text = ((mode == Mode.Jumps) ? ("Приземление. Отпустите " + (agilityChannelB ? "канал B" : "канал A") + " ниже " + Pct(agilityRestMax) + ".") : "Приземление. Новый прыжок — когда оба канала снова ниже 22%.");
 			hop = 0f;
 			if (airTime >= 0.36f)
 			{
 				air = Air.Ground;
 				airTime = 0f;
-				jumpArmed = sense.Resting;
+				jumpArmed = ((mode == Mode.Jumps) ? false : sense.Resting);
 			}
 		}
 	}
 
 	private void Miss(string why)
 	{
-		Flash(why, bad: true);
+		if (mode == Mode.Alchemy && AlchemyReading())
+		{
+			return;
+		}
+		string told = Pretty(why);
+		Flash(told, bad: true);
 		if (lesson != null && lesson.Mortal)
 		{
 			hp--;
 			if (hp <= 0)
 			{
+				if (IsFight(mode))
+				{
+					ShowFightDefeat();
+					return;
+				}
 				hp = 5;
 				beat = 0;
-				Flash(why + ". Удар прошёл, схватка сначала.", bad: true);
+				Flash(told + ". Удар прошёл, схватка сначала.", bad: true);
+			}
+			else if (fightLevel >= 0 && !fightMissSaid && Say(new DialogueReel.Line[2]
+			{
+				new DialogueReel.Line("Герой", "Чёрт, не получилось.", "alchemy_pose_1"),
+				new DialogueReel.Line("Противник", "Слишком медленно!", "foe_idle")
+			}, BeginBeat))
+			{
+				fightMissSaid = true;
+				return;
 			}
 		}
 		BeginBeat();
@@ -1497,13 +2760,39 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void Pass(string why)
 	{
-		bool flag = mode == Mode.Alchemy;
+		if (mode == Mode.Alchemy)
+		{
+			if (!alchemyPassQueued && !alchemyBetween)
+			{
+				alchemyPassQueued = true;
+			}
+			return;
+		}
 		Flash(why, bad: false);
 		beat++;
-		if (flag)
+		if (lesson != null && beat >= lesson.Beats.Length)
 		{
-			BeginAlchemyStir();
+			AdvanceLesson();
 		}
+		else if (fightLevel >= 0 && !fightCheerSaid && Say(new DialogueReel.Line[1]
+		{
+			new DialogueReel.Line("Герой", "Есть!", "alchemy_pose_1")
+		}, BeginBeat))
+		{
+			fightCheerSaid = true;
+		}
+		else
+		{
+			BeginBeat();
+		}
+	}
+
+	private void CommitAlchemyPass()
+	{
+		alchemyBetween = false;
+		alchemyPassQueued = false;
+		beat++;
+		BeginAlchemyStir();
 		if (lesson != null && beat >= lesson.Beats.Length)
 		{
 			AdvanceLesson();
@@ -1524,6 +2813,11 @@ public sealed class TrailGame : MonoBehaviour
 		jerkTime = 0f;
 		rampLive = false;
 		gate = false;
+		hintAge = 0f;
+		alchemyPassQueued = false;
+		alchemyBetween = false;
+		alchemyFresh = mode == Mode.Alchemy;
+		alchemyRisePrev = -1f;
 		sense.Clear();
 		if (!keepGuard)
 		{
@@ -1533,6 +2827,8 @@ public sealed class TrailGame : MonoBehaviour
 		foeSwinging = false;
 		foeGuarding = false;
 		foeGuardHold = 0f;
+		foeGuardRate = 1f;
+		foeBlockArmed = false;
 		castHeld = false;
 		if (foe != null && IsFight(mode))
 		{
@@ -1543,7 +2839,12 @@ public sealed class TrailGame : MonoBehaviour
 			title.text = lesson.Title + "   " + Mathf.Min(beat + 1, lesson.Beats.Length) + "/" + lesson.Beats.Length;
 			if (beat < lesson.Beats.Length)
 			{
-				prompt.text = Describe(lesson.Beats[beat]);
+				string text = Describe(lesson.Beats[beat]);
+				if (mode == Mode.Alchemy && prompt.text != text)
+				{
+					DismissFeedback();
+				}
+				prompt.text = text;
 			}
 			SetSprite(prop, lesson.Prop);
 			SetSprite(propB, null);
@@ -1567,18 +2868,33 @@ public sealed class TrailGame : MonoBehaviour
 			{
 				PlayerPrefs.SetInt("tt_courtyards", 1);
 				PlayerPrefs.Save();
-				victoryBody.text = "Зелье готово.\nДвор ловкости и двор боя открыты.";
-				Show(Mode.Victory);
+				ShowVictory("Зелье готово.\nИспытание ловкости и тренировочный бой открыты.", next: false);
 			}
 		}
 		else if (mode == Mode.Vine)
 		{
-			victoryBody.text = "Лоза бросила вверх.\nДвор ловкости пройден.";
-			Show(Mode.Victory);
+			ShowVictory("Лоза бросила вверх.\nИспытание ловкости пройдено.", next: false);
 		}
 		else if (mode == Mode.Spar)
 		{
-			OpenBrief(4);
+			if (fightLevel >= 0)
+			{
+				RememberStep(FightDoneKey, fightLevel);
+				string victoryText = (fightLevel + 1) + ". " + lesson.Title + " пройдено";
+				bool victoryNext = fightLevel < 9;
+				if (!Say(new DialogueReel.Line[2]
+				{
+					new DialogueReel.Line("Герой", "Ха! А я говорил, что справлюсь.", "hero_laugh"),
+					new DialogueReel.Line("Противник", "В этот раз тебе повезло.", "foe_idle")
+				}, () => ShowVictory(victoryText, victoryNext)))
+				{
+					ShowVictory(victoryText, victoryNext);
+				}
+			}
+			else
+			{
+				OpenBrief(4);
+			}
 		}
 		else if (mode == Mode.Parry)
 		{
@@ -1593,9 +2909,40 @@ public sealed class TrailGame : MonoBehaviour
 				OpenBrief(5);
 				return;
 			}
-			victoryBody.text = "Тень отступила.\nДвор боя пройден.";
-			Show(Mode.Victory);
+			ShowVictory("Тень отступила.\nТренировочный бой пройден.", next: false);
 		}
+	}
+
+	private void ShowVictory(string text, bool next)
+	{
+		victoryBody.text = text;
+		if (victoryNext != null)
+		{
+			victoryNext.gameObject.SetActive(next);
+		}
+		Show(Mode.Victory);
+	}
+
+	private void ContinueAgility()
+	{
+		int next = agilityLevel + 1;
+		if (next > 9 || next > PlayerPrefs.GetInt(AgilityDoneKey, 0))
+		{
+			return;
+		}
+		agilityLevel = next;
+		StartAgility();
+	}
+
+	private void ContinueFight()
+	{
+		int next = fightLevel + 1;
+		if (fightLevel < 0 || next > 9 || next > PlayerPrefs.GetInt(FightDoneKey, 0))
+		{
+			return;
+		}
+		fightLevel = next;
+		StartFight();
 	}
 
 	private int AlchemyIndex()
@@ -1619,21 +2966,59 @@ public sealed class TrailGame : MonoBehaviour
 		hudBlend = 0f;
 		mode = next;
 		paused = false;
-		if (pauseLabel != null)
+		restHold = false;
+		if (dialogue != null)
 		{
-			pauseLabel.text = "Пауза";
+			dialogue.Dismiss();
 		}
-		menuPage.SetActive(next == Mode.Menu);
-		mapPage.SetActive(next == Mode.Map);
-		settingsPage.SetActive(next == Mode.Settings);
-		helpPage.SetActive(next == Mode.Help);
+		if (shell != null)
+		{
+			shell.CloseHandbook();
+		}
+		if (agilityFinish != null)
+		{
+			agilityFinish.SetActive(false);
+		}
+		if (fightDefeat != null)
+		{
+			fightDefeat.SetActive(false);
+		}
+		if (pauseGlyph != null)
+		{
+			pauseGlyph.sprite = pauseSprite;
+		}
+		bool shellMenu = shell != null && shell.Ready && next == Mode.Menu;
+		menuPage.SetActive(next == Mode.Menu && !shellMenu);
+		if (shell != null)
+		{
+			shell.ShowMenu(next == Mode.Menu, HasValidSave());
+			shell.ShowAlchemy(next == Mode.AlchemyPick, "");
+			shell.ShowCourts(next == Mode.Map);
+			shell.ShowSettings(next == Mode.Settings);
+			shell.ShowHelp(next == Mode.Help);
+			shell.HideBrief();
+			shell.HideTrack();
+			shell.HideAccess();
+			if (next == Mode.Settings)
+			{
+				shell.SetHand(rig.RightHand);
+			}
+			if (next != Mode.Alchemy)
+			{
+				shell.HideResult();
+				shell.HideReward();
+			}
+		}
+		mapPage.SetActive(next == Mode.Map && (shell == null || !shell.CourtsReady));
+		settingsPage.SetActive(next == Mode.Settings && (shell == null || !shell.SettingsReady));
+		helpPage.SetActive(next == Mode.Help && (shell == null || !shell.HelpReady));
 		victoryPage.SetActive(next == Mode.Victory);
 		if (briefPage != null)
 		{
 			briefPage.SetActive(value: false);
 		}
 		bool flag = IsPlay(next);
-		controls.gameObject.SetActive(flag && debugHud);
+		controls.gameObject.SetActive(flag && slidersOpen);
 		if (stage != null)
 		{
 			stage.gameObject.SetActive(flag);
@@ -1649,6 +3034,35 @@ public sealed class TrailGame : MonoBehaviour
 			RefreshLocks();
 		}
 		alchemyPlaying = false;
+		if (!IsPlay(next))
+		{
+			labToolsOpen = false;
+			labToolsBlend = 0f;
+			if (labToolsToggle != null)
+			{
+				labToolsToggle.gameObject.SetActive(false);
+			}
+		}
+		if (alchemyBook != null)
+		{
+			if (next != Mode.Alchemy)
+			{
+				alchemyBook.Dismiss();
+			}
+			alchemyBook.SetAvailable(false);
+		}
+		if (alchemyShelf != null)
+		{
+			if (next != Mode.Alchemy)
+			{
+				alchemyShelf.Dismiss();
+			}
+			alchemyShelf.SetAvailable(false);
+		}
+		if (campaign != null && next != Mode.Alchemy)
+		{
+			campaign.Hide();
+		}
 		if (brewReel != null)
 		{
 			brewReel.Restart();
@@ -1663,12 +3077,15 @@ public sealed class TrailGame : MonoBehaviour
 		case Mode.Settings:
 		case Mode.Help:
 		case Mode.Victory:
+		case Mode.AlchemyPick:
 			PlayLoop("hearth");
 			break;
 		case Mode.Rope:
-		case Mode.Jumps:
 		case Mode.Vine:
 			PlayLoop("bridge");
+			break;
+		case Mode.Jumps:
+			ShowCanyon();
 			break;
 		default:
 			PlayLoop("ruins");
@@ -1676,7 +3093,7 @@ public sealed class TrailGame : MonoBehaviour
 		}
 		if (next == Mode.Map || !flag)
 		{
-			PoseKey((next == Mode.Map || next == Mode.Menu) ? null : "mage_1", aspect: true);
+			PoseKey((next == Mode.Map || next == Mode.Menu || next == Mode.AlchemyPick) ? null : "mage_1", aspect: true);
 			SetSprite(prop, null);
 			SetSprite(propB, null);
 			HideFx();
@@ -1685,6 +3102,10 @@ public sealed class TrailGame : MonoBehaviour
 		if (next == Mode.Settings)
 		{
 			TintHand();
+		}
+		if (next != Mode.Jumps && agilityRun != null)
+		{
+			agilityRun.Hide();
 		}
 	}
 
@@ -1697,9 +3118,9 @@ public sealed class TrailGame : MonoBehaviour
 		switch (kind)
 		{
 		case 2:
-			text = "Двор ловкости";
-			text2 = "Впереди мост. Прыжок берётся коротким импульсом, не силой.";
-			text3 = "Канал A: оба канала ниже 22%, затем импульс от 35% и ниже 70%, сразу отпустите. Сильный жест не прыгает.";
+			text = "Испытание ловкости";
+			text2 = "Острова над пропастью. Дальность прыжка зависит от силы сжатия.";
+			text3 = "Канал A: сожмите от 40% и отпустите. Слабое сжатие — короткий прыжок, сильное — дальний. Следующий прыжок после приземления и отпускания ниже 12%.";
 			break;
 		case 3:
 			text = "Искры";
@@ -1718,10 +3139,56 @@ public sealed class TrailGame : MonoBehaviour
 			break;
 		default:
 			text = "Алхимический зал";
-			text2 = "Котёл ждёт у стола. Первое задание — помешать зелье, не пролив его.";
-			text3 = "Канал A, сжатие: держите 40–60% две секунды. Выше 90% или долгий уход из полосы — промах.";
+			text2 = "Рецепт написан под номером уровня. Ингредиент не выбирается кнопкой.";
+			text3 = "Выполните жест из книги каналами A и B. После трёх жестов зелье проверяется. Неверный состав начинает варку заново.";
 			break;
 		}
+		PresentBrief(text, text2, text3);
+	}
+
+	private void OfferLevelBrief(int court, int level)
+	{
+		pendingCourt = court;
+		pendingLevel = level;
+		briefKind = 10;
+		string title;
+		string situation;
+		string task;
+		if (court == 1)
+		{
+			title = "Алхимия · уровень " + level;
+			situation = level == 1 ? "Первое зелье." : (level == 2 ? "Второе зелье." : "Третий учебный опыт.");
+			task = level == 1
+				? "Здесь вы научитесь варить зелье. Откройте книгу в правом нижнем углу — в ней жесты для каждого ингредиента. Нужны три компонента подряд. После жеста отпустите оба канала."
+				: (level == 2
+					? "Снова три ингредиента из книги. Если жест не засчитался, отпустите каналы ниже 22% и повторите. Стеллаж над книгой хранит уже сваренные зелья."
+					: "После этой варки следующие рецепты придётся собирать самим. Пока сверяйтесь с жестами в книге: три ингредиента подряд попадают в котёл.");
+		}
+		else if (court == 2)
+		{
+			title = "Ловкость · уровень " + (level + 1);
+			situation = "Острова над пропастью.";
+			task = level == 0
+				? "Здесь вам предстоит улучшить показатели своей ловкости. Сожмите канал A от 40% и отпустите: слабое сжатие — короткий прыжок, сильное — дальний. Следующий прыжок после приземления и отпускания ниже 12%."
+				: (level == 1
+					? "Сила сжатия по-прежнему задаёт дальность. Не удерживайте канал в воздухе. Если сорвётесь, вы вернётесь на первый остров этого маршрута."
+					: "Смотрите на расстояние до острова и подбирайте силу. Финиш — последний остров. После него управление блокируется.");
+		}
+		else
+		{
+			title = "Бой · уровень " + (level + 1);
+			situation = "Схватка с противником.";
+			task = level == 0
+				? "Противник стоит справа. Знак на экране — нужный жест. Короткий удар: канал A, 35–70%, затем отпустите. Блок: канал B, 70–90%. 90% и выше — промах."
+				: (level == 1
+					? "Удар выпускает магическую пыль, противник отвечает ядовитым облаком. Блок гасит снаряд. Жизни показаны сердцами сверху."
+					: "Оба канала нужно отпустить ниже 22% перед следующим знаком. Слишком ранний жест не засчитывается.");
+		}
+		PresentBrief(title, situation, task);
+	}
+
+	private void PresentBrief(string text, string text2, string text3)
+	{
 		if (briefTitle != null)
 		{
 			briefTitle.text = text;
@@ -1742,6 +3209,15 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			mapPage.SetActive(value: false);
 		}
+		if (shell != null)
+		{
+			shell.ShowCourts(false);
+			shell.ShowMenu(false, false);
+			shell.ShowSettings(false);
+			shell.ShowHelp(false);
+			shell.ShowAlchemy(false, "");
+			shell.HideTrack();
+		}
 		if (settingsPage != null)
 		{
 			settingsPage.SetActive(value: false);
@@ -1758,20 +3234,89 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			stage.gameObject.SetActive(value: false);
 		}
+		bool shellBrief = shell != null && shell.BriefReady;
+		if (shellBrief)
+		{
+			shell.ShowBrief(text, text2, text3);
+		}
 		if (briefPage != null)
 		{
-			briefPage.SetActive(value: true);
+			briefPage.SetActive(!shellBrief);
 		}
 		pageBlend = 0f;
 	}
 
-	private void ConfirmBrief()
+	private void BackBrief()
 	{
-		int num = briefKind;
+		int court = pendingCourt;
+		int kind = briefKind;
+		pendingCourt = 0;
+		pendingLevel = -1;
 		briefKind = 0;
 		if (briefPage != null)
 		{
 			briefPage.SetActive(value: false);
+		}
+		if (shell != null)
+		{
+			shell.HideBrief();
+		}
+		if (court == 1)
+		{
+			OpenAlchemyPick();
+		}
+		else if (court == 2)
+		{
+			OpenAgilityTrack();
+		}
+		else if (court == 3)
+		{
+			OpenFightTrack();
+		}
+		else if (kind == 1)
+		{
+			Show(Mode.Menu);
+		}
+		else
+		{
+			Show(Mode.Map);
+		}
+	}
+
+	private void ConfirmBrief()
+	{
+		RememberRun();
+		int num = briefKind;
+		int court = pendingCourt;
+		int level = pendingLevel;
+		briefKind = 0;
+		pendingCourt = 0;
+		pendingLevel = -1;
+		if (briefPage != null)
+		{
+			briefPage.SetActive(value: false);
+		}
+		if (shell != null)
+		{
+			shell.HideBrief();
+		}
+		if (num == 10)
+		{
+			if (court == 1)
+			{
+				StartLab(level);
+			}
+			else if (court == 2)
+			{
+				agilityLevel = level;
+				StartAgility();
+			}
+			else
+			{
+				fightLevel = level;
+				StartFight();
+			}
+			return;
 		}
 		switch (num)
 		{
@@ -1788,30 +3333,71 @@ public sealed class TrailGame : MonoBehaviour
 			StartDuel();
 			break;
 		case 1:
-			StartAlchemy();
+			OpenAlchemyPick();
 			break;
 		}
 	}
 
-	private void StartAlchemy()
+	private void OpenAlchemyPick()
 	{
+		lesson = null;
+		beat = 0;
+		if (campaign != null)
+		{
+			campaign.CloseLab();
+		}
+		if (shell == null || !shell.Ready)
+		{
+			Show(Mode.Alchemy);
+			if (campaign != null)
+			{
+				campaign.OpenMap();
+			}
+			return;
+		}
+		Show(Mode.AlchemyPick);
+	}
+
+	private void StartLab(int index)
+	{
+		if (campaign == null || !AlchemyLab.LevelOpen(index))
+		{
+			return;
+		}
+		RememberRun();
 		hp = 5;
-		lesson = Alchemy()[0];
+		lesson = null;
 		beat = 0;
 		Show(Mode.Alchemy);
-		BeginBeat();
+		if (shell != null)
+		{
+			shell.ShowAlchemy(false, "");
+			shell.HideResult();
+			shell.HideReward();
+		}
+		campaign.OpenLevel(index);
+	}
+
+	private void StartAlchemy()
+	{
+		OpenAlchemyPick();
 	}
 
 	private void StartAgility()
 	{
+		RememberRun();
 		lesson = null;
 		air = Air.Ground;
 		airTime = 0f;
 		hop = 0f;
 		jumpArmed = false;
 		Show(Mode.Jumps);
-		title.text = "Двор ловкости";
-		prompt.text = "Канал A, сжатие: импульс от 35% и ниже 70%, сразу отпустите. Сильный жест не прыгает.";
+		PrepareAgility();
+		agilityRun.Begin(picture, agilityLevel);
+		agilityFinishSaid = false;
+		title.text = (agilityLevel + 1) + ". " + agilityRun.Title;
+		prompt.text = agilityRun.Hint;
+		OfferAgilityIntro();
 		PoseKey("jump_1", aspect: true);
 		SetSprite(prop, null);
 		SetSprite(propB, null);
@@ -1819,13 +3405,94 @@ public sealed class TrailGame : MonoBehaviour
 		ApplyStand();
 	}
 
+	private void PrepareAgility()
+	{
+		if (agilityRun == null)
+		{
+			agilityRun = new AgilityRun();
+		}
+		agilityRun.Tune(agilityJumpMin, access.Release, agilitySignalSmooth, agilityJumpVyMin, agilityJumpVyMax, agilityJumpVxMin, agilityJumpVxMax, agilityGravity);
+		agilityRun.SetGuide(access.JumpGuide);
+	}
+
+	private void OpenAgilityTrack()
+	{
+		OpenTrack(agility: true);
+	}
+
+	private void OpenFightTrack()
+	{
+		OpenTrack(agility: false);
+	}
+
+	private void OpenTrack(bool agility)
+	{
+		if (shell == null || !shell.Ready)
+		{
+			if (agility)
+			{
+				agilityLevel = 0;
+				StartAgility();
+			}
+			else
+			{
+				fightLevel = 0;
+				StartFight();
+			}
+			return;
+		}
+		int done = PlayerPrefs.GetInt(agility ? AgilityDoneKey : FightDoneKey, 0);
+		shell.ShowCourts(false);
+		shell.ShowMenu(false, false);
+		shell.ShowTrack(agility ? "Испытание ловкости" : "Тренировочный бой", "", null, done, agility);
+	}
+
+	private void StartTrack(int index)
+	{
+		int done = PlayerPrefs.GetInt(shell != null && shell.TrackAgility ? AgilityDoneKey : FightDoneKey, 0);
+		if (index > done)
+		{
+			return;
+		}
+		bool agility = shell != null && shell.TrackAgility;
+		if (index < 3)
+		{
+			OfferLevelBrief(agility ? 2 : 3, index);
+			return;
+		}
+		if (agility)
+		{
+			agilityLevel = index;
+			StartAgility();
+		}
+		else
+		{
+			fightLevel = index;
+			StartFight();
+		}
+	}
+
+	private static void RememberStep(string key, int level)
+	{
+		int done = PlayerPrefs.GetInt(key, 0);
+		if (level == done && done < 10)
+		{
+			PlayerPrefs.SetInt(key, done + 1);
+			PlayerPrefs.Save();
+		}
+	}
+
 	private void StartFight()
 	{
+		RememberRun();
 		hp = 5;
-		lesson = Spar();
+		lesson = (fightLevel >= 0) ? FightCourse(fightLevel) : Spar();
 		beat = 0;
 		Show(Mode.Spar);
 		BeginBeat();
+		fightCheerSaid = false;
+		fightMissSaid = false;
+		OfferFightIntro();
 	}
 
 	private void StartParry()
@@ -1858,6 +3525,16 @@ public sealed class TrailGame : MonoBehaviour
 			return "Мост    " + text;
 		}
 		return text;
+	}
+
+	private void DismissFeedback()
+	{
+		feedbackLeft = 0f;
+		feedbackAge = 0f;
+		if (feedback != null)
+		{
+			feedback.text = "";
+		}
 	}
 
 	private void Flash(string word, bool bad)
@@ -2004,14 +3681,228 @@ public sealed class TrailGame : MonoBehaviour
 		return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
 	}
 
+	private bool GameLocked => paused || (dialogue != null && dialogue.Open) || FightDefeatOpen;
+
+	private bool FightDefeatOpen => fightDefeat != null && fightDefeat.activeSelf;
+
+	private bool InputLocked => GameLocked || restHold;
+
+	private bool ChannelsResting()
+	{
+		return access.A < 0.22f && access.B < 0.22f;
+	}
+
+	private bool Say(DialogueReel.Line[] lines, Action then)
+	{
+		if (dialogue == null || dialogue.Open || lines == null || lines.Length == 0)
+		{
+			return false;
+		}
+		DismissFeedback();
+		return dialogue.Play(lines, () =>
+		{
+			then?.Invoke();
+			restHold = IsPlay(mode);
+		});
+	}
+
+	private void ShowAgilityPlaque()
+	{
+		if (agilityFinish == null || agilityFinish.activeSelf)
+		{
+			return;
+		}
+		bool more = agilityLevel < 9;
+		if (agilityNext != null)
+		{
+			agilityNext.gameObject.SetActive(more);
+		}
+		if (agilityAgain != null)
+		{
+			StyleMenuButton(agilityAgain, primary: !more);
+		}
+		agilityFinish.SetActive(true);
+		agilityFinish.transform.SetAsLastSibling();
+	}
+
+	private void ShowFightDefeat()
+	{
+		if (fightDefeat == null)
+		{
+			RestartBout();
+			return;
+		}
+		if (dialogue != null)
+		{
+			dialogue.Dismiss();
+		}
+		DismissFeedback();
+		HideFx();
+		fightDefeat.SetActive(true);
+		fightDefeat.transform.SetAsLastSibling();
+	}
+
+	private void RestartBout()
+	{
+		if (fightDefeat != null)
+		{
+			fightDefeat.SetActive(false);
+		}
+		fightCheerSaid = false;
+		fightMissSaid = false;
+		hp = 5;
+		beat = 0;
+		BeginBeat();
+	}
+
+	private void OfferAlchemyIntro(int level)
+	{
+		if (alchemyIntroSeen.Contains(level))
+		{
+			return;
+		}
+		DialogueReel.Line[] lines = level == 1
+			? new DialogueReel.Line[3]
+			{
+				new DialogueReel.Line("Герой", "Посмотрим, что сегодня получится сварить.", "alchemy_pose_1"),
+				new DialogueReel.Line("Герой", "Все доступные мне ингредиенты — в этой книге. Открой её, если забудешь жест.", "alchemy_pose_13", "book_icon"),
+				new DialogueReel.Line("Герой", "Книга прячется за круглой кнопкой внизу справа. Нажми её — и книжка выедет.", "alchemy_pose_1")
+			}
+			: new DialogueReel.Line[2]
+			{
+				new DialogueReel.Line("Герой", "Посмотрим, что сегодня получится сварить.", "alchemy_pose_1"),
+				new DialogueReel.Line("Герой", "В рецепте три ингредиента. Главное — ничего не перепутать.", "alchemy_pose_13")
+			};
+		if (Say(lines, null))
+		{
+			alchemyIntroSeen.Add(level);
+		}
+	}
+
+	private void OfferAlchemyDrop(int ingredient)
+	{
+		if (campaign == null || alchemyDropSeen.Contains(campaign.RewardLevel))
+		{
+			return;
+		}
+		if (Say(new DialogueReel.Line[1]
+		{
+			new DialogueReel.Line("Герой", "Есть! Этот ингредиент нам пригодится.", "alchemy_pose_1")
+		}, null))
+		{
+			alchemyDropSeen.Add(campaign.RewardLevel);
+		}
+	}
+
+	private bool OfferAlchemyReward()
+	{
+		if (campaign == null || alchemyRewardSeen.Contains(campaign.RewardLevel))
+		{
+			return false;
+		}
+		if (!Say(new DialogueReel.Line[3]
+		{
+			new DialogueReel.Line("Герой", "Получилось! Отличное сочетание.", "hero_joy"),
+			new DialogueReel.Line("Герой", "Зелье сразу ушло в хранилище. Это стеллаж рядом с книгой.", "hero_laugh", "potion_shelf"),
+			new DialogueReel.Line("Герой", "Открой круглую кнопку внизу справа — и стеллаж выедет.", "alchemy_pose_1")
+		}, () =>
+		{
+			if (shell != null && campaign != null && campaign.RewardOpen)
+			{
+				shell.ShowReward(campaign.RewardLevel);
+			}
+		}))
+		{
+			return false;
+		}
+		alchemyRewardSeen.Add(campaign.RewardLevel);
+		return true;
+	}
+
+	private bool OfferAlchemyFail()
+	{
+		if (campaign == null || alchemyFailSeen.Contains(campaign.RewardLevel))
+		{
+			return false;
+		}
+		if (!Say(new DialogueReel.Line[2]
+		{
+			new DialogueReel.Line("Герой", "Хм, что-то пошло не так.", "alchemy_pose_1"),
+			new DialogueReel.Line("Герой", "Попробуем изменить сочетание.", "alchemy_pose_13")
+		}, () =>
+		{
+			if (shell != null && campaign != null && campaign.ResultOpen)
+			{
+				shell.ShowResult(campaign.ResultOk, campaign.ResultTitle, campaign.ResultBody, campaign.CanNext);
+			}
+		}))
+		{
+			return false;
+		}
+		alchemyFailSeen.Add(campaign.RewardLevel);
+		return true;
+	}
+
+	private void OfferAgilityIntro()
+	{
+		if (agilityIntroSeen.Contains(agilityLevel))
+		{
+			return;
+		}
+		if (Say(new DialogueReel.Line[2]
+		{
+			new DialogueReel.Line("Герой", "Главное — не торопиться.", "alchemy_pose_1"),
+			new DialogueReel.Line("Герой", "Посмотрим, насколько далеко я смогу забраться.", "alchemy_pose_13")
+		}, null))
+		{
+			agilityIntroSeen.Add(agilityLevel);
+		}
+	}
+
+	private void OfferAgilityFall()
+	{
+		if (agilityFallSeen.Contains(agilityLevel) || (dialogue != null && dialogue.Open))
+		{
+			return;
+		}
+		if (Say(new DialogueReel.Line[2]
+		{
+			new DialogueReel.Line("Герой", "Немного не рассчитал.", "alchemy_pose_1"),
+			new DialogueReel.Line("Герой", "Ладно, попробуем ещё раз.", "alchemy_pose_13")
+		}, null))
+		{
+			agilityFallSeen.Add(agilityLevel);
+		}
+	}
+
+	private void OfferFightIntro()
+	{
+		if (fightLevel < 0 || fightIntroSeen.Contains(fightLevel))
+		{
+			return;
+		}
+		if (Say(new DialogueReel.Line[2]
+		{
+			new DialogueReel.Line("Герой", "Ну что, готов?", "alchemy_pose_1"),
+			new DialogueReel.Line("Противник", "Посмотрим, на что ты способен.", "foe_idle")
+		}, null))
+		{
+			fightIntroSeen.Add(fightLevel);
+		}
+	}
+
 	private void TogglePause()
 	{
+		if (dialogue != null && dialogue.Open)
+		{
+			return;
+		}
 		if (IsPlay(mode))
 		{
 			paused = !paused;
-			if (pauseLabel != null)
+			if (pauseGlyph != null)
 			{
-				pauseLabel.text = (paused ? "Продолжить" : "Пауза");
+				pauseGlyph.sprite = paused ? playSprite : pauseSprite;
 			}
 			if (!paused)
 			{
@@ -2022,28 +3913,73 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void RefreshLocks()
 	{
-		agilityLock.text = "Двор ловкости";
-		fightLock.text = "Двор боя";
+		agilityLock.text = "Испытание ловкости";
+		fightLock.text = "Тренировочный бой";
 	}
 
 	private void RefreshMenu()
 	{
+		bool save = HasValidSave();
 		if (playLabel != null)
 		{
-			playLabel.text = (Unlocked ? "Продолжить" : "Играть");
+			playLabel.text = "Играть";
+		}
+		if (menuContinue != null)
+		{
+			menuContinue.gameObject.SetActive(true);
+		}
+		if (shell != null)
+		{
+			shell.ShowMenu(mode == Mode.Menu, save);
 		}
 	}
 
-	private void PlayOrContinue()
+	private void StartNew()
 	{
-		if (Unlocked)
+		Show(Mode.Map);
+	}
+
+	private void ContinueRun()
+	{
+		Show(Mode.Map);
+	}
+
+	private static bool HasValidSave()
+	{
+		if (!ProgressInRange())
 		{
-			Show(Mode.Map);
+			return false;
 		}
-		else
+		if (PlayerPrefs.GetInt(SaveMarkKey, 0) == 1)
 		{
-			OpenBrief(1);
+			return true;
 		}
+		if (PlayerPrefs.GetInt(AgilityDoneKey, 0) > 0 || PlayerPrefs.GetInt(FightDoneKey, 0) > 0)
+		{
+			return true;
+		}
+		int bits = PlayerPrefs.GetInt("tt_potion_bits", 0);
+		int open = PlayerPrefs.GetInt("tt_potion_open", 1);
+		return bits != 0 || open > 1;
+	}
+
+	private static bool ProgressInRange()
+	{
+		int agility = PlayerPrefs.GetInt(AgilityDoneKey, 0);
+		int fight = PlayerPrefs.GetInt(FightDoneKey, 0);
+		int bits = PlayerPrefs.GetInt("tt_potion_bits", 0);
+		int open = PlayerPrefs.HasKey("tt_potion_open") ? PlayerPrefs.GetInt("tt_potion_open", 1) : 1;
+		return agility >= 0 && agility <= 10 && fight >= 0 && fight <= 10 && bits >= 0 && bits <= 1023 && open >= 1 && open <= 11;
+	}
+
+	private static void RememberRun()
+	{
+		if (!ProgressInRange() || PlayerPrefs.GetInt(SaveMarkKey, 0) == 1)
+		{
+			return;
+		}
+		PlayerPrefs.SetInt(SaveMarkKey, 1);
+		PlayerPrefs.Save();
 	}
 
 	private void SetHand(bool right)
@@ -2051,6 +3987,10 @@ public sealed class TrailGame : MonoBehaviour
 		rig.RightHand = right;
 		rig.Save();
 		TintHand();
+		if (shell != null)
+		{
+			shell.SetHand(right);
+		}
 		OrderBars();
 	}
 
@@ -2104,6 +4044,72 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
+	private static string MotionWord(float value, float delta)
+	{
+		if (delta > 0.04f)
+		{
+			return "набор";
+		}
+		if (delta < -0.04f)
+		{
+			return "отпускание";
+		}
+		if (value >= 0.4f && value <= 0.6f)
+		{
+			return "полоса";
+		}
+		if (value >= 0.22f)
+		{
+			return "удержание";
+		}
+		return "покой";
+	}
+
+	private string ReadyWord()
+	{
+		if (mode == Mode.Jumps && agilityRun != null && agilityRun.Active)
+		{
+			if (agilityRun.JumpClosed)
+			{
+				return "Прыжок закрыт";
+			}
+			if (agilityRun.JumpCharging)
+			{
+				return "Набор прыжка";
+			}
+			if (agilityRun.JumpReady)
+			{
+				return "Можно прыгать";
+			}
+			return "В полёте";
+		}
+		if (IsFight(mode))
+		{
+			if (beatRest > 0f)
+			{
+				return "Пауза, ввод не читается";
+			}
+			if (!gate)
+			{
+				return "Жду отпускания";
+			}
+			if (phase == 1)
+			{
+				return "Тишина";
+			}
+			if (phase == 3)
+			{
+				return "Знак принят";
+			}
+			return "Можно делать знак";
+		}
+		if (mode == Mode.Alchemy)
+		{
+			return access.A < 0.22f && access.B < 0.22f ? "Можно начинать жест" : "Жест идёт";
+		}
+		return access.A < 0.22f && access.B < 0.22f ? "Покой" : "Канал активен";
+	}
+
 	private void OrderBars()
 	{
 		if (!(sliderA == null))
@@ -2133,14 +4139,30 @@ public sealed class TrailGame : MonoBehaviour
 			{
 				sliderB.SetValueWithoutNotify(rig.Open);
 			}
-			channelReadout.text = "A " + Pct(rig.A) + "    B " + Pct(rig.B);
-			channelReadout.color = ((rig.A >= 0.4f && rig.A <= 0.6f) ? UiKit.Gold : UiKit.Cream);
+			channelReadout.text = "<color=#78C785>A " + Pct(access.A) + "</color>    <color=#73A8C7>B " + Pct(access.B) + "</color>";
+			channelReadout.color = Color.white;
+		}
+		if (meterLineA != null)
+		{
+			meterLineA.text = "<color=#78C785>A " + Pct(access.A) + "</color>  " + MotionWord(access.A, access.DeltaA);
+		}
+		if (meterLineB != null)
+		{
+			meterLineB.text = "<color=#73A8C7>B " + Pct(access.B) + "</color>  " + MotionWord(access.B, access.DeltaB);
 		}
 		if (playMeters != null)
 		{
-			playMeters.text = "Канал A: " + Pct(rig.A) + "\nКанал B: " + Pct(rig.B);
+			bool lab = IsPlay(mode);
+			playMeters.text = lab
+				? ReadyWord()
+				: ("<color=#78C785>A " + Pct(access.A) + "</color>  " + MotionWord(access.A, access.DeltaA) + "\n<color=#73A8C7>B " + Pct(access.B) + "</color>  " + MotionWord(access.B, access.DeltaB) + "\n" + ReadyWord());
 			playMeters.rectTransform.localScale = Vector3.one;
 		}
+		float step = Time.unscaledDeltaTime * 3.4f;
+		meterShownA = Mathf.MoveTowards(meterShownA, access.A, step);
+		meterShownB = Mathf.MoveTowards(meterShownB, access.B, step);
+		PaintMeter(meterFillA, meterShownA);
+		PaintMeter(meterFillB, meterShownB);
 		if (linkDot != null)
 		{
 			bool external = rig.External;
@@ -2163,6 +4185,10 @@ public sealed class TrailGame : MonoBehaviour
 			safe.anchorMax = new Vector2(safeArea.xMax / pixelRect.width, safeArea.yMax / pixelRect.height);
 			safe.offsetMin = new Vector2(16f, 16f);
 			safe.offsetMax = new Vector2(-16f, -16f);
+			if (shell != null)
+			{
+				shell.FitSafe();
+			}
 			picture.anchorMin = Vector2.zero;
 			picture.anchorMax = Vector2.one;
 			stage.anchorMin = Vector2.zero;
@@ -2172,18 +4198,12 @@ public sealed class TrailGame : MonoBehaviour
 			{
 				num = 1920f;
 			}
-			float num2 = (dockNorm = Mathf.Clamp(Mathf.Clamp(num * 0.155f, 280f, 340f) / num, 0.12f, 0.22f));
+			bool alchemyDock = mode == Mode.Alchemy;
+			float dockWidth = (alchemyDock ? Mathf.Clamp(num * 0.16f, 260f, 340f) : Mathf.Clamp(num * 0.18f, 320f, 400f));
+			float num2 = (dockNorm = Mathf.Clamp(dockWidth / num, alchemyDock ? 0.14f : 0.16f, alchemyDock ? 0.2f : 0.24f));
 			bool flag = rig.RightHand;
-			if (flag)
-			{
-				controls.anchorMin = new Vector2(1f - num2, 0f);
-				controls.anchorMax = Vector2.one;
-			}
-			else
-			{
-				controls.anchorMin = Vector2.zero;
-				controls.anchorMax = new Vector2(num2, 1f);
-			}
+			controls.anchorMin = new Vector2(0f, 0.12f);
+			controls.anchorMax = new Vector2(num2, 0.94f);
 			picture.offsetMin = Vector2.zero;
 			picture.offsetMax = Vector2.zero;
 			stage.offsetMin = Vector2.zero;
@@ -2193,6 +4213,19 @@ public sealed class TrailGame : MonoBehaviour
 			float b = 244f / Mathf.Max(num, 32f);
 			float x = ((debugHud && !flag) ? (num2 + 0.012f) : 0.018f);
 			float x2 = ((debugHud & flag) ? (1f - num2 - 0.012f) : (1f - Mathf.Max(0.02f, b)));
+			if (IsPlay(mode))
+			{
+				x = 0.018f;
+				x2 = 1f - Mathf.Clamp(480f / num, 0.22f, 0.38f);
+				if (slidersOpen)
+				{
+					x = Mathf.Max(x, num2 + 0.012f);
+				}
+				if (controls != null)
+				{
+					controls.gameObject.SetActive(slidersOpen);
+				}
+			}
 			RectTransform rectTransform = ((title != null) ? (title.transform.parent as RectTransform) : null);
 			if (rectTransform != null)
 			{
@@ -2200,12 +4233,41 @@ public sealed class TrailGame : MonoBehaviour
 				rectTransform.anchorMax = new Vector2(x2, 1f);
 				rectTransform.pivot = new Vector2(0.5f, 1f);
 				rectTransform.anchoredPosition = new Vector2(0f, -8f);
-				rectTransform.sizeDelta = new Vector2(0f, 128f);
+				float banner = 116f;
+				RectTransform rule = rectTransform.Find("Rule") as RectTransform;
+				if (mode == Mode.Alchemy || mode == Mode.Jumps || IsFight(mode))
+				{
+					banner = 214f;
+					StretchZone(title.rectTransform, 0.03f, 0.78f, 0.72f, 0.98f);
+					if (rule != null)
+					{
+						StretchZone(rule, 0.03f, 0.74f, 0.97f, 0.77f);
+					}
+					StretchZone(prompt.rectTransform, 0.03f, 0.03f, 0.97f, 0.72f);
+				}
+				else
+				{
+					StretchZone(title.rectTransform, 0.03f, 0.6f, 0.74f, 0.96f);
+					if (rule != null)
+					{
+						StretchZone(rule, 0.03f, 0.54f, 0.97f, 0.59f);
+					}
+					StretchZone(prompt.rectTransform, 0.03f, 0.05f, 0.97f, 0.52f);
+				}
+				rectTransform.sizeDelta = new Vector2(0f, banner);
+				if (title != null)
+				{
+					title.fontSize = (mode == Mode.Alchemy || mode == Mode.Jumps || IsFight(mode)) ? 42f : 40f;
+				}
+				if (prompt != null)
+				{
+					prompt.fontSize = (mode == Mode.Alchemy || mode == Mode.Jumps || IsFight(mode)) ? 34f : 38f;
+				}
 				rectTransform.localScale = Vector3.one;
 			}
 			PlaceMessage();
 			PlaceMeters();
-			PlaceHudButtons(flag);
+			PlaceHudButtons();
 			FitColumns();
 			ApplyStand();
 			PaintHud();
@@ -2232,7 +4294,7 @@ public sealed class TrailGame : MonoBehaviour
 			{
 				Vector2 preferredValues = feedback.GetPreferredValues(text, 520f, 0f);
 				x = Mathf.Clamp(preferredValues.x + 36f, 128f, 560f);
-				y = Mathf.Clamp(preferredValues.y + 18f, 40f, 88f);
+				y = Mathf.Clamp(preferredValues.y + 18f, 40f, 132f);
 			}
 			rectTransform.sizeDelta = new Vector2(x, y);
 			rectTransform.anchoredPosition = new Vector2(0f, -144f);
@@ -2248,38 +4310,93 @@ public sealed class TrailGame : MonoBehaviour
 			rectTransform.anchorMin = anchorMin;
 			meterPanel.pivot = new Vector2(1f, 1f);
 			meterPanel.anchoredPosition = new Vector2(-12f, -8f);
-			meterPanel.sizeDelta = new Vector2(228f, 72f);
+			bool lab = IsPlay(mode);
+			meterPanel.sizeDelta = (lab ? new Vector2(460f, 124f) : new Vector2(260f, 84f));
 			meterPanel.localScale = Vector3.one;
+			if (meterTrackA != null)
+			{
+				meterTrackA.gameObject.SetActive(lab);
+				StretchZone(meterTrackA, 0.38f, 0.768f, 0.985f, 0.832f);
+			}
+			if (meterTrackB != null)
+			{
+				meterTrackB.gameObject.SetActive(lab);
+				StretchZone(meterTrackB, 0.38f, 0.418f, 0.985f, 0.482f);
+			}
+			if (meterLineA != null)
+			{
+				meterLineA.gameObject.SetActive(lab);
+				StretchZone(meterLineA.rectTransform, 0.03f, 0.62f, 0.35f, 0.98f);
+			}
+			if (meterLineB != null)
+			{
+				meterLineB.gameObject.SetActive(lab);
+				StretchZone(meterLineB.rectTransform, 0.03f, 0.3f, 0.35f, 0.6f);
+			}
+			if (playMeters != null)
+			{
+				playMeters.enableAutoSizing = true;
+				playMeters.fontSizeMin = 16f;
+				playMeters.fontSizeMax = lab ? 20f : 26f;
+				playMeters.overflowMode = TextOverflowModes.Ellipsis;
+				playMeters.textWrappingMode = TextWrappingModes.Normal;
+				if (lab)
+				{
+					StretchZone(playMeters.rectTransform, 0.03f, 0.02f, 0.97f, 0.28f);
+				}
+				else
+				{
+					StretchZone(playMeters.rectTransform, 0f, 0f, 1f, 1f);
+					playMeters.rectTransform.offsetMin = new Vector2(12f, 6f);
+					playMeters.rectTransform.offsetMax = new Vector2(-16f, -6f);
+				}
+			}
 		}
 	}
 
-	private void PlaceHudButtons(bool dockRight)
+	private void PlaceHudButtons()
 	{
 		if (hudButtons != null)
 		{
 			RectTransform rectTransform = hudButtons;
-			Vector2 anchorMin = (hudButtons.anchorMax = (dockRight ? new Vector2(1f, 0f) : Vector2.zero));
+			Vector2 anchorMin = (hudButtons.anchorMax = Vector2.zero);
 			rectTransform.anchorMin = anchorMin;
-			hudButtons.pivot = (dockRight ? new Vector2(1f, 0f) : Vector2.zero);
-			hudButtons.anchoredPosition = (dockRight ? new Vector2(-16f, 14f) : new Vector2(16f, 14f));
-			hudButtons.sizeDelta = new Vector2(392f, 56f);
+			hudButtons.pivot = Vector2.zero;
+			bool agilityHud = mode == Mode.Jumps;
+			hudButtons.anchoredPosition = new Vector2(12f, agilityHud ? 8f : 14f);
+			hudButtons.sizeDelta = new Vector2(400f, 96f);
 			hudButtons.localScale = Vector3.one;
+			if (handbookButton != null)
+			{
+				handbookButton.gameObject.SetActive(mode != Mode.Alchemy && mode != Mode.Jumps && !IsFight(mode));
+			}
 		}
-		if (!(debugMark == null))
+	}
+
+	private void PlaceLife()
+	{
+		if (lifeRoot == null || actor == null)
 		{
-			RectTransform rectTransform2 = debugMark.rectTransform;
-			Vector2 anchorMin = (rectTransform2.anchorMax = (dockRight ? new Vector2(1f, 0f) : Vector2.zero));
-			rectTransform2.anchorMin = anchorMin;
-			rectTransform2.pivot = (dockRight ? new Vector2(1f, 0f) : Vector2.zero);
-			rectTransform2.sizeDelta = new Vector2(64f, 28f);
-			rectTransform2.anchoredPosition = (dockRight ? new Vector2(-416f, 28f) : new Vector2(416f, 28f));
-			rectTransform2.localScale = Vector3.one;
+			return;
 		}
+		lifeRoot.SetParent(actor.transform, false);
+		lifeRoot.anchorMin = new Vector2(0.5f, 0f);
+		lifeRoot.anchorMax = new Vector2(0.5f, 0f);
+		lifeRoot.pivot = new Vector2(0.5f, 1f);
+		lifeRoot.anchoredPosition = Vector2.zero;
+		lifeRoot.sizeDelta = new Vector2(168f, 32f);
+		lifeRoot.localScale = Vector3.one;
+		lifeRoot.SetAsLastSibling();
 	}
 
 	private void PaintHud()
 	{
 		bool flag = IsPlay(mode) && lesson != null && lesson.Mortal;
+		if (lifeRoot != null)
+		{
+			lifeRoot.gameObject.SetActive(flag);
+			lifeRoot.localScale = Vector3.one;
+		}
 		int num = Mathf.Clamp(hp, 0, 5);
 		if (lifePips != null)
 		{
@@ -2293,11 +4410,11 @@ public sealed class TrailGame : MonoBehaviour
 					}
 					else if (i < num)
 					{
-						lifePips[i].color = new Color(0.95f, 0.8f, 0.42f, 0.95f);
+						lifePips[i].color = new Color(0.86f, 0.12f, 0.14f, 1f);
 					}
 					else
 					{
-						lifePips[i].color = new Color(0.42f, 0.24f, 0.12f, 0.35f);
+						lifePips[i].color = new Color(0.45f, 0.1f, 0.12f, 0.38f);
 					}
 				}
 			}
@@ -2316,34 +4433,65 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
-	private void ToggleDebug()
+	private void OpenHandbookHere()
 	{
-		SetDebugHud(!debugHud);
+		if (shell == null || !shell.Ready || GameLocked || mode == Mode.Alchemy)
+		{
+			return;
+		}
+		if (dialogue != null && dialogue.Open)
+		{
+			return;
+		}
+		if (campaign != null && (campaign.RewardOpen || campaign.ResultOpen))
+		{
+			return;
+		}
+		int section = 0;
+		if (mode == Mode.Alchemy || mode == Mode.AlchemyPick)
+		{
+			section = 1;
+		}
+		else if (IsFight(mode))
+		{
+			section = 3;
+		}
+		else if (mode == Mode.Jumps)
+		{
+			section = 2;
+		}
+		shell.OpenHandbook(section);
+	}
+
+	private void ToggleLabTools()
+	{
+		labToolsOpen = !labToolsOpen;
+	}
+
+	private void ToggleSliders()
+	{
+		slidersOpen = !slidersOpen;
+		debugHud = slidersOpen;
+		if (sliderToggle != null)
+		{
+			Transform fill = sliderToggle.transform.Find("Fill");
+			Image well = fill != null ? fill.GetComponent<Image>() : sliderToggle.GetComponent<Image>();
+			if (well != null)
+			{
+				well.color = slidersOpen ? new Color(0.48f, 0.28f, 0.16f, 0.96f) : UiKit.Well;
+			}
+		}
+		if (controls != null)
+		{
+			controls.gameObject.SetActive(IsPlay(mode) && slidersOpen);
+		}
 	}
 
 	private void SetDebugHud(bool on)
 	{
-		debugHud = on;
-		if (controls != null)
+		if (on != slidersOpen)
 		{
-			controls.gameObject.SetActive(IsPlay(mode) && debugHud);
-		}
-		if (debugMark == null)
-		{
-			return;
-		}
-		Button component = debugMark.GetComponent<Button>();
-		if (!(component == null))
-		{
-			ColorBlock colors = component.colors;
-			colors.normalColor = (on ? new Color(0.72f, 0.48f, 0.16f, 0.88f) : new Color(0.36f, 0.2f, 0.08f, 0.3f));
-			colors.selectedColor = colors.highlightedColor;
-			component.colors = colors;
-			TMP_Text componentInChildren = component.GetComponentInChildren<TMP_Text>();
-			if (componentInChildren != null)
-			{
-				componentInChildren.color = new Color(0.95f, 0.84f, 0.58f, on ? 1f : 0.55f);
-			}
+			ToggleSliders();
 		}
 	}
 
@@ -2401,6 +4549,7 @@ public sealed class TrailGame : MonoBehaviour
 			SetSprite(prop, null);
 			SetSprite(propB, null);
 			HideFx();
+			HideFoe();
 			return;
 		}
 		float num = picture.rect.height;
@@ -2413,12 +4562,28 @@ public sealed class TrailGame : MonoBehaviour
 		bool flag2 = mode == Mode.Alchemy;
 		bool flag3 = mode == Mode.Menu || mode == Mode.Settings || mode == Mode.Help || mode == Mode.Victory;
 		bool flag4 = mode == Mode.Rope || mode == Mode.Jumps || mode == Mode.Vine;
+		bool agilityCourse = mode == Mode.Jumps && agilityRun != null && agilityRun.Active;
 		stageWorldLive = false;
 		float num3 = (flag ? 0.504f : 0.588f);
 		float x;
 		float scale;
 		float feet;
-		if (flag2)
+		if (agilityCourse)
+		{
+			agilityRun.Layout(picture);
+			if (agilityRun.ConsumeSnap())
+			{
+				standWarm = false;
+				if (!agilityRun.Cleared)
+				{
+					OfferAgilityFall();
+				}
+			}
+			x = agilityRun.ScreenX;
+			feet = agilityRun.ScreenY;
+			scale = 0.3f;
+		}
+		else if (flag2)
 		{
 			x = 0.3f;
 			feet = num2;
@@ -2446,32 +4611,42 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			Rect rect2 = (stageWorld = StageOf("ruins"));
 			stageWorldLive = true;
-			scale = 0.48f * rect2.height;
-			feet = rect2.yMin + 0.08f * rect2.height;
-			float num6 = rect2.yMax - scale - rect2.height * 0.04f;
+			VisibleLane(rect2, out float laneL, out float laneR);
+			float aspect = Mathf.Max(1f, Screen.width) / Mathf.Max(1f, Screen.height);
+			scale = Mathf.Lerp(0.46f, 0.38f, Mathf.InverseLerp(1.6f, 2.33f, aspect));
+			feet = Mathf.Clamp(rect2.yMin + 0.08f * rect2.height, 0.04f, 0.16f);
+			float num6 = 0.92f - scale;
 			if (feet > num6)
 			{
 				feet = num6;
 			}
-			x = rect2.xMin + 0.24f * rect2.width;
+			x = Mathf.Lerp(laneL, laneR, 0.22f);
 			if (!rig.RightHand)
 			{
 				float num7 = ((picture.rect.width > 8f) ? (num * scale * 0.68f / picture.rect.width) : 0.1f);
 				float num8 = dockNorm + num7 * 0.55f;
 				if (x < num8)
 				{
-					x = Mathf.Min(num8, rect2.xMin + 0.24f * rect2.width);
+					x = Mathf.Min(num8, Mathf.Lerp(laneL, laneR, 0.28f));
 				}
 			}
 		}
-		if ((Screen.width > Screen.height && !rig.RightHand) & flag4)
+		if ((Screen.width > Screen.height && !rig.RightHand) & flag4 & !agilityCourse)
 		{
 			x = 1f - x;
 		}
 		if (stageWorldLive)
 		{
-			float num9 = stageWorld.width * 0.06f;
-			x = Mathf.Clamp(x, stageWorld.xMin + num9, stageWorld.xMax - num9);
+			if (IsFight(mode))
+			{
+				VisibleLane(stageWorld, out float laneL, out float laneR);
+				x = Mathf.Clamp(x, laneL, laneR);
+			}
+			else
+			{
+				float num9 = stageWorld.width * 0.06f;
+				x = Mathf.Clamp(x, stageWorld.xMin + num9, stageWorld.xMax - num9);
+			}
 		}
 		SmoothStand(ref x, ref feet, ref scale);
 		float num10 = num * scale;
@@ -2491,6 +4666,7 @@ public sealed class TrailGame : MonoBehaviour
 		rectTransform.anchoredPosition = Vector2.zero;
 		rectTransform.sizeDelta = new Vector2(num11, num10);
 		actor.preserveAspect = !flag2;
+		PlaceLife();
 		float num12 = 0.2f;
 		float num13 = 0.58f;
 		if (Screen.width > Screen.height && !rig.RightHand)
@@ -2592,7 +4768,7 @@ public sealed class TrailGame : MonoBehaviour
 			}
 			else if (castHeld && castReel != null && CastFits.Length != 0)
 			{
-				int num16 = Mathf.Clamp(castReel.Index, 0, CastFits.Length - 1);
+				int num16 = Mathf.Clamp(AttackPose(castReel), 0, CastFits.Length - 1);
 				vector2 = CastFits[num16];
 			}
 			rectTransform.pivot = new Vector2(vector2.x, vector2.y);
@@ -2614,6 +4790,34 @@ public sealed class TrailGame : MonoBehaviour
 	{
 		if (!(actor == null) && !(actor.sprite == null))
 		{
+			if (mode == Mode.Jumps)
+			{
+				bool falling = air == Air.Fall;
+				Vector2[] soles = (falling ? AgilityFallSole : AgilityJumpSole);
+				int soleIndex = 0;
+				if (falling && fallReel != null)
+				{
+					soleIndex = fallReel.Index;
+				}
+				else if (!falling && air == Air.Rise && jumpReel != null)
+				{
+					soleIndex = jumpReel.Index;
+				}
+				if (soleIndex < 0 || soleIndex >= soles.Length)
+				{
+					soleIndex = 0;
+				}
+				Vector2 sole = soles[soleIndex];
+				RectTransform agilityRect = actor.rectTransform;
+				Vector2 agilityAnchor = (agilityRect.anchorMax = new Vector2(Mathf.Clamp01(anchorX), Mathf.Clamp01(anchorY)));
+				agilityRect.anchorMin = agilityAnchor;
+				agilityRect.pivot = sole;
+				agilityRect.anchoredPosition = Vector2.zero;
+				agilityRect.localScale = Vector3.one;
+				agilityRect.sizeDelta = new Vector2(refH * (2f / 3f) * 1.2037f, refH * 0.9362f);
+				actor.preserveAspect = true;
+				return;
+			}
 			bool flag = air == Air.Fall;
 			Vector4[] array = (flag ? FallFits : JumpFits);
 			int num = 0;
@@ -2703,6 +4907,17 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
+	private static void VisibleLane(Rect world, out float left, out float right)
+	{
+		left = Mathf.Max(0.10f, world.xMin);
+		right = Mathf.Min(0.90f, world.xMax);
+		if (right - left < 0.48f)
+		{
+			left = 0.10f;
+			right = 0.90f;
+		}
+	}
+
 	private void PlaceFoe(float ground, float actorH, Rect world)
 	{
 		if (foe == null)
@@ -2718,9 +4933,11 @@ public sealed class TrailGame : MonoBehaviour
 			HideFoe();
 			return;
 		}
-		float value = world.xMin + 0.8f * world.width;
-		float num = world.width * 0.08f;
-		value = Mathf.Clamp(value, world.xMin + num, world.xMax - num);
+		VisibleLane(world, out float left, out float right);
+		float value = Mathf.Lerp(left, right, 0.82f);
+		float picW = (picture != null && picture.rect.width > 8f) ? picture.rect.width : 1920f;
+		float spriteW = actorH * 0.75f / picW;
+		value = Mathf.Clamp(value, left + spriteW * 0.35f, right - spriteW * 0.45f);
 		Vector3 vector = new Vector3(0.42587477f, 0.040745858f, 0.75f);
 		if (foeGuarding && foeGuardReel != null && FoeGuardFits.Length != 0)
 		{
@@ -2827,13 +5044,13 @@ public sealed class TrailGame : MonoBehaviour
 		float num3;
 		if (width / height > num)
 		{
-			num2 = height;
-			num3 = height * num;
+			num3 = width;
+			num2 = width / num;
 		}
 		else
 		{
-			num3 = width;
-			num2 = width / num;
+			num2 = height;
+			num3 = height * num;
 		}
 		Vector2 vector = PictureNorm(rectTransform, new Vector2((0f - num3) * 0.5f, (0f - num2) * 0.5f));
 		Vector2 vector2 = PictureNorm(rectTransform, new Vector2(num3 * 0.5f, num2 * 0.5f));
@@ -2867,13 +5084,13 @@ public sealed class TrailGame : MonoBehaviour
 		float num6;
 		if (num4 / num3 > aspect)
 		{
-			num5 = num3;
-			num6 = num3 * aspect;
+			num6 = num4;
+			num5 = num4 / aspect;
 		}
 		else
 		{
-			num6 = num4;
-			num5 = num4 / aspect;
+			num5 = num3;
+			num6 = num3 * aspect;
 		}
 		float num7 = (num4 - num6) * 0.5f;
 		float num8 = (num3 - num5) * 0.5f;
@@ -2888,31 +5105,28 @@ public sealed class TrailGame : MonoBehaviour
 		alchemySplit = frameReel.Frames != null && frameReel.Frames.Length >= 4;
 		brewReel = (alchemySplit ? frameReel : FrameReel.Load("brew_", 4, 3.2f, loop: false));
 		guardReel = FrameReel.Load("guard_", 8, 10f, loop: false);
-		castReel = new FrameReel
+		castReel = FrameReel.Load("cast_", 8, 12f, loop: false);
+		if (castReel.Frames == null || castReel.Frames.Length < 4)
 		{
-			Frames = new Sprite[3]
+			castReel = new FrameReel
 			{
-				Biggest("mage_2"),
-				Biggest("mage_3"),
-				Biggest("mage_4")
-			},
-			Fps = 8f,
-			Loop = false
-		};
-		if (castReel.Frames[0] == null || castReel.Frames[1] == null || castReel.Frames[2] == null)
-		{
-			castReel.Frames = new Sprite[3]
-			{
-				Biggest("mage_1"),
-				Biggest("mage_2"),
-				Biggest("mage_1")
+				Frames = new Sprite[3]
+				{
+					Biggest("mage_2"),
+					Biggest("mage_3"),
+					Biggest("mage_4")
+				},
+				Fps = 8f,
+				Loop = false
 			};
 		}
 		foeGuardReel = FrameReel.Load("foe_guard_", 7, 10f, loop: false);
-		foeAtkReel = FrameReel.Load("foe_atk_", 4, 8f, loop: false);
-		jumpReel = FrameReel.Load("jump_", 4, 5f, loop: false);
-		fallReel = FrameReel.Load("fall_", 2, 5f, loop: true);
+		foeAtkReel = FrameReel.Load("foe_atk_", 8, 12f, loop: false);
+		jumpReel = FrameReel.Load("jump_", 8, 11f, loop: false);
+		fallReel = FrameReel.Load("fall_", 6, 8f, loop: true);
 		sparkReel = FrameReel.Load("fire_", 4, 4f, loop: false);
+		dustReel = FrameReel.Load("glitter_", 4, 4f, loop: false);
+		poisonReel = FrameReel.Load("poison_", 4, 4f, loop: false);
 		FrameReel[] array = new FrameReel[3]
 		{
 			sparkReel,
@@ -2940,13 +5154,17 @@ public sealed class TrailGame : MonoBehaviour
 
 	private void PlayLoop(string name)
 	{
+		if (canyonMist != null)
+		{
+			canyonMist.gameObject.SetActive(false);
+		}
 		if (plate != null)
 		{
 			plate.color = PlateOf(name);
 		}
 		if (fitter != null)
 		{
-			fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+			fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 			if (name == "ruins" || name == "bridge")
 			{
 				float num = KnownAspect(name);
@@ -2983,7 +5201,7 @@ public sealed class TrailGame : MonoBehaviour
 		rt.wrapMode = TextureWrapMode.Clamp;
 		rt.Create();
 		fitter.aspectRatio = (float)videoClip.width / Mathf.Max(1f, videoClip.height);
-		fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+		fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 		backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
 		backdrop.texture = rt;
 		player.Stop();
@@ -3022,8 +5240,82 @@ public sealed class TrailGame : MonoBehaviour
 		}
 	}
 
+	private void ShowCanyon()
+	{
+		Texture2D texture2D = Resources.Load<Texture2D>("Art/agility_canyon");
+		if (texture2D == null || backdrop == null)
+		{
+			PlayLoop("bridge");
+			return;
+		}
+		if (player != null)
+		{
+			player.Stop();
+			player.clip = null;
+		}
+		currentLoop = "canyon";
+		texture2D.wrapMode = TextureWrapMode.Repeat;
+		texture2D.filterMode = FilterMode.Bilinear;
+		backdrop.texture = texture2D;
+		backdrop.color = Color.white;
+		backdrop.uvRect = new Rect(0.04f, 0.02f, 0.92f, 0.92f);
+		if (fitter != null)
+		{
+			fitter.aspectRatio = (float)texture2D.width / Mathf.Max(1, texture2D.height);
+			fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+		}
+		if (plate != null)
+		{
+			plate.color = new Color(0.93f, 0.62f, 0.48f, 1f);
+		}
+		if (canyonMist == null)
+		{
+			canyonMist = MakeRaw(backdrop.transform.parent, "Canyon Mist");
+			UiKit.Stretch(canyonMist.rectTransform);
+			canyonMist.raycastTarget = false;
+		}
+		canyonMist.texture = texture2D;
+		canyonMist.gameObject.SetActive(true);
+		TickCanyon();
+	}
+
+	private void TickCanyon()
+	{
+		if (currentLoop != "canyon" || backdrop == null)
+		{
+			return;
+		}
+		float num = Time.unscaledTime;
+		float num2 = 0.04f + Mathf.Sin(num * 0.12f) * 0.035f;
+		float num3 = 0.025f + Mathf.Sin(num * 0.08f) * 0.02f;
+		float num4 = 0.9f + Mathf.Sin(num * 0.17f) * 0.02f;
+		if (agilityRun != null && agilityRun.Active)
+		{
+			num2 += Mathf.Clamp(agilityRun.CameraX * 0.0035f, -0.04f, 0.08f);
+		}
+		backdrop.uvRect = new Rect(num2, num3, num4, num4);
+		backdrop.color = Color.white;
+		if (canyonMist == null)
+		{
+			return;
+		}
+		canyonMist.uvRect = new Rect(num * 0.018f, 0.05f + Mathf.Sin(num * 0.2f) * 0.02f, 0.62f, 0.34f);
+		float num5 = 0.16f + Mathf.Sin(num * 0.45f) * 0.04f;
+		canyonMist.color = new Color(1f, 0.84f, 0.74f, num5);
+		RectTransform rectTransform = canyonMist.rectTransform;
+		rectTransform.anchorMin = new Vector2(0f, 0.08f);
+		rectTransform.anchorMax = new Vector2(1f, 0.62f);
+		rectTransform.offsetMin = Vector2.zero;
+		rectTransform.offsetMax = Vector2.zero;
+	}
+
 	private void TickLoop()
 	{
+		if (currentLoop == "canyon")
+		{
+			TickCanyon();
+			return;
+		}
 		if (!(player == null) && !(player.clip == null) && !(backdrop == null))
 		{
 			player.isLooping = true;
@@ -3061,7 +5353,7 @@ public sealed class TrailGame : MonoBehaviour
 		}
 		if (mode == Mode.Alchemy)
 		{
-			PoseAlchemy(paused ? 0f : dt);
+			PoseAlchemy(GameLocked ? 0f : dt);
 			if (fx != null && !shotLive)
 			{
 				fx.color = new Color(1f, 1f, 1f, 0f);
@@ -3075,20 +5367,20 @@ public sealed class TrailGame : MonoBehaviour
 				bool flag = sense.B.Value >= 0.7f && sense.B.Value < 0.9f;
 				if (!guardReel.Finished)
 				{
-					Sprite sprite = guardReel.Tick(paused ? 0f : dt);
+					Sprite sprite = guardReel.Tick(GameLocked ? 0f : dt);
 					if (sprite != null)
 					{
-						PoseActor(sprite, aspect: true, cut: true);
+						PoseActor(sprite, aspect: true, cut: false);
 					}
 				}
 				else if (flag && beatRest > 0f)
 				{
-					PoseActor(guardReel.Frames[guardReel.Frames.Length - 1], aspect: true, cut: true);
+					PoseActor(guardReel.Frames[guardReel.Frames.Length - 1], aspect: true, cut: false);
 				}
 				else
 				{
 					guardHeld = false;
-					PoseKey("mage_1", aspect: true);
+					PoseKey("mage_right", aspect: true);
 				}
 			}
 			else if (castHeld && castReel != null && castReel.Frames != null && castReel.Frames.Length != 0 && castReel.Frames[0] != null)
@@ -3096,28 +5388,30 @@ public sealed class TrailGame : MonoBehaviour
 				guardHeld = false;
 				if (!castReel.Finished)
 				{
-					Sprite sprite2 = castReel.Tick(paused ? 0f : dt);
+					castReel.Tick(GameLocked ? 0f : dt);
+					int attack = AttackPose(castReel);
+					Sprite sprite2 = castReel.Frames[attack];
 					if (sprite2 != null)
 					{
-						PoseActor(sprite2, aspect: true, cut: true);
+						PoseActor(sprite2, aspect: true, cut: false);
 					}
 				}
 				else
 				{
 					castHeld = false;
-					PoseKey("mage_1", aspect: true);
+					PoseKey("mage_right", aspect: true);
 				}
 			}
 			else
 			{
 				guardHeld = false;
-				PoseKey("mage_1", aspect: true);
+				PoseKey("mage_right", aspect: true);
 			}
 			if (foeGuarding && foeGuardReel != null && foeGuardReel.Frames != null && foeGuardReel.Frames.Length != 0)
 			{
 				if (!foeGuardReel.Finished)
 				{
-					Sprite sprite3 = foeGuardReel.Tick(paused ? 0f : dt);
+					Sprite sprite3 = foeGuardReel.Tick(GameLocked ? 0f : dt * Mathf.Max(0.05f, foeGuardRate));
 					if (sprite3 != null && foe != null)
 					{
 						foe.sprite = sprite3;
@@ -3127,7 +5421,7 @@ public sealed class TrailGame : MonoBehaviour
 				}
 				else if (foeGuardHold > 0f)
 				{
-					if (!paused)
+					if (!GameLocked)
 					{
 						foeGuardHold -= dt;
 					}
@@ -3153,7 +5447,7 @@ public sealed class TrailGame : MonoBehaviour
 				}
 				else if (foe != null)
 				{
-					Sprite sprite4 = foeAtkReel.Tick(paused ? 0f : dt);
+					Sprite sprite4 = foeAtkReel.Tick(GameLocked ? 0f : dt);
 					if (sprite4 != null)
 					{
 						foe.sprite = sprite4;
@@ -3175,7 +5469,27 @@ public sealed class TrailGame : MonoBehaviour
 		if (mode == Mode.Jumps || mode == Mode.Rope || mode == Mode.Vine)
 		{
 			Sprite sprite5 = null;
-			if (air == Air.Rise && jumpReel != null)
+			if (mode == Mode.Jumps && agilityRun != null && agilityRun.Active)
+			{
+				if (agilityRun.Pose == 1 && jumpReel != null)
+				{
+					sprite5 = jumpReel.FrameAt(agilityRun.PoseU);
+				}
+				else if (agilityRun.Pose == 2 && fallReel != null)
+				{
+					sprite5 = fallReel.FrameAt(agilityRun.PoseU);
+				}
+				if (sprite5 != null)
+				{
+					PoseActor(sprite5, aspect: true, cut: false);
+					if (fx != null)
+					{
+						fx.color = new Color(1f, 1f, 1f, 0f);
+					}
+					return;
+				}
+			}
+			else if (air == Air.Rise && jumpReel != null)
 			{
 				sprite5 = jumpReel.FrameAt(airTime / 0.72f);
 			}
@@ -3210,7 +5524,7 @@ public sealed class TrailGame : MonoBehaviour
 			}
 			this.body = body;
 		}
-		if (!paused)
+		if (!GameLocked)
 		{
 			Sprite sprite6 = null;
 			if (this.body == Body.Jump && jumpReel != null)
@@ -3347,7 +5661,7 @@ public sealed class TrailGame : MonoBehaviour
 		backdrop.color = new Color(1f, 1f, 1f, 0f);
 		backdrop.uvRect = new Rect(0f, 0f, 1f, 1f);
 		fitter = backdrop.gameObject.AddComponent<AspectRatioFitter>();
-		fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+		fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 		fitter.aspectRatio = 1.7777778f;
 		safe = UiKit.Stretch(gameObject.transform, "Safe");
 		picture = UiKit.Stretch(safe, "Picture");
@@ -3377,34 +5691,42 @@ public sealed class TrailGame : MonoBehaviour
 		fx = MakeSprite(picture, "Fx");
 		fxGhost = MakeSprite(picture, "FxGhost");
 		stage = UiKit.Stretch(safe, "Stage");
-		Image image = UiKit.Image(stage, "Banner", new Color(0.16f, 0.08f, 0.04f, 0.72f));
+		Image image = UiKit.Image(stage, "Banner", UiKit.PlateInk);
 		image.raycastTarget = false;
-		title = UiKit.Label(image.transform, "Три двора", 28, TextAnchor.MiddleLeft, new Color(0.95f, 0.84f, 0.58f, 1f), singleLine: true);
+		UiKit.DressPlate(image, 3f);
+		title = UiKit.Label(image.transform, "", 28, TextAnchor.MiddleLeft, new Color(0.95f, 0.84f, 0.58f, 1f), singleLine: true);
 		StretchZone(title.rectTransform, 0.03f, 0.62f, 0.74f, 0.96f);
 		title.rectTransform.localScale = Vector3.one;
-		GameObject gameObject3 = new GameObject("Life", typeof(RectTransform));
-		gameObject3.transform.SetParent(image.transform, worldPositionStays: false);
-		RectTransform component2 = gameObject3.GetComponent<RectTransform>();
-		anchorMin = (component2.anchorMax = new Vector2(1f, 1f));
-		component2.anchorMin = anchorMin;
-		component2.pivot = new Vector2(1f, 1f);
-		component2.anchoredPosition = new Vector2(-14f, -12f);
-		component2.sizeDelta = new Vector2(86f, 12f);
-		component2.localScale = Vector3.one;
+		GameObject gameObject3 = new GameObject("Life", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+		gameObject3.transform.SetParent(actor.transform, worldPositionStays: false);
+		lifeRoot = gameObject3.GetComponent<RectTransform>();
+		lifeRoot.anchorMin = new Vector2(0.5f, 0f);
+		lifeRoot.anchorMax = new Vector2(0.5f, 0f);
+		lifeRoot.pivot = new Vector2(0.5f, 1f);
+		lifeRoot.anchoredPosition = Vector2.zero;
+		lifeRoot.sizeDelta = new Vector2(168f, 32f);
+		lifeRoot.localScale = Vector3.one;
+		HorizontalLayoutGroup lifeRow = gameObject3.GetComponent<HorizontalLayoutGroup>();
+		lifeRow.spacing = 6f;
+		lifeRow.childAlignment = TextAnchor.MiddleCenter;
+		lifeRow.childControlWidth = false;
+		lifeRow.childControlHeight = false;
+		lifeRow.childForceExpandWidth = false;
+		lifeRow.childForceExpandHeight = false;
 		lifePips = new Image[5];
 		for (int i = 0; i < lifePips.Length; i++)
 		{
-			Image image2 = UiKit.Image(gameObject3.transform, "Pip", new Color(0.9f, 0.74f, 0.4f, 0f));
+			Image image2 = UiKit.Image(gameObject3.transform, "Pip", new Color(0.86f, 0.12f, 0.14f, 0f));
+			image2.sprite = UiKit.Heart;
+			image2.preserveAspect = true;
+			image2.raycastTarget = false;
 			RectTransform rectTransform2 = image2.rectTransform;
-			anchorMin = (rectTransform2.anchorMax = new Vector2(0f, 0.5f));
-			rectTransform2.anchorMin = anchorMin;
-			rectTransform2.pivot = new Vector2(0f, 0.5f);
-			rectTransform2.anchoredPosition = new Vector2((float)i * 17f, 0f);
-			rectTransform2.sizeDelta = new Vector2(13f, 8f);
+			rectTransform2.sizeDelta = new Vector2(26f, 26f);
 			rectTransform2.localScale = Vector3.one;
 			lifePips[i] = image2;
 		}
-		Image image3 = UiKit.Image(image.transform, "Rule", new Color(0.9f, 0.74f, 0.4f, 0.28f));
+		lifeRoot.gameObject.SetActive(false);
+		Image image3 = UiKit.Image(image.transform, "Rule", new Color(0.9f, 0.74f, 0.4f, 0.7f));
 		StretchZone(image3.rectTransform, 0.03f, 0.56f, 0.97f, 0.6f);
 		progressFill = UiKit.Image(image3.transform, "Fill", new Color(0.95f, 0.82f, 0.46f, 0.92f));
 		StretchZone(progressFill.rectTransform, 0f, 0f, 1f, 1f);
@@ -3418,14 +5740,30 @@ public sealed class TrailGame : MonoBehaviour
 		Image component3 = gameObject4.GetComponent<Image>();
 		component3.sprite = UiKit.Panel;
 		component3.type = Image.Type.Simple;
-		component3.color = new Color(0.12f, 0.06f, 0.03f, 0.78f);
+		component3.color = UiKit.PlateInk;
 		component3.raycastTarget = false;
-		playMeters = UiKit.Label(gameObject4.transform, "Канал A: 0%\nКанал B: 0%", 20, TextAnchor.MiddleLeft, new Color(0.95f, 0.84f, 0.58f, 1f));
+		UiKit.DressPlate(component3, 2f);
+		playMeters = UiKit.Label(gameObject4.transform, "", 18, TextAnchor.MiddleLeft, new Color(0.97f, 0.92f, 0.82f, 1f));
+		playMeters.richText = true;
+		playMeters.enableAutoSizing = true;
+		playMeters.fontSizeMin = 16f;
+		playMeters.fontSizeMax = 20f;
+		playMeters.textWrappingMode = TextWrappingModes.Normal;
+		playMeters.overflowMode = TextOverflowModes.Ellipsis;
 		StretchZone(playMeters.rectTransform, 0f, 0f, 1f, 1f);
 		playMeters.rectTransform.offsetMin = new Vector2(12f, 6f);
-		playMeters.rectTransform.offsetMax = new Vector2(-22f, -6f);
+		playMeters.rectTransform.offsetMax = new Vector2(-16f, -6f);
 		playMeters.rectTransform.localScale = Vector3.one;
-		playMeters.overflowMode = TextOverflowModes.Overflow;
+		meterLineA = UiKit.Label(gameObject4.transform, "A 0%", 18, TextAnchor.MiddleLeft, new Color(0.97f, 0.92f, 0.82f, 1f), singleLine: true);
+		meterLineA.richText = true;
+		meterLineA.overflowMode = TextOverflowModes.Ellipsis;
+		meterLineB = UiKit.Label(gameObject4.transform, "B 0%", 18, TextAnchor.MiddleLeft, new Color(0.97f, 0.92f, 0.82f, 1f), singleLine: true);
+		meterLineB.richText = true;
+		meterLineB.overflowMode = TextOverflowModes.Ellipsis;
+		meterTrackA = MeterTrack(gameObject4.transform, "Track A", UiKit.Green, new Color(0.47f, 0.78f, 0.52f, 0.95f), 0.74f, 0.84f, out meterFillA);
+		meterTrackB = MeterTrack(gameObject4.transform, "Track B", UiKit.Blue, new Color(0.55f, 0.72f, 0.82f, 0.95f), 0.4f, 0.5f, out meterFillB);
+		meterTrackA.gameObject.SetActive(false);
+		meterTrackB.gameObject.SetActive(false);
 		TextBlock component4 = playMeters.GetComponent<TextBlock>();
 		if (component4 != null)
 		{
@@ -3436,8 +5774,8 @@ public sealed class TrailGame : MonoBehaviour
 		RectTransform rectTransform3 = linkDot.rectTransform;
 		anchorMin = (rectTransform3.anchorMax = new Vector2(1f, 0.5f));
 		rectTransform3.anchorMin = anchorMin;
-		rectTransform3.pivot = new Vector2(1f, 0.5f);
-		rectTransform3.anchoredPosition = new Vector2(-8f, 0f);
+		rectTransform3.pivot = new Vector2(1f, 1f);
+		rectTransform3.anchoredPosition = new Vector2(-6f, -6f);
 		rectTransform3.sizeDelta = new Vector2(8f, 8f);
 		rectTransform3.localScale = Vector3.one;
 		missPlate = UiKit.Image(stage, "MissPlate", new Color(0.22f, 0.12f, 0.05f, 0f));
@@ -3452,18 +5790,24 @@ public sealed class TrailGame : MonoBehaviour
 		rimLeft = EdgeRim(stage, 0f, 0f, 0.012f, 1f);
 		rimRight = EdgeRim(stage, 0.988f, 0f, 1f, 1f);
 		controls = UiKit.Stretch(safe, "Controls");
-		UiKit.Stretch(UiKit.Image(controls, "Ink", new Color(0.08f, 0.05f, 0.04f, 0.88f), raycast: true).rectTransform);
+		Image controlsInk = UiKit.Image(controls, "Ink", UiKit.PlateInk, raycast: false);
+		UiKit.Stretch(controlsInk.rectTransform);
+		UiKit.DressPlate(controlsInk, 2f);
+		TMP_Text channelsHead = UiKit.Label(controls, "Каналы", 20, TextAnchor.MiddleCenter, new Color(0.95f, 0.84f, 0.58f, 1f), singleLine: true);
+		StretchZone(channelsHead.rectTransform, 0.06f, 0.91f, 0.94f, 0.99f);
+		Image channelsRule = UiKit.Image(controls, "Rule", new Color(0.9f, 0.74f, 0.4f, 0.7f));
+		StretchZone(channelsRule.rectTransform, 0.12f, 0.895f, 0.88f, 0.905f);
 		RectTransform rectTransform4 = UiKit.Stretch(controls, "Bars");
-		StretchZone(rectTransform4, 0f, 0.3f, 1f, 0.98f);
+		StretchZone(rectTransform4, 0.03f, 0.24f, 0.97f, 0.9f);
 		HorizontalLayoutGroup horizontalLayoutGroup = rectTransform4.gameObject.AddComponent<HorizontalLayoutGroup>();
-		horizontalLayoutGroup.spacing = 16f;
-		horizontalLayoutGroup.padding = new RectOffset(16, 16, 12, 12);
+		horizontalLayoutGroup.spacing = 20f;
+		horizontalLayoutGroup.padding = new RectOffset(10, 10, 8, 8);
 		horizontalLayoutGroup.childAlignment = TextAnchor.MiddleCenter;
 		horizontalLayoutGroup.childControlWidth = true;
 		horizontalLayoutGroup.childControlHeight = true;
 		horizontalLayoutGroup.childForceExpandWidth = true;
 		horizontalLayoutGroup.childForceExpandHeight = true;
-		Bar bar = UiKit.VerticalBar(rectTransform4, "A", UiKit.Gold);
+		Bar bar = UiKit.VerticalBar(rectTransform4, "A", UiKit.Green);
 		Bar bar2 = UiKit.VerticalBar(rectTransform4, "B", UiKit.Blue);
 		sliderA = bar.Slider;
 		sliderB = bar2.Slider;
@@ -3474,45 +5818,33 @@ public sealed class TrailGame : MonoBehaviour
 		SetMark(bar.Mark, 0.5f);
 		SetMark(bar2.Mark, 0.5f);
 		channelReadout = UiKit.Label(controls, "", 18, TextAnchor.MiddleCenter, UiKit.Cream, singleLine: true);
-		StretchZone(channelReadout.rectTransform, 0.04f, 0.16f, 0.96f, 0.24f);
-		status = UiKit.Label(controls, "", 16, TextAnchor.MiddleCenter, UiKit.Cream, singleLine: true);
-		StretchZone(status.rectTransform, 0.04f, 0.08f, 0.96f, 0.15f);
+		channelReadout.richText = true;
+		StretchZone(channelReadout.rectTransform, 0.06f, 0.14f, 0.94f, 0.24f);
+		status = UiKit.Label(controls, "", 16, TextAnchor.MiddleCenter, new Color(0.97f, 0.92f, 0.82f, 0.92f), singleLine: true);
+		StretchZone(status.rectTransform, 0.06f, 0.04f, 0.94f, 0.13f);
 		GameObject gameObject5 = new GameObject("HudButtons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
 		gameObject5.transform.SetParent(stage, worldPositionStays: false);
 		hudButtons = gameObject5.GetComponent<RectTransform>();
 		hudButtons.localScale = Vector3.one;
 		HorizontalLayoutGroup component5 = gameObject5.GetComponent<HorizontalLayoutGroup>();
-		component5.spacing = 8f;
-		component5.childAlignment = TextAnchor.MiddleCenter;
-		component5.childControlWidth = true;
-		component5.childControlHeight = true;
-		component5.childForceExpandWidth = true;
-		component5.childForceExpandHeight = true;
-		Button button = UiKit.Button(hudButtons, "Пауза", TogglePause, 22, 56f);
-		pauseLabel = button.GetComponentInChildren<TMP_Text>();
-		Button button2 = UiKit.Button(hudButtons, "К дворам", () =>
+		component5.spacing = 12f;
+		component5.childAlignment = TextAnchor.MiddleLeft;
+		component5.childControlWidth = false;
+		component5.childControlHeight = false;
+		component5.childForceExpandWidth = false;
+		component5.childForceExpandHeight = false;
+		pauseSprite = UiKit.PauseGlyph;
+		playSprite = UiKit.PlayGlyph;
+		Button button = UiKit.RoundIcon(hudButtons, pauseSprite, TogglePause, 88f);
+		pauseGlyph = button.transform.Find("Glyph") != null ? button.transform.Find("Glyph").GetComponent<Image>() : button.GetComponentInChildren<Image>();
+		pauseLabel = null;
+		sliderToggle = UiKit.RoundIcon(hudButtons, UiKit.SlidersGlyph, ToggleSliders, 88f);
+		backButton = UiKit.RoundIcon(hudButtons, UiKit.BackGlyph, () =>
 		{
 			Show(Mode.Map);
-		}, 22, 56f);
-		StyleMenuButton(button, primary: false);
-		StyleMenuButton(button2, primary: false);
-		QuietFrame(button.transform);
-		QuietFrame(button2.transform);
-		Button button3 = UiKit.Button(stage, "A B", ToggleDebug, 14, 28f);
-		debugMark = button3.GetComponent<Image>();
-		ColorBlock colors = button3.colors;
-		colors.normalColor = new Color(0.36f, 0.2f, 0.08f, 0.3f);
-		colors.highlightedColor = new Color(0.55f, 0.34f, 0.14f, 0.55f);
-		colors.pressedColor = new Color(0.22f, 0.12f, 0.05f, 0.7f);
-		colors.selectedColor = colors.highlightedColor;
-		button3.colors = colors;
-		TMP_Text componentInChildren = button3.GetComponentInChildren<TMP_Text>();
-		if (componentInChildren != null)
-		{
-			componentInChildren.fontSize = 14f;
-			componentInChildren.color = new Color(0.95f, 0.84f, 0.58f, 0.55f);
-			componentInChildren.rectTransform.localScale = Vector3.one;
-		}
+		}, 88f);
+		handbookButton = UiKit.RoundIcon(hudButtons, UiKit.HelpGlyph, OpenHandbookHere, 88f);
+		sliderToggle.transform.SetAsFirstSibling();
 		menuPage = Page("Menu");
 		DressMenu(menuPage);
 		Color color = new Color(0.95f, 0.84f, 0.58f, 1f);
@@ -3521,22 +5853,25 @@ public sealed class TrailGame : MonoBehaviour
 		PinMenuLine(UiKit.Label(menuPage.transform, "Три тропы", 40, TextAnchor.MiddleCenter, color), 1);
 		PinMenuLine(UiKit.Label(menuPage.transform, "Одна здоровая рука\nи два канала протеза", 22, TextAnchor.MiddleCenter, color2), 2);
 		MenuRule(menuPage.transform);
-		Button button4 = UiKit.Button(menuPage.transform, "Играть", PlayOrContinue, 26, 64f);
+		Button button4 = UiKit.Button(menuPage.transform, "Играть", StartNew, 28, 72f);
 		playLabel = button4.GetComponentInChildren<TMP_Text>();
-		Button button5 = UiKit.Button(menuPage.transform, "Выбор двора", () =>
-		{
-			Show(Mode.Map);
-		}, 26, 50f);
+		menuContinue = null;
 		Button button6 = UiKit.Button(menuPage.transform, "Настройки", () =>
 		{
 			Show(Mode.Settings);
 		}, 26, 50f);
-		Button button7 = UiKit.Button(menuPage.transform, "Как управлять", () =>
+		Button button7 = UiKit.Button(menuPage.transform, "Справочник", () =>
 		{
-			Show(Mode.Help);
+			if (shell != null && shell.Ready)
+			{
+				shell.OpenHandbook(0);
+			}
+			else
+			{
+				Show(Mode.Help);
+			}
 		}, 26, 50f);
 		StyleMenuButton(button4, primary: true);
-		StyleMenuButton(button5, primary: false);
 		StyleMenuButton(button6, primary: false);
 		StyleMenuButton(button7, primary: false);
 		FrameMenuButtons(menuPage, button4);
@@ -3547,21 +5882,12 @@ public sealed class TrailGame : MonoBehaviour
 		{
 			component6.spacing = 10f;
 		}
-		PinMenuLine(UiKit.Label(mapPage.transform, "Выбор двора", 40, TextAnchor.MiddleCenter, color), 1);
+		PinMenuLine(UiKit.Label(mapPage.transform, "Выбор испытания", 40, TextAnchor.MiddleCenter, color), 1);
 		MenuRule(mapPage.transform);
-		Button button8 = UiKit.Button(mapPage.transform, "Алхимический зал", () =>
-		{
-			OpenBrief(1);
-		}, 26, 64f);
-		Button button9 = UiKit.Button(mapPage.transform, "Двор ловкости", () =>
-		{
-			OpenBrief(2);
-		}, 26, 64f);
+		Button button8 = UiKit.Button(mapPage.transform, "Алхимический зал", OpenAlchemyPick, 26, 64f);
+		Button button9 = UiKit.Button(mapPage.transform, "Испытание ловкости", OpenAgilityTrack, 26, 64f);
 		agilityLock = button9.GetComponentInChildren<TMP_Text>();
-		Button button10 = UiKit.Button(mapPage.transform, "Двор боя", () =>
-		{
-			OpenBrief(3);
-		}, 26, 64f);
+		Button button10 = UiKit.Button(mapPage.transform, "Тренировочный бой", OpenFightTrack, 26, 64f);
 		fightLock = button10.GetComponentInChildren<TMP_Text>();
 		Button button11 = UiKit.Button(mapPage.transform, "Назад", () =>
 		{
@@ -3623,16 +5949,19 @@ public sealed class TrailGame : MonoBehaviour
 		PinMenuLine(UiKit.Label(helpPage.transform, "Как управлять", 40, TextAnchor.MiddleCenter, color), 1);
 		RectTransform content = MenuScroll(helpPage.transform, 720f).content;
 		HelpHead(content, "Основные каналы");
-		HelpBody(content, "Канал A — сжатие, emg1.\nКанал B — раскрытие, emg2.");
+		HelpBody(content, "Канал A — сжатие.\nКанал B — раскрытие.\nОба канала от 0 до 100%. Канал для шага написан в подсказке.");
 		MenuRule(content);
-		HelpHead(content, "Интенсивность");
-		HelpBody(content, "Короткий импульс. Переступите порог и сразу отпустите. Долго держать нельзя.\nСреднее усилие. Держите ровно 40–60%. Вышли из полосы или упёрлись в максимум — провал.\nСильное усилие. Примерно 70–90%. Максимум ломает жест.");
+		HelpHead(content, "Алхимия");
+		HelpBody(content, "Десять уровней, по одному зелью. Следующий открывается после удачной варки.\nРецепт стоит под номером уровня: название зелья и три ингредиента.\nИнгредиент не выбирается на экране. Жест выполняется каналами A и B так, как написано в книге, и сам попадает в котёл.\nНужны ровно три. Если состав не совпал, варка начинается заново.");
 		MenuRule(content);
-		HelpHead(content, "Знаки");
-		HelpBody(content, "A1, A2, A3, B1, B3.");
+		HelpHead(content, "Испытание ловкости");
+		HelpBody(content, "Канал A, сжатие. Прыжок берётся после порога 40%, когда канал отпущен. Чем сильнее сжатие, тем выше и дальше прыжок.\nВ воздухе второй прыжок не начинается.\nСледующий — после приземления и отпускания канала. Стандартный порог 12%, его можно поднять в доступности, если датчик не отпускает до нуля.");
+		MenuRule(content);
+		HelpHead(content, "Тренировочный бой");
+		HelpBody(content, "Атака. Коротко сожмите A в диапазоне 35–70% и отпустите.\nЗащита. Сильно сожмите B в диапазоне 70–90%.\nСтупени 1–7 пошаговые: знак ждёт без таймера.\nСтупени 8–10 дают на жест 8, 7 и 6 секунд.\nНа экране написаны знак, канал, полоса A2 и, если таймер есть, сколько времени осталось. Причину промаха видно над ареной.");
 		MenuRule(content);
 		HelpHead(content, "Как начать");
-		HelpBody(content, "Сначала открыт алхимический зал. Зелье проходит все эти жесты и открывает два других двора.\nНа телефоне тяните ползунки. Рядом с игрой на компьютере EmgEmulator шлёт UDP на 127.0.0.1:5005.");
+		HelpBody(content, "Три двора открыты с экрана выбора. В алхимии уровни идут по очереди.\nПолосы справа сверху только показывают каналы A и B, перетащить их нельзя.\nКомандуют рука, клавиши, геймпад или UDP на 127.0.0.1:5005.");
 		Button button15 = UiKit.Button(helpPage.transform, "Назад", () =>
 		{
 			Show(Mode.Menu);
@@ -3642,12 +5971,128 @@ public sealed class TrailGame : MonoBehaviour
 		victoryPage = Page("Victory");
 		victoryBody = UiKit.Label(victoryPage.transform, "", 26, TextAnchor.MiddleCenter, UiKit.Cream);
 		victoryBody.GetComponent<LayoutElement>().minHeight = 88f;
+		victoryNext = UiKit.Button(victoryPage.transform, "Следующий уровень", ContinueFight, 26, 64f);
+		StyleMenuButton(victoryNext, primary: true);
+		victoryNext.gameObject.SetActive(false);
 		UiKit.Button(victoryPage.transform, "К дворам", () =>
 		{
 			Show(Mode.Map);
 		});
+		BuildAgilityFinish();
+		BuildFightDefeat();
+		dialogue = new DialogueReel();
+		dialogue.Build();
 		OrderBars();
 		built = true;
+	}
+
+	private void BuildAgilityFinish()
+	{
+		RectTransform root = UiKit.Stretch(safe, "AgilityFinish");
+		Image veil = root.gameObject.AddComponent<Image>();
+		veil.color = new Color(0.05f, 0.03f, 0.02f, 0.45f);
+		veil.raycastTarget = true;
+		GameObject card = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+		card.transform.SetParent(root, worldPositionStays: false);
+		RectTransform rect = card.GetComponent<RectTransform>();
+		rect.anchorMin = new Vector2(0.5f, 0.5f);
+		rect.anchorMax = new Vector2(0.5f, 0.5f);
+		rect.pivot = new Vector2(0.5f, 0.5f);
+		rect.sizeDelta = new Vector2(560f, 0f);
+		Image plate = card.GetComponent<Image>();
+		plate.sprite = UiKit.Panel;
+		plate.type = Image.Type.Simple;
+		plate.color = new Color(0.16f, 0.08f, 0.04f, 0.94f);
+		plate.raycastTarget = true;
+		VerticalLayoutGroup layout = card.GetComponent<VerticalLayoutGroup>();
+		layout.spacing = 12f;
+		layout.padding = new RectOffset(32, 32, 28, 24);
+		layout.childAlignment = TextAnchor.MiddleCenter;
+		layout.childControlWidth = true;
+		layout.childControlHeight = true;
+		layout.childForceExpandWidth = true;
+		layout.childForceExpandHeight = false;
+		ContentSizeFitter fit = card.GetComponent<ContentSizeFitter>();
+		fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+		fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+		Outline outline = card.AddComponent<Outline>();
+		outline.effectColor = new Color(0.86f, 0.68f, 0.34f, 0.55f);
+		outline.effectDistance = new Vector2(2.5f, -2.5f);
+		Shadow shadow = card.AddComponent<Shadow>();
+		shadow.effectColor = new Color(0.04f, 0.015f, 0.01f, 0.7f);
+		shadow.effectDistance = new Vector2(0f, -8f);
+		QuietFrame(card.transform);
+		TMP_Text heading = UiKit.Label(card.transform, "Испытание завершено!", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.84f, 0.58f, 1f), singleLine: true);
+		heading.overflowMode = TextOverflowModes.Overflow;
+		UiKit.Label(card.transform, "Уровень пройден", 22, TextAnchor.MiddleCenter, new Color(0.97f, 0.92f, 0.82f, 0.94f), singleLine: true);
+		agilityNext = UiKit.Button(card.transform, "Следующий уровень", ContinueAgility, 24, 56f);
+		agilityAgain = UiKit.Button(card.transform, "Повторить", StartAgility, 24, 56f);
+		Button back = UiKit.Button(card.transform, "Вернуться во двор", () =>
+		{
+			Show(Mode.Map);
+		}, 24, 56f);
+		StyleMenuButton(agilityNext, primary: true);
+		StyleMenuButton(agilityAgain, primary: false);
+		StyleMenuButton(back, primary: false);
+		QuietFrame(back.transform);
+		agilityFinish = root.gameObject;
+		agilityFinish.SetActive(false);
+	}
+
+	private void BuildFightDefeat()
+	{
+		RectTransform root = UiKit.Stretch(safe, "FightDefeat");
+		Image veil = root.gameObject.AddComponent<Image>();
+		veil.color = new Color(0.05f, 0.03f, 0.02f, 0.45f);
+		veil.raycastTarget = true;
+		GameObject card = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+		card.transform.SetParent(root, worldPositionStays: false);
+		RectTransform rect = card.GetComponent<RectTransform>();
+		rect.anchorMin = new Vector2(0.5f, 0.5f);
+		rect.anchorMax = new Vector2(0.5f, 0.5f);
+		rect.pivot = new Vector2(0.5f, 0.5f);
+		rect.sizeDelta = new Vector2(560f, 0f);
+		Image plate = card.GetComponent<Image>();
+		plate.sprite = UiKit.Panel;
+		plate.type = Image.Type.Simple;
+		plate.color = new Color(0.16f, 0.08f, 0.04f, 0.94f);
+		plate.raycastTarget = true;
+		UiKit.DressPlate(plate, 2f);
+		VerticalLayoutGroup layout = card.GetComponent<VerticalLayoutGroup>();
+		layout.spacing = 12f;
+		layout.padding = new RectOffset(40, 40, 30, 28);
+		layout.childAlignment = TextAnchor.MiddleCenter;
+		layout.childControlWidth = true;
+		layout.childControlHeight = true;
+		layout.childForceExpandWidth = true;
+		layout.childForceExpandHeight = false;
+		ContentSizeFitter fit = card.GetComponent<ContentSizeFitter>();
+		fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+		fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+		Outline outline = card.AddComponent<Outline>();
+		outline.effectColor = new Color(0.86f, 0.68f, 0.34f, 0.55f);
+		outline.effectDistance = new Vector2(2.5f, -2.5f);
+		Shadow shadow = card.AddComponent<Shadow>();
+		shadow.effectColor = new Color(0.04f, 0.015f, 0.01f, 0.7f);
+		shadow.effectDistance = new Vector2(0f, -8f);
+		QuietFrame(card.transform);
+		MenuCorners(card.transform);
+		TMP_Text heading = UiKit.Label(card.transform, "Поражение", 32, TextAnchor.MiddleCenter, new Color(0.95f, 0.84f, 0.58f, 1f), singleLine: true);
+		heading.overflowMode = TextOverflowModes.Overflow;
+		PinMenuLine(heading, 1);
+		UiKit.Label(card.transform, "Жизни кончились.", 22, TextAnchor.MiddleCenter, new Color(0.97f, 0.92f, 0.82f, 0.94f), singleLine: true);
+		MenuRule(card.transform);
+		Button again = UiKit.Button(card.transform, "Попробовать заново", RestartBout, 26, 64f);
+		Button back = UiKit.Button(card.transform, "К выбору режима", () =>
+		{
+			Show(Mode.Map);
+		}, 26, 64f);
+		StyleMenuButton(again, primary: true);
+		StyleMenuButton(back, primary: false);
+		QuietFrame(again.transform);
+		QuietFrame(back.transform);
+		fightDefeat = root.gameObject;
+		fightDefeat.SetActive(false);
 	}
 
 	private static void DressMenu(GameObject column, bool pulse = true)
@@ -4136,7 +6581,8 @@ public sealed class TrailGame : MonoBehaviour
 			}
 			return;
 		}
-		actorBlend = Mathf.MoveTowards(actorBlend, 1f, frameDt / 0.14f);
+		float blendSpan = (mode == Mode.Jumps || mode == Mode.Spar || mode == Mode.Parry || mode == Mode.Duel) ? 0.08f : 0.14f;
+		actorBlend = Mathf.MoveTowards(actorBlend, 1f, frameDt / blendSpan);
 		float num = Mathf.SmoothStep(0f, 1f, actorBlend);
 		bool flag = actorGhost != null && actorGhost.sprite != null && actorGhost.sprite != actor.sprite && actor.sprite != null;
 		float a = (flag ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(actorBlend / 0.45f)) : num);
@@ -4147,6 +6593,16 @@ public sealed class TrailGame : MonoBehaviour
 		if (!(actorGhost == null))
 		{
 			CopyRect(actor.rectTransform, actorGhost.rectTransform);
+			if (mode == Mode.Jumps && actorGhost.sprite != null && actorGhost.sprite.name.StartsWith("jump_"))
+			{
+				int sole = 0;
+				int.TryParse(actorGhost.sprite.name.Substring(5), out sole);
+				sole--;
+				if (sole >= 0 && sole < AgilityJumpSole.Length)
+				{
+					actorGhost.rectTransform.pivot = AgilityJumpSole[sole];
+				}
+			}
 			actorGhost.color = new Color(1f, 1f, 1f, flag ? (1f - num) : 0f);
 		}
 	}
@@ -4220,6 +6676,50 @@ public sealed class TrailGame : MonoBehaviour
 		return sprite;
 	}
 
+	private static RectTransform MeterTrack(Transform parent, string name, Color fill, Color rim, float y0, float y1, out Image fillImage)
+	{
+		Color trough = new Color(fill.r * 0.28f, fill.g * 0.28f, fill.b * 0.28f, 0.96f);
+		Image image = UiKit.Image(parent, name, trough);
+		image.raycastTarget = false;
+		fillImage = UiKit.Image(image.transform, "Fill", fill);
+		fillImage.raycastTarget = false;
+		fillImage.type = Image.Type.Simple;
+		fillImage.preserveAspect = false;
+		RectTransform fillRect = fillImage.rectTransform;
+		fillRect.pivot = new Vector2(0f, 0.5f);
+		fillRect.anchorMin = new Vector2(0f, 0f);
+		fillRect.anchorMax = new Vector2(0f, 1f);
+		fillRect.anchoredPosition = Vector2.zero;
+		fillRect.sizeDelta = Vector2.zero;
+		RectTransform rect = image.rectTransform;
+		rect.anchorMin = new Vector2(0.7f, y0);
+		rect.anchorMax = new Vector2(0.96f, y1);
+		rect.offsetMin = Vector2.zero;
+		rect.offsetMax = Vector2.zero;
+		rect.localScale = Vector3.one;
+		return rect;
+	}
+
+	private static void PaintMeter(Image fill, float value)
+	{
+		if (fill == null)
+		{
+			return;
+		}
+		RectTransform rect = fill.rectTransform;
+		RectTransform parent = rect.parent as RectTransform;
+		float width = parent != null ? parent.rect.width : 0f;
+		float shown = Mathf.Clamp01(value);
+		fill.type = Image.Type.Simple;
+		fill.preserveAspect = false;
+		rect.pivot = new Vector2(0f, 0.5f);
+		rect.anchorMin = Vector2.zero;
+		rect.anchorMax = new Vector2(0f, 1f);
+		rect.anchoredPosition = Vector2.zero;
+		rect.sizeDelta = new Vector2(width * shown, 0f);
+		rect.localScale = Vector3.one;
+	}
+
 	private static void StretchZone(RectTransform rt, float x0, float y0, float x1, float y1)
 	{
 		rt.anchorMin = new Vector2(x0, y0);
@@ -4246,47 +6746,61 @@ public sealed class TrailGame : MonoBehaviour
 				Title = "Алхимия · помешать",
 				Backdrop = "alchemy_workshop",
 				Fx = "bubbles",
-				Beats = new Beat[1] { Beat.Band(2f, "У стола помешивайте зелье. Держите сжатие A в полосе 40–60%.") }
+				Beats = new Beat[1] { Beat.Steady(channelB: false, 2f, resetOnLeave: true, "У стола помешивайте зелье. Держите сжатие A в полосе.") }
 			},
 			new Lesson
 			{
 				Title = "Алхимия · влить",
 				Backdrop = "alchemy_workshop",
 				Fx = "sparks",
-				Beats = new Beat[1] { Beat.Cue(channelB: false, strong: false, "Короткий плеск A в окне знака. Долго держать нельзя — прольёте.") }
+				Beats = new Beat[2]
+				{
+					Beat.Lift(channelB: false, "Влейте плавно примерно до отметки."),
+					Beat.Surge(channelB: false, "Теперь от нуля резко поднимите канал.")
+				}
 			},
 			new Lesson
 			{
 				Title = "Алхимия · пламя",
 				Backdrop = "alchemy_workshop",
 				Fx = "dust",
-				Beats = new Beat[1] { Beat.Rise(3.2f, 1.6f, "Поднимите огонь плавно: A с 20% до 55%, затем держите 40–60%. Рывок гасит пламя.") }
+				Beats = new Beat[2]
+				{
+					Beat.Lift(channelB: false, "Поднимите огонь плавно до отметки."),
+					Beat.Surge(channelB: false, "От нуля резко разожгите пламя.")
+				}
 			},
 			new Lesson
 			{
 				Title = "Алхимия · капля",
 				Backdrop = "alchemy_workshop",
 				Fx = "fire",
-				Beats = new Beat[1] { Beat.Cue(channelB: false, strong: false, "Капля в сосуд. Короткий импульс A1.") }
+				Beats = new Beat[2]
+				{
+					Beat.Lift(channelB: true, "Капля: плавно поднимите раскрытие."),
+					Beat.Surge(channelB: true, "От нуля резко поднимите раскрытие.")
+				}
 			},
 			new Lesson
 			{
 				Title = "Алхимия · раскрыть",
 				Backdrop = "alchemy_workshop",
 				Fx = "frost",
-				Beats = new Beat[1] { Beat.Cue(channelB: true, strong: true, "Раскройте ладонь сильно, B3, около 70–90%. Максимум проливает зелье.") }
+				Beats = new Beat[1] { Beat.Steady(channelB: true, 2f, resetOnLeave: false, "Раскройте ладонь и удерживайте канал B в полосе.") }
 			},
 			new Lesson
 			{
 				Title = "Алхимия · рецепт",
 				Backdrop = "alchemy_workshop",
 				Fx = "spell_1",
-				Beats = new Beat[4]
+				Beats = new Beat[6]
 				{
-					Beat.Cue(channelB: false, strong: false, "Рецепт. Короткий A1 — щепотка."),
-					Beat.Cue(channelB: false, strong: true, "Рецепт. Сильнее, A3 — жар."),
-					Beat.Cue(channelB: true, strong: false, "Рецепт. Раскрытие B1."),
-					Beat.Cue(channelB: true, strong: true, "Рецепт. Сильное B3. Максимум — провал.")
+					Beat.Steady(channelB: false, 1.5f, resetOnLeave: false, "Рецепт. Удержите сжатие A."),
+					Beat.Lift(channelB: false, "Рецепт. Плавно поднимите A."),
+					Beat.Surge(channelB: false, "Рецепт. Резко поднимите A."),
+					Beat.Steady(channelB: true, 1.5f, resetOnLeave: false, "Рецепт. Удержите раскрытие B."),
+					Beat.Lift(channelB: true, "Рецепт. Плавно поднимите B."),
+					Beat.Surge(channelB: true, "Рецепт. Резко поднимите B.")
 				}
 			},
 			new Lesson
@@ -4294,14 +6808,169 @@ public sealed class TrailGame : MonoBehaviour
 				Title = "Алхимия · варка",
 				Backdrop = "alchemy_workshop",
 				Fx = "cloud",
-				Beats = new Beat[4]
+				Beats = new Beat[6]
 				{
-					Beat.Cue(channelB: false, strong: false, "Варка. Короткий A1."),
-					Beat.Cue(channelB: false, strong: true, "Варка. Сильнее, A3."),
-					Beat.Band(2.5f, "Варка. Держите помешивание A2 две-три секунды."),
-					Beat.Cue(channelB: false, strong: true, "Варка. Завершающий A3.")
+					Beat.Lift(channelB: false, "Варка. Плавно поднимите A."),
+					Beat.Surge(channelB: false, "Варка. Резко поднимите A."),
+					Beat.Steady(channelB: false, 2.5f, resetOnLeave: true, "Варка. Держите сжатие A."),
+					Beat.Lift(channelB: false, "Варка. Ещё раз плавно поднимите A."),
+					Beat.Surge(channelB: false, "Варка. Ещё раз резко поднимите A."),
+					Beat.Steady(channelB: false, 2f, resetOnLeave: false, "Варка. Снова удержите A.")
 				}
 			}
+		};
+	}
+
+	private static string FightName(int level)
+	{
+		switch (Mathf.Clamp(level, 0, 9))
+		{
+		case 0: return "Знакомство с боем";
+		case 1: return "Первые столкновения";
+		case 2: return "Контроль действий";
+		case 3: return "Реакция";
+		case 4: return "Уверенная подготовка";
+		case 5: return "Тактическая подготовка";
+		case 6: return "Продвинутый бой";
+		case 7: return "Проверка мастерства";
+		case 8: return "Предэкзаменационная подготовка";
+		default: return "Экзамен боевой подготовки";
+		}
+	}
+
+	private static string FightNote(int level)
+	{
+		switch (Mathf.Clamp(level, 0, 9))
+		{
+		case 0: return "Четыре последовательных удара A1.";
+		case 1: return "Чередование атак и защиты от удара.";
+		case 2: return "Слабые и сильные удары каналом A.";
+		case 3: return "Атаки и блоки с использованием обоих каналов.";
+		case 4: return "Удары A и B, а также удержание защиты.";
+		case 5: return "Выбор между атакой и блоком в нужный момент.";
+		case 6: return "Длинная последовательность знакомых боевых знаков.";
+		case 7: return "Все освоенные знаки. На выполнение каждого даётся 8 секунд.";
+		case 8: return "Продолжительный спарринг. На каждый знак даётся 7 секунд.";
+		default: return "Финальная проверка навыков. На каждый знак даётся 6 секунд.";
+		}
+	}
+
+	private static Lesson FightCourse(int level)
+	{
+		level = Mathf.Clamp(level, 0, 9);
+		Beat[] beats;
+		switch (level)
+		{
+		case 0:
+			beats = new Beat[4]
+			{
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: false, strong: false, "Снова A1."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: false, strong: false, "Последний A1.")
+			};
+			break;
+		case 1:
+			beats = new Beat[6]
+			{
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.BlockCue("Блок B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.BlockCue("Блок B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.BlockCue("Блок B3.")
+			};
+			break;
+		case 2:
+			beats = new Beat[8]
+			{
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.BlockCue("Блок B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.BlockCue("Блок B3.")
+			};
+			break;
+		case 3:
+			beats = new Beat[8]
+			{
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: true, strong: false, "B1."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.BlockCue("Блок B3."),
+				Beat.Cue(channelB: true, strong: true, "B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Cue(channelB: true, strong: false, "B1."),
+				Beat.BlockCue("Блок B3.")
+			};
+			break;
+		case 4:
+			beats = new Beat[8]
+			{
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Band(2.2f, "Защита A2."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.Cue(channelB: true, strong: false, "B1."),
+				Beat.Band(2.2f, "Снова A2."),
+				Beat.Cue(channelB: true, strong: true, "B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.BlockCue("Блок B3.")
+			};
+			break;
+		case 5:
+			beats = new Beat[9]
+			{
+				Beat.Cue(channelB: true, strong: true, "B3."),
+				Beat.Cue(channelB: false, strong: false, "A1."),
+				Beat.Band(2.4f, "Защита A2."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.BlockCue("Блок B3."),
+				Beat.Cue(channelB: true, strong: false, "B1."),
+				Beat.Cue(channelB: false, strong: true, "A3."),
+				Beat.Band(2.2f, "A2."),
+				Beat.Cue(channelB: false, strong: false, "A1.")
+			};
+			break;
+		default:
+			int count = 8 + (level - 5);
+			beats = new Beat[count];
+			for (int i = 0; i < count; i++)
+			{
+				int kind = (i + level) % 5;
+				if (kind == 0)
+				{
+					beats[i] = Beat.Cue(channelB: false, strong: false, "A1.");
+				}
+				else if (kind == 1)
+				{
+					beats[i] = Beat.Cue(channelB: false, strong: true, "A3.");
+				}
+				else if (kind == 2)
+				{
+					beats[i] = Beat.Cue(channelB: true, strong: false, "B1.");
+				}
+				else if (kind == 3)
+				{
+					beats[i] = Beat.BlockCue("Блок B3.");
+				}
+				else
+				{
+					beats[i] = Beat.Band(2f + (level - 6) * 0.15f, "Защита A2.");
+				}
+			}
+			break;
+		}
+		return new Lesson
+		{
+			Title = FightName(level),
+			Backdrop = (level >= 8) ? "library" : "corridor",
+			Actor = "mage_2",
+			Fx = "fire",
+			Mortal = true,
+			Beats = beats
 		};
 	}
 

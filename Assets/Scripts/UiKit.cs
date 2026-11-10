@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -14,13 +15,25 @@ public static class UiKit
 
 	public static readonly Color Blue = new Color(0.45f, 0.66f, 0.78f, 1f);
 
+	public static readonly Color Green = new Color(0.47f, 0.78f, 0.52f, 1f);
+
 	public static readonly Color Violet = new Color(0.74f, 0.52f, 0.78f, 1f);
 
 	public static readonly Color Soil = new Color(0.29f, 0.17f, 0.12f, 1f);
 
+	public static readonly Color Rim = new Color(0.839f, 0.651f, 0.302f, 0.7f);
+
+	public static readonly Color Well = new Color(0.286f, 0.2f, 0.149f, 0.96f);
+
+	public static readonly Color PlateEdge = new Color(0.84f, 0.65f, 0.3f, 0.95f);
+
+	public static readonly Color PlateInk = new Color(0.15f, 0.08f, 0.05f, 0.94f);
+
 	private static TMP_FontAsset fontAsset;
 
 	private static Sprite circle;
+
+	private static Sprite heart;
 
 	private static Sprite panel;
 
@@ -107,7 +120,7 @@ public static class UiKit
 				for (int j = 0; j < 64; j++)
 				{
 					float t = Vector2.Distance(new Vector2(j, i), b) / num;
-					byte a = (byte)(Mathf.Clamp01(1f - Mathf.SmoothStep(0.78f, 1f, t)) * 255f);
+					byte a = (byte)(Mathf.Clamp01(1f - Mathf.SmoothStep(0.88f, 1f, t)) * 255f);
 					array[i * 64 + j] = new Color32(255, 255, 255, a);
 				}
 			}
@@ -115,6 +128,35 @@ public static class UiKit
 			texture2D.Apply();
 			circle = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
 			return circle;
+		}
+	}
+
+	public static Sprite Heart
+	{
+		get
+		{
+			if (heart != null)
+			{
+				return heart;
+			}
+			Texture2D texture2D = new Texture2D(64, 64, TextureFormat.RGBA32, mipChain: false);
+			Color32[] array = new Color32[4096];
+			for (int i = 0; i < 64; i++)
+			{
+				for (int j = 0; j < 64; j++)
+				{
+					float x = (j - 31.5f) / 22f;
+					float y = (i - 28f) / 22f;
+					float a = x * x + y * y - 1f;
+					float v = a * a * a - x * x * y * y * y;
+					array[i * 64 + j] = v <= 0f ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+				}
+			}
+			texture2D.SetPixels32(array);
+			texture2D.Apply();
+			texture2D.filterMode = FilterMode.Bilinear;
+			heart = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
+			return heart;
 		}
 	}
 
@@ -153,7 +195,7 @@ public static class UiKit
 			component.fontSharedMaterial = tMP_FontAsset.material;
 		}
 		component.text = value ?? "";
-		component.fontSize = Mathf.Max(8, size);
+		component.fontSize = Mathf.Max(22, Mathf.RoundToInt(size * 1.4f));
 		component.alignment = ToAlign(align);
 		component.color = color;
 		component.richText = false;
@@ -210,14 +252,14 @@ public static class UiKit
 		colors.fadeDuration = 0.16f;
 		button.colors = colors;
 		button.onClick.AddListener(onClick);
-		RectTransform rectTransform = Label(image.transform, label, fontSize, TextAnchor.MiddleCenter, Cream, singleLine: true).rectTransform;
+		RectTransform rectTransform = Label(image.transform, label, fontSize, TextAnchor.MiddleCenter, Cream, singleLine: false).rectTransform;
 		rectTransform.anchorMin = Vector2.zero;
 		rectTransform.anchorMax = Vector2.one;
-		rectTransform.offsetMin = new Vector2(16f, 4f);
-		rectTransform.offsetMax = new Vector2(-16f, -4f);
+		rectTransform.offsetMin = new Vector2(18f, 8f);
+		rectTransform.offsetMax = new Vector2(-18f, -8f);
 		LayoutElement layoutElement = image.gameObject.AddComponent<LayoutElement>();
-		layoutElement.preferredHeight = height;
-		layoutElement.minHeight = height;
+		layoutElement.preferredHeight = height * 1.25f;
+		layoutElement.minHeight = height * 1.25f;
 		layoutElement.flexibleWidth = 1f;
 		return button;
 	}
@@ -226,16 +268,20 @@ public static class UiKit
 	{
 		GameObject gameObject = new GameObject(name, typeof(RectTransform), typeof(Slider));
 		gameObject.transform.SetParent(parent, worldPositionStays: false);
-		gameObject.GetComponent<RectTransform>().sizeDelta = new Vector2(96f, 160f);
-		Image image = Image(gameObject.transform, "Background", new Color(0.08f, 0.05f, 0.04f, 0.9f), raycast: true);
+		gameObject.GetComponent<RectTransform>().sizeDelta = new Vector2(128f, 240f);
+		Image image = Image(gameObject.transform, "Background", PlateEdge, raycast: true);
 		Stretch(image.rectTransform);
+		Image well = Image(image.transform, "Well", new Color(0.07f, 0.04f, 0.03f, 0.97f), raycast: false);
+		Stretch(well.rectTransform);
+		well.rectTransform.offsetMin = new Vector2(1.5f, 1.5f);
+		well.rectTransform.offsetMax = new Vector2(-1.5f, -1.5f);
 		GameObject gameObject2 = new GameObject("Fill Area", typeof(RectTransform));
 		gameObject2.transform.SetParent(gameObject.transform, worldPositionStays: false);
 		RectTransform component = gameObject2.GetComponent<RectTransform>();
 		component.anchorMin = Vector2.zero;
 		component.anchorMax = Vector2.one;
-		component.offsetMin = new Vector2(8f, 8f);
-		component.offsetMax = new Vector2(-8f, -8f);
+		component.offsetMin = new Vector2(5f, 5f);
+		component.offsetMax = new Vector2(-5f, -5f);
 		RectTransform rectTransform = Image(gameObject2.transform, "Fill", fill).rectTransform;
 		rectTransform.anchorMin = Vector2.zero;
 		rectTransform.anchorMax = Vector2.one;
@@ -248,9 +294,9 @@ public static class UiKit
 		component2.anchorMax = Vector2.one;
 		component2.offsetMin = new Vector2(4f, 8f);
 		component2.offsetMax = new Vector2(-4f, -8f);
-		Image image2 = Image(gameObject3.transform, "Handle", Cream, raycast: true);
+		Image image2 = Image(gameObject3.transform, "Handle", fill, raycast: true);
 		RectTransform rectTransform2 = image2.rectTransform;
-		rectTransform2.sizeDelta = new Vector2(0f, 28f);
+		rectTransform2.sizeDelta = new Vector2(0f, 36f);
 		RectTransform rectTransform3 = Image(image.transform, "Threshold", Cream).rectTransform;
 		rectTransform3.anchorMin = new Vector2(0f, 0.3f);
 		rectTransform3.anchorMax = new Vector2(1f, 0.3f);
@@ -266,10 +312,10 @@ public static class UiKit
 		component3.wholeNumbers = true;
 		SliderDragRelay drag = gameObject.AddComponent<SliderDragRelay>();
 		LayoutElement layoutElement = gameObject.AddComponent<LayoutElement>();
-		layoutElement.preferredWidth = 120f;
-		layoutElement.minWidth = 96f;
-		layoutElement.preferredHeight = 160f;
-		layoutElement.minHeight = 120f;
+		layoutElement.preferredWidth = 152f;
+		layoutElement.minWidth = 124f;
+		layoutElement.preferredHeight = 240f;
+		layoutElement.minHeight = 180f;
 		layoutElement.flexibleHeight = 1f;
 		layoutElement.flexibleWidth = 1f;
 		return new Bar
@@ -322,6 +368,238 @@ public static class UiKit
 		verticalLayoutGroup.childControlHeight = true;
 		verticalLayoutGroup.childForceExpandWidth = true;
 		verticalLayoutGroup.childForceExpandHeight = false;
+	}
+
+	public static void DressPlate(Image plate, float inset = 3f)
+	{
+		if (plate == null)
+		{
+			return;
+		}
+		plate.sprite = Panel;
+		plate.color = PlateEdge;
+		Transform existing = plate.transform.Find("PlateWell");
+		Image well = existing != null ? existing.GetComponent<Image>() : Image(plate.transform, "PlateWell", PlateInk, raycast: false);
+		well.sprite = Panel;
+		well.color = PlateInk;
+		well.raycastTarget = false;
+		RectTransform fill = well.rectTransform;
+		Stretch(fill);
+		fill.offsetMin = new Vector2(inset, inset);
+		fill.offsetMax = new Vector2(-inset, -inset);
+		fill.SetAsFirstSibling();
+	}
+
+	public static void DressCircle(Image plate, float inset = 0.035f)
+	{
+		DressCircle(plate, inset, Rim, Well);
+	}
+
+	public static void DressCircle(Image plate, float inset, Color rim, Color wellColor)
+	{
+		plate.sprite = Circle;
+		plate.preserveAspect = true;
+		plate.color = rim;
+		Transform existing = plate.transform.Find("Fill");
+		Image well = existing != null ? existing.GetComponent<Image>() : Image(plate.transform, "Fill", wellColor, raycast: false);
+		well.sprite = Circle;
+		well.preserveAspect = true;
+		well.color = wellColor;
+		well.raycastTarget = false;
+		RectTransform fill = well.rectTransform;
+		fill.anchorMin = new Vector2(inset, inset);
+		fill.anchorMax = new Vector2(1f - inset, 1f - inset);
+		fill.offsetMin = Vector2.zero;
+		fill.offsetMax = Vector2.zero;
+		fill.SetAsFirstSibling();
+	}
+
+	public static void EmphasizeCircle(Component target)
+	{
+		Image plate = target != null ? target.GetComponent<Image>() : null;
+		if (plate == null)
+		{
+			return;
+		}
+		DressCircle(plate, 0.1f, new Color(0.95f, 0.78f, 0.4f, 1f), new Color(0.1f, 0.055f, 0.03f, 0.98f));
+	}
+
+	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size = 88f)
+	{
+		return RoundIcon(parent, glyph, onClick, size, Cream);
+	}
+
+	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size, Color glyphColor)
+	{
+		Image plate = Image(parent, "Icon", Rim, raycast: true);
+		DressCircle(plate);
+		RectTransform rect = plate.rectTransform;
+		rect.sizeDelta = new Vector2(size, size);
+		LayoutElement layout = plate.gameObject.AddComponent<LayoutElement>();
+		layout.minWidth = size;
+		layout.minHeight = size;
+		layout.preferredWidth = size;
+		layout.preferredHeight = size;
+		layout.flexibleWidth = 0f;
+		layout.flexibleHeight = 0f;
+		layout.ignoreLayout = false;
+		Button button = plate.gameObject.AddComponent<Button>();
+		button.targetGraphic = plate;
+		ColorBlock colors = button.colors;
+		colors.normalColor = Color.white;
+		colors.highlightedColor = new Color(1f, 0.95f, 0.85f, 1f);
+		colors.pressedColor = new Color(0.82f, 0.78f, 0.7f, 1f);
+		colors.selectedColor = Color.white;
+		colors.fadeDuration = 0.08f;
+		button.colors = colors;
+		button.onClick.AddListener(onClick);
+		Image art = Image(plate.transform, "Glyph", glyphColor, raycast: false);
+		if (glyph != null)
+		{
+			art.sprite = glyph;
+		}
+		else
+		{
+			art.enabled = false;
+		}
+		art.preserveAspect = true;
+		art.rectTransform.anchorMin = new Vector2(0.22f, 0.22f);
+		art.rectTransform.anchorMax = new Vector2(0.78f, 0.78f);
+		art.rectTransform.offsetMin = Vector2.zero;
+		art.rectTransform.offsetMax = Vector2.zero;
+		art.transform.SetAsLastSibling();
+		return button;
+	}
+
+	public static Sprite PauseGlyph => pauseGlyph != null ? pauseGlyph : (pauseGlyph = DrawBars(18, 14, 10, 36, 36, 14, 10, 36));
+
+	public static Sprite PlayGlyph => playGlyph != null ? playGlyph : (playGlyph = DrawPlay());
+
+	public static Sprite SlidersGlyph => slidersGlyph != null ? slidersGlyph : (slidersGlyph = DrawSliders());
+
+	public static Sprite BackGlyph
+	{
+		get
+		{
+			if (backGlyph == null || backGlyphRev != 2)
+			{
+				backGlyph = DrawBack();
+				backGlyphRev = 2;
+			}
+			return backGlyph;
+		}
+	}
+
+	public static Sprite HelpGlyph => helpGlyph != null ? helpGlyph : (helpGlyph = DrawHelp());
+
+	public static Sprite MoreGlyph => moreGlyph != null ? moreGlyph : (moreGlyph = DrawDots());
+
+	private static Sprite pauseGlyph;
+
+	private static Sprite playGlyph;
+
+	private static Sprite slidersGlyph;
+
+	private static Sprite backGlyph;
+
+	private static int backGlyphRev;
+
+	private static Sprite helpGlyph;
+
+	private static Sprite moreGlyph;
+
+	private static Sprite DrawBars(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh)
+	{
+		return Draw((tex) =>
+		{
+			Stamp(tex, ax, ay, aw, ah);
+			Stamp(tex, bx, by, bw, bh);
+		});
+	}
+
+	private static Sprite DrawPlay()
+	{
+		return Draw((tex) =>
+		{
+			for (int y = 14; y < 50; y++)
+			{
+				float u = (y - 14) / 36f;
+				int left = 20;
+				int right = 20 + Mathf.RoundToInt((u < 0.5f ? u * 2f : (1f - u) * 2f) * 26f);
+				Stamp(tex, left, y, Mathf.Max(2, right - left), 1);
+			}
+		});
+	}
+
+	private static Sprite DrawSliders()
+	{
+		return Draw((tex) =>
+		{
+			Stamp(tex, 16, 12, 8, 40);
+			Stamp(tex, 40, 12, 8, 40);
+			Stamp(tex, 13, 36, 14, 10);
+			Stamp(tex, 37, 20, 14, 10);
+		});
+	}
+
+	private static Sprite DrawBack()
+	{
+		return Draw((tex) =>
+		{
+			Stamp(tex, 24, 29, 30, 6);
+			for (int i = 0; i <= 14; i++)
+			{
+				Stamp(tex, 12 + i, 32 + i - 2, 6, 5);
+				Stamp(tex, 12 + i, 32 - i - 2, 6, 5);
+			}
+		});
+	}
+
+	private static Sprite DrawHelp()
+	{
+		return Draw((tex) =>
+		{
+			Stamp(tex, 22, 40, 20, 8);
+			Stamp(tex, 34, 28, 8, 14);
+			Stamp(tex, 26, 24, 16, 8);
+			Stamp(tex, 28, 12, 8, 8);
+		});
+	}
+
+	private static Sprite DrawDots()
+	{
+		return Draw((tex) =>
+		{
+			Stamp(tex, 10, 26, 12, 12);
+			Stamp(tex, 26, 26, 12, 12);
+			Stamp(tex, 42, 26, 12, 12);
+		});
+	}
+
+	private static Sprite Draw(Action<Texture2D> paint)
+	{
+		Texture2D texture = new Texture2D(64, 64, TextureFormat.RGBA32, mipChain: false);
+		texture.wrapMode = TextureWrapMode.Clamp;
+		texture.filterMode = FilterMode.Bilinear;
+		Color[] pixels = new Color[64 * 64];
+		texture.SetPixels(pixels);
+		paint(texture);
+		texture.Apply();
+		return Sprite.Create(texture, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
+	}
+
+	private static void Stamp(Texture2D texture, int x, int y, int w, int h)
+	{
+		Color color = Cream;
+		int x1 = Mathf.Min(texture.width - 1, x + w - 1);
+		int y1 = Mathf.Min(texture.height - 1, y + h - 1);
+		for (int j = Mathf.Max(0, y); j <= y1; j++)
+		{
+			for (int i = Mathf.Max(0, x); i <= x1; i++)
+			{
+				texture.SetPixel(i, j, color);
+			}
+		}
 	}
 
 	private static void Tint(Transform root, string path, Color color)

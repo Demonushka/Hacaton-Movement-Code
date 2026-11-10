@@ -179,7 +179,7 @@ PlayerSettings:
     iPhone: 0
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 1
+  AndroidBundleVersionCode: 2
   AndroidMinSdkVersion: 26
   AndroidTargetSdkVersion: 0
   AndroidPreferredInstallLocation: 1
@@ -300,36 +300,57 @@ PlayerSettings:
   AndroidAppBundleSizeToValidate: 150
   AndroidReportGooglePlayAppDependencies: 1
   androidSymbolsSizeThreshold: 800
-  m_BuildTargetIcons: []
+  m_BuildTargetIcons:
+  - m_BuildTarget: 
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 7e4b9c1a2d8f4e6ab3c5d0f1a9e24680, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0
+  - m_BuildTarget: Standalone
+    m_Icons: []
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: Android
     m_Icons:
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 9f2d6a1c4b8e47d0a3c5e7f1b24680de, type: 3}
+      - {fileID: 2800000, guid: 1c8a4e7b9d2f40c6a5b8e3d1f07294c3, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2

@@ -11,6 +11,11 @@
 [Bb]uild/
 [Bb]uilds/
 UnityBuild/
+.utmp/
+
+# Unity Performance Testing leftovers from player builds
+Assets/Resources/PerformanceTestRun*.json
+Assets/Resources/PerformanceTestRun*.json.meta
 
 # IDE / generated project files
 .vs/

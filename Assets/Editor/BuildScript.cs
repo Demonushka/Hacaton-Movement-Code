@@ -30,6 +30,7 @@ public static class BuildScript
             options = BuildOptions.None
         };
 
+        AndroidMobileBuild.ApplyAppIcon();
         Debug.Log("Три тропы: сборка APK → " + ApkPath);
         BuildReport report = BuildPipeline.BuildPlayer(options);
         BuildSummary summary = report.summary;

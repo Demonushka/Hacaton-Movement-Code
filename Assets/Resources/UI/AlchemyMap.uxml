@@ -1,0 +1,56 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="alchemy-root" class="screen alchemy-screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack alchemy-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="alchemy-card" class="alchemy-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="Алхимия" class="title alchemy-title" />
+                    <ui:Label name="alchemy-blurb" text="" class="subtitle" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Label text="Тренировка" class="section" />
+                    <ui:VisualElement name="lessons" class="level-row">
+                        <ui:Button name="level-1" class="level-cell training" />
+                        <ui:Button name="level-2" class="level-cell training" />
+                        <ui:Button name="level-3" class="level-cell training" />
+                    </ui:VisualElement>
+                    <ui:Label text="Свободные" class="section" />
+                    <ui:VisualElement name="trials" class="level-grid">
+                        <ui:Button name="level-4" class="level-cell" />
+                        <ui:Button name="level-5" class="level-cell" />
+                        <ui:Button name="level-6" class="level-cell" />
+                        <ui:Button name="level-7" class="level-cell" />
+                        <ui:Button name="level-8" class="level-cell" />
+                        <ui:Button name="level-9" class="level-cell" />
+                        <ui:Button name="level-10" class="level-cell" />
+                    </ui:VisualElement>
+                    <ui:Button name="alchemy-help" text="Информация о режиме" class="shell-button" />
+                    <ui:Button name="leave" text="Назад" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="channels" class="channels">
+            <ui:VisualElement class="channel">
+                <ui:Label text="A" class="channel-tag channel-a" />
+                <ui:VisualElement class="channel-track" picking-mode="Ignore">
+                    <ui:VisualElement name="fill-a" class="channel-fill channel-fill-a" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="read-a" text="0%" class="channel-read" />
+                <ui:Label text="сжатие" class="channel-hint" />
+            </ui:VisualElement>
+            <ui:VisualElement class="channel">
+                <ui:Label text="B" class="channel-tag channel-b" />
+                <ui:VisualElement class="channel-track" picking-mode="Ignore">
+                    <ui:VisualElement name="fill-b" class="channel-fill channel-fill-b" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="read-b" text="0%" class="channel-read" />
+                <ui:Label text="раскрытие" class="channel-hint" />
+            </ui:VisualElement>
+            <ui:Label name="channel-status" text="" class="channel-status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

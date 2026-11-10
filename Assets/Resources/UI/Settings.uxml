@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="settings-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="settings-card" class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label text="Здоровая рука" class="title alchemy-title" />
+                    <ui:Label text="Меню и ползунки переезжают к рабочей руке.&#10;Игрой по-прежнему командуют каналы A и B." class="subtitle" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Button name="hand-left" text="Левая рука" class="shell-button hand-choice" />
+                    <ui:Button name="hand-right" text="Правая рука" class="shell-button hand-choice" />
+                    <ui:Button name="access-open" text="Доступность" class="shell-button" />
+                    <ui:Button name="settings-back" text="Назад" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

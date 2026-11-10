@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="brief-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack brief-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="brief-card" class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label name="brief-title" text="" class="title alchemy-title" />
+                    <ui:Label name="brief-situation" text="" class="subtitle" />
+                    <ui:Label name="brief-task" text="" class="brief-body" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Button name="brief-start" text="Начать" class="shell-button" />
+                    <ui:Button name="brief-back" text="Назад" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="help-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack help-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="help-card" class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label text="Как управлять" class="title alchemy-title" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:ScrollView name="help-scroll" class="help-scroll" mode="Vertical">
+                        <ui:Label text="Основные каналы" class="section" />
+                        <ui:Label text="Канал A — сжатие.&#10;Канал B — раскрытие.&#10;Оба канала от 0 до 100%. Канал для шага написан в подсказке." class="help-body" />
+                        <ui:Label text="Алхимия" class="section" />
+                        <ui:Label text="Десять уровней, по одному зелью. Следующий открывается после удачной варки.&#10;Рецепт стоит под номером уровня: название зелья и три ингредиента.&#10;Ингредиент не выбирается на экране. Жест выполняется каналами A и B так, как написано в книге, и сам попадает в котёл.&#10;Нужны ровно три. Если состав не совпал, варка начинается заново." class="help-body" />
+                        <ui:Label text="Испытание ловкости" class="section" />
+                        <ui:Label text="Канал A, сжатие. Прыжок берётся после порога 40%, когда канал отпущен. Чем сильнее сжатие, тем выше и дальше прыжок.&#10;В воздухе второй прыжок не начинается.&#10;Следующий — после приземления и отпускания канала ниже 12%." class="help-body" />
+                        <ui:Label text="Тренировочный бой" class="section" />
+                        <ui:Label text="Атака. Коротко сожмите A в диапазоне 35–70% и отпустите.&#10;Защита. Сильно сожмите B в диапазоне 70–90%.&#10;Жест раньше окна — рано. Не успели в окно — поздно." class="help-body" />
+                        <ui:Label text="Как начать" class="section" />
+                        <ui:Label text="Три двора открыты с экрана выбора. В алхимии уровни идут по очереди.&#10;Полосы справа сверху только показывают каналы A и B, перетащить их нельзя.&#10;Командуют рука, клавиши, геймпад или UDP на 127.0.0.1:5005." class="help-body" />
+                    </ui:ScrollView>
+                    <ui:Button name="help-back" text="Назад" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
