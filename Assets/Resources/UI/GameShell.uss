@@ -302,6 +302,21 @@
     background-color: #7A5638;
 }
 
+.support-link {
+    color: #F0D58B;
+    font-size: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: upper-left;
+    text-decoration-line: underline;
+    cursor: pointer;
+}
+
+.support-link:hover {
+    color: #FFE9A8;
+}
+
 .menu-root .home-stack {
     width: 1320px;
     max-width: 96%;

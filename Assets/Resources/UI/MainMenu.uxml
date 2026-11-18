@@ -16,6 +16,7 @@
                     <ui:Button name="new-game" text="Играть" class="shell-button shell-button-primary" />
                     <ui:Button name="settings" text="Настройки" class="shell-button" />
                     <ui:Button name="help" text="Справочник" class="shell-button" />
+                    <ui:Button name="support" text="Поддержка" class="shell-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
