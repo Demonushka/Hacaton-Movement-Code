@@ -1,0 +1,13 @@
+name: Aetheria Weekly Backup
+
+on:
+  schedule:
+    - cron: "0 1 * * 0"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check workflow
+        run: echo "Aetheria backup workflow started"
