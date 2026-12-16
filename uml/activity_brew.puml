@@ -1,0 +1,165 @@
+@startuml activity_brew
+title Aetheria · Диаграмма активности: приготовление зелья на уровне алхимии
+
+|#E8F0F5|Игрок|
+|#F5EFE0|GameShell (UI Toolkit)|
+|#EFE6F5|TrailGame (ядро)|
+|#E6F2E6|AlchemyCampaign|
+|#FBE9E7|AlchemyActs|
+|#FFF8E1|AlchemyLab + PlayerPrefs|
+
+|Игрок|
+start
+:выбрать уровень на карте алхимии;
+|GameShell (UI Toolkit)|
+:OnLevel(index)  [TrailGame.cs:1097];
+|TrailGame (ядро)|
+if (index <= 3 — обучающий?) then (да)
+  :OfferLevelBrief(1, index)  [:3149];
+  |Игрок|
+  :прочитать брифинг, нажать «Начать»;
+  |TrailGame (ядро)|
+  :ConfirmBrief()  [:3286];
+else (нет)
+endif
+if (AlchemyLab.LevelOpen(index)?) then (нет)
+  |GameShell (UI Toolkit)|
+  :кнопка неактивна, «Закрыт»;
+  stop
+else (да)
+endif
+|TrailGame (ядро)|
+:RememberRun(); hp = 5; lesson = null;
+:Show(Mode.Alchemy)  [:2961];
+:shell.ShowAlchemy(false, ""); HideResult(); HideReward();
+:campaign.OpenLevel(index)  [:3378];
+|AlchemyCampaign|
+:StartLevel(index)  [:332];
+:pot.Clear(); cooked = false; act/listen = default;
+:Busy = true; Heading = «Алхимия · N/10»;
+:Banner = RecipeHint()  [:378];
+:PaintBrew();
+|TrailGame (ядро)|
+:OnLevelStarted -> alchemyBook.SetRecipe(RecipeCard)  [:1185];
+:OfferAlchemyIntro(index)  [:3758];
+
+|Игрок|
+repeat :выполнить жест каналами A/B;
+  |TrailGame (ядро)|
+  :Update(): rig.Tick(dt) -> access.Tick() -> sense.Tick()  [:1215-1278];
+  :TickPlay(dt): campaign.Place(rig.RightHand)  [:1316];
+  |AlchemyCampaign|
+  :campaign.Tick(dt, access.A, access.B)  [:226];
+  if (Busy && !cooked && !ResultOpen && pot.Count < 3?) then (нет)
+    :кадр пропускается (guard)  [:228];
+  else (да)
+    |AlchemyActs|
+    :Listen(ref listen, a, b, dt)  [:194];
+    note right
+      одиночные жесты — на отпускании канала
+      (Stroke -> ReleaseA/ReleaseB),
+      парные — удержание A+B в полосе >= 1 с
+      (Pair -> MatchBand -> BandId)
+    end note
+    :return id (0 — жест не распознан);
+    |AlchemyCampaign|
+    if (id >= 1?) then (да)
+      :pot.Add(id); taken = «Принято: …»; stir = true  [:235];
+      |TrailGame (ядро)|
+      if (pot.Count < 3?) then (да)
+        :OnIngredient -> OfferAlchemyDrop(id)  [:3782];
+      else (нет)
+      endif
+      |AlchemyCampaign|
+    else (нет)
+    endif
+    :Coach = taken + PotLine() + Describe(...)  [:245];
+  endif
+  |TrailGame (ядро)|
+  :TakeStir() -> BeginAlchemyStir()  [:1318, :5659];
+  :title/prompt/status = Heading, Banner, Coach;
+repeat while (pot.Count < 3?) is (да) not (нет — котёл полон)
+
+|AlchemyCampaign|
+:Finish()  [:267];
+if (pot.Count == 0?) then (да)
+  :note = «Котёл пуст…»  [:275];
+  |Игрок|
+  :продолжить варку;
+  stop
+else (нет)
+endif
+|AlchemyLab + PlayerPrefs|
+:MatchesLevel(level, pot)  [AlchemyLab.cs:382];
+|AlchemyCampaign|
+if (состав совпал с рецептом?) then (да)
+  |AlchemyLab + PlayerPrefs|
+  :Has(level) -> fresh  [:467];
+  if (зелье ещё не собрано?) then (да)
+    :Collect(level): Owned |= bit, OpenLevel++  [:609];
+    :Save(): tt_potion_open, tt_potion_bits,
+    tt_potion_fails, tt_potion_hints, tt_brew_practice  [:599];
+  else (нет)
+  endif
+  |AlchemyCampaign|
+  :cooked = true; stir = true;
+  :ResultTitle = PotionName(level);
+  :ResultOk = true; RewardOpen = fresh  [:293];
+else (нет)
+  |AlchemyLab + PlayerPrefs|
+  :UnstableName(pot)  [:533];
+  |AlchemyCampaign|
+  :ResultOk = false; RewardOpen = false;
+  :ResultBody = «Состав не совпал с рецептом…»  [:299];
+endif
+:ResultOpen = true; страницы выключены;
+
+|TrailGame (ядро)|
+if (RewardOpen && диалог не открыт?) then (да)
+  |GameShell (UI Toolkit)|
+  :ShowReward(campaign.RewardLevel)  [:1340];
+else (нет)
+  |GameShell (UI Toolkit)|
+  :ShowResult(ResultOk, ResultTitle, ResultBody, CanNext)  [:1356];
+endif
+
+|Игрок|
+switch (что нажал игрок?)
+case ( «Дальше» на награде )
+  |TrailGame (ядро)|
+  :OnReward -> campaign.TakeReward()  [:1166];
+  :shell.HideReward();
+  if (next == CanNext?) then (да)
+    |AlchemyCampaign|
+    :NextLevel() -> StartLevel(level + 1);
+  else (нет)
+    |TrailGame (ядро)|
+    :OpenAlchemyPick()  [:3341];
+  endif
+case ( «Дальше» на результате )
+  |TrailGame (ядро)|
+  :OnNext -> campaign.NextLevel()  [:1149];
+  |AlchemyCampaign|
+  if (CanNext?) then (да)
+    :StartLevel(level + 1)  [:174];
+  else (нет)
+    :ничего не делаем;
+  endif
+case ( «Заново» )
+  |TrailGame (ядро)|
+  :OnRetry -> campaign.RetryLevel()  [:1142];
+  |AlchemyCampaign|
+  :StartLevel(level)  [:163];
+case ( «К уровням» )
+  |AlchemyCampaign|
+  :ExitLab() -> CloseLab() + OnExit  [:367];
+  |TrailGame (ядро)|
+  :OpenAlchemyPick();
+case ( «К дворам» )
+  |AlchemyCampaign|
+  :Leave() -> Hide() + OnLeave  [:552];
+  |TrailGame (ядро)|
+  :Show(Mode.Map);
+endswitch
+stop
+@enduml

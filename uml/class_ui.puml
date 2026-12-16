@@ -1,0 +1,106 @@
+@startuml class_ui
+title Aetheria · Диаграмма классов подсистемы «UI-кит» (общий слой интерфейса)
+skinparam classAttributeIconSize 0
+
+class UiKit <<static>> {
+  + {static} readonly Color Ink / Cream / Gold
+  + {static} readonly Color Blue / Green / Violet / Soil
+  + {static} readonly Color Rim / Well / PlateEdge / PlateInk
+  - {static} TMP_FontAsset fontAsset
+  - {static} Sprite panel / circle / heart
+  - {static} Sprite pauseGlyph / playGlyph / slidersGlyph / backGlyph / helpGlyph / moreGlyph
+  - {static} const string Glyphs
+  + {static} FontAsset : TMP_FontAsset {get}
+  + {static} Panel / Circle / Heart : Sprite {get}
+  + {static} PauseGlyph / PlayGlyph / SlidersGlyph : Sprite {get}
+  + {static} BackGlyph / HelpGlyph / MoreGlyph : Sprite {get}
+  + {static} Stretch(parent : Transform, name : string) : RectTransform
+  + {static} Stretch(rt : RectTransform) : void
+  + {static} Image(parent : Transform, name : string, color : Color, raycast : bool = false) : Image
+  + {static} Label(parent : Transform, value : string, size : int, align : TextAnchor, color : Color, singleLine : bool = false) : TMP_Text
+  + {static} Button(parent : Transform, label : string, onClick : UnityAction, fontSize : int = 26, height : float = 72) : Button
+  + {static} VerticalBar(parent : Transform, name : string, fill : Color) : Bar
+  + {static} HorizontalSlider(parent : Transform, min : float, max : float, value : float) : Slider
+  + {static} Column(rt : RectTransform) : void
+  + {static} DressPlate(plate : Image, inset : float = 3) : void
+  + {static} DressCircle(plate : Image, inset : float = 0.035) : void
+  + {static} DressCircle(plate : Image, inset : float, rim : Color, wellColor : Color) : void
+  + {static} EmphasizeCircle(target : Component) : void
+  + {static} RoundIcon(parent : Transform, glyph : Sprite, onClick : UnityAction, size : float = 88) : Button
+  + {static} RoundIcon(parent : Transform, glyph : Sprite, onClick : UnityAction, size : float, glyphColor : Color) : Button
+  - {static} ToAlign(align : TextAnchor) : TextAlignmentOptions
+  - {static} Draw*(...) : Sprite
+  - {static} Draw(paint : Action<Texture2D>) : Sprite
+  - {static} Stamp(texture : Texture2D, x, y, w, h : int) : void
+  - {static} Tint(root : Transform, path : string, color : Color) : void
+}
+
+class Bar <<sealed>> {
+  + Slider Slider
+  + RectTransform Mark
+  + SliderDragRelay Drag
+}
+
+class TextBlock <<sealed, MonoBehaviour>> {
+  - TMP_Text text
+  - LayoutElement layout
+  - string seen
+  - Fit() : void
+  ~ подгоняет высоту LayoutElement под текст
+}
+
+class SliderDragRelay <<sealed, MonoBehaviour>> {
+  + bool Dragging
+  + OnPointerDown(e : PointerEventData) : void
+  + OnPointerUp(e : PointerEventData) : void
+  - OnDisable() : void
+}
+
+class BookIconPress <<internal sealed, MonoBehaviour>> {
+  - float target = 1
+  + OnPointerDown(e : PointerEventData) : void
+  + OnPointerUp(e : PointerEventData) : void
+  - Update() : void
+}
+
+class TrailGame <<sealed, MonoBehaviour>> {
+  - Bar[] bars
+  - Slider sliderA / sliderB
+  - SliderDragRelay dragA / dragB
+  - Button labToolsToggle / backButton / handbookButton
+  - ToggleSliders() : void
+  - OrderBars() / SyncBars() : void
+}
+
+class AlchemyCampaign <<sealed, MonoBehaviour>> {
+  - Button[] chips
+  - TMP_Text potLine / noteLine
+  - BuildBrew(parent : Transform) : void
+  - BuildMap(parent : Transform) : void
+  - RefreshMap() : void
+}
+
+class AlchemyBook <<sealed, MonoBehaviour>> {
+  - BuildReader() : void
+  - Zone(parent, name, x0, y0, x1, y1, click) : Button
+}
+
+class AlchemyShelf <<sealed, MonoBehaviour>> {
+  - Build(canvas : Transform) : void
+}
+
+class DialogueReel <<sealed>> {
+  - Build() : void
+}
+
+UiKit ..> Bar : создаёт (VerticalBar)
+UiKit ..> TextBlock : добавляет к Label
+UiKit ..> SliderDragRelay : добавляет к VerticalBar
+Bar o-- SliderDragRelay : Drag
+TrailGame ..> UiKit : HUD, страницы, индикаторы, иконки
+AlchemyCampaign ..> UiKit : Label, Button
+AlchemyBook ..> UiKit : Label, Button, Panel
+AlchemyShelf ..> UiKit : Label, Button, Panel
+DialogueReel ..> UiKit : Label, Image, Button
+TrailGame o-- BookIconPress : иконка книги
+@enduml
