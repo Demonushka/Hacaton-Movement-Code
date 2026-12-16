@@ -2,8 +2,20 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Каталог и хранилище подсистемы алхимии: 10 ингредиентов, 10 зелий, 10 рецептов по три
+/// ингредиента, правила открытия уровней и подсказок, сопоставление состава с рецептом
+/// и сохранение прогресса в PlayerPrefs.
+/// </summary>
+/// <remarks>
+/// Состояние статическое и общее: перед чтением прогресса обязателен Load(), иначе Owned = 0
+/// и все уровни кроме первого закрыты. Класс не создаёт объекты сцены и не рисует интерфейс.
+/// Используется в AlchemyCampaign, TrailGame, GameShell, AlchemyBook и AlchemyShelf.
+/// </remarks>
 public static class AlchemyLab
 {
+	/// <summary>Исполняемое действие одного ингредиента в «битовой» алхимии ядра.</summary>
+	/// <remarks>Пороги и длительности совпадают с текстами How[] каталога.</remarks>
 	public sealed class Step
 	{
 		public int Id;
@@ -22,6 +34,8 @@ public static class AlchemyLab
 
 		private bool tooLong;
 
+		/// <summary>Сбрасывает состояние шага и берёт в работу ингредиент id.</summary>
+		/// <param name="id">Номер ингредиента 1..10.</param>
 		public void Begin(int id)
 		{
 			Id = id;
@@ -34,6 +48,11 @@ public static class AlchemyLab
 			tooLong = false;
 		}
 
+		/// <summary>Продвигает распознавание действия по каналам; при успехе ставит Done = true.</summary>
+		/// <param name="a">Калиброванное значение канала A (0..1).</param>
+		/// <param name="b">Калиброванное значение канала B (0..1).</param>
+		/// <param name="dt">Дельта времени в секундах, отрицательные значения обрезаются до 0.</param>
+		/// <remarks>Вызывать один раз за кадр; Progress пригоден для индикатора.</remarks>
 		public void Tick(float a, float b, float dt)
 		{
 			if (!Done)
@@ -320,11 +339,17 @@ public static class AlchemyLab
 
 	private const string PracticeKey = "tt_brew_practice";
 
+	/// <summary>Название ингредиента.</summary>
+	/// <param name="id">Номер ингредиента; clamp-ится к 1..10.</param>
+	/// <returns>Название из каталога Names.</returns>
 	public static string Name(int id)
 	{
 		return Names[Mathf.Clamp(id, 1, 10) - 1];
 	}
 
+	/// <summary>Проверяет, является ли уровень обучающим (1..3) - там рецепт показывается открыто.</summary>
+	/// <param name="level">Номер уровня.</param>
+	/// <returns>true для уровней 1..3.</returns>
 	public static bool IsLesson(int level)
 	{
 		if (level >= 1)
@@ -334,27 +359,42 @@ public static class AlchemyLab
 		return false;
 	}
 
+	/// <summary>Текст карточки ингредиента: название, лор и способ показать его каналами.</summary>
+	/// <param name="id">Номер ингредиента 1..10.</param>
+	/// <returns>Многострочный текст карточки.</returns>
 	public static string Card(int id)
 	{
 		int num = Mathf.Clamp(id, 1, 10) - 1;
 		return Names[num] + "\n" + Lore[num] + "\n" + How[num];
 	}
 
+	/// <summary>Короткая строка рецепта: название ингредиента и требуемый жест.</summary>
+	/// <param name="id">Номер ингредиента 1..10.</param>
+	/// <returns>Строка вида «Название. Способ.».</returns>
 	public static string GestureLine(int id)
 	{
 		return Name(id) + ". " + How[Mathf.Clamp(id, 1, 10) - 1];
 	}
 
+	/// <summary>Назначение зелья.</summary>
+	/// <param name="potion">Номер зелья 1..10.</param>
+	/// <returns>Текст назначения.</returns>
 	public static string Purpose(int potion)
 	{
 		return PotionPurpose[Mathf.Clamp(potion, 1, 10) - 1];
 	}
 
+	/// <summary>Художественный текст открытия зелья - показывается на полке и в карточке награды.</summary>
+	/// <param name="potion">Номер зелья 1..10.</param>
+	/// <returns>Текст открытия.</returns>
 	public static string DiscoveryText(int potion)
 	{
 		return Discovery[Mathf.Clamp(potion, 1, 10) - 1];
 	}
 
+	/// <summary>Состав рецепта уровня.</summary>
+	/// <param name="level">Номер уровня 1..10.</param>
+	/// <returns>Копия массива ингредиентов; для неверного уровня - пустой массив. Копию можно менять.</returns>
 	public static int[] RecipeOf(int level)
 	{
 		if (level < 1 || level > 10)
@@ -364,6 +404,9 @@ public static class AlchemyLab
 		return (int[])Recipes[level - 1].Clone();
 	}
 
+	/// <summary>Многострочная карточка рецепта: название зелья, назначение и по строке на ингредиент.</summary>
+	/// <param name="level">Номер уровня 1..10.</param>
+	/// <returns>Текст карточки или пустая строка для неверного уровня.</returns>
 	public static string RecipeCard(int level)
 	{
 		int[] array = RecipeOf(level);
@@ -379,6 +422,10 @@ public static class AlchemyLab
 		return text;
 	}
 
+	/// <summary>Сверяет сваренный состав с рецептом уровня без учёта порядка ингредиентов.</summary>
+	/// <param name="level">Номер уровня 1..10.</param>
+	/// <param name="ids">Состав из котла.</param>
+	/// <returns>true, если длина совпадает с рецептом и наборы ингредиентов равны; null и неверная длина - false.</returns>
 	public static bool MatchesLevel(int level, IList<int> ids)
 	{
 		int[] array = RecipeOf(level);
@@ -396,6 +443,9 @@ public static class AlchemyLab
 		return Same(array2, array);
 	}
 
+	/// <summary>Строка рецепта для обучающего уровня.</summary>
+	/// <param name="level">Номер уровня.</param>
+	/// <returns>«Зелье: инг1, инг2, инг3.» для уровней 1..3, иначе пустая строка.</returns>
 	public static string LessonRecipe(int level)
 	{
 		if (!IsLesson(level))
@@ -411,6 +461,9 @@ public static class AlchemyLab
 		return PotionName(level) + ": " + string.Join(", ", array2) + ".";
 	}
 
+	/// <summary>Дописывает рецепт обучающего уровня в список вызывающего.</summary>
+	/// <param name="level">Номер уровня 1..3.</param>
+	/// <param name="into">Целевой список; null - молчаливый выход.</param>
 	public static void CopyLesson(int level, List<int> into)
 	{
 		if (into == null)
@@ -428,6 +481,11 @@ public static class AlchemyLab
 		}
 	}
 
+	/// <summary>Подпись кнопки уровня для карты алхимии.</summary>
+	/// <param name="level">Номер уровня.</param>
+	/// <param name="open">Уровень открыт.</param>
+	/// <param name="owned">Зелье уже собрано.</param>
+	/// <returns>Текст подписи с пометкой «Закрыт» или «Готово».</returns>
 	public static string LevelCaption(int level, bool open, bool owned)
 	{
 		if (level < 1 || level > 10)
@@ -459,11 +517,17 @@ public static class AlchemyLab
 		return "Свободная варка " + num;
 	}
 
+	/// <summary>Название зелья.</summary>
+	/// <param name="potion">Номер зелья; clamp-ится к 1..10.</param>
+	/// <returns>Название из PotionNames.</returns>
 	public static string PotionName(int potion)
 	{
 		return PotionNames[Mathf.Clamp(potion, 1, 10) - 1];
 	}
 
+	/// <summary>Проверяет, собрано ли зелье (бит potion-1 в маске Owned).</summary>
+	/// <param name="potion">Номер зелья 1..10.</param>
+	/// <returns>true, если зелье собрано; вне диапазона - false.</returns>
 	public static bool Has(int potion)
 	{
 		if (potion < 1 || potion > 10)
@@ -473,6 +537,9 @@ public static class AlchemyLab
 		return (Owned & (1 << potion - 1)) != 0;
 	}
 
+	/// <summary>Проверяет, доступен ли уровень: уровень 1 открыт всегда, уровни 2..10 - после сбора предыдущего зелья.</summary>
+	/// <param name="level">Номер уровня.</param>
+	/// <returns>true, если уровень можно запускать.</returns>
 	public static bool LevelOpen(int level)
 	{
 		switch (level)
@@ -494,6 +561,8 @@ public static class AlchemyLab
 		}
 	}
 
+	/// <summary>Проверяет, собраны ли все десять зелий - условие финала кампании.</summary>
+	/// <returns>true, если собраны все.</returns>
 	public static bool AllCollected()
 	{
 		for (int i = 1; i <= 10; i++)
@@ -506,6 +575,9 @@ public static class AlchemyLab
 		return true;
 	}
 
+	/// <summary>По составу из ровно трёх ингредиентов находит номер рецепта.</summary>
+	/// <param name="ids">Состав из котла.</param>
+	/// <returns>Номер рецепта 1..10 или 0, если совпадений нет либо длина не равна трём.</returns>
 	public static int Match(IList<int> ids)
 	{
 		if (ids == null || ids.Count != 3)
@@ -530,6 +602,9 @@ public static class AlchemyLab
 		return 0;
 	}
 
+	/// <summary>Детерминированное название неудачного отвара по составу - один и тот же состав даёт одно и то же имя.</summary>
+	/// <param name="ids">Состав из котла; null трактуется как пустой.</param>
+	/// <returns>Одно из восьми названий («Мутный осадок», «Кислая жижа», ...).</returns>
 	public static string UnstableName(IList<int> ids)
 	{
 		int num = 17;
@@ -550,6 +625,9 @@ public static class AlchemyLab
 		return UnstableNames[num % UnstableNames.Length];
 	}
 
+	/// <summary>Подсказка по уровню, растущая с числом провалов.</summary>
+	/// <param name="level">Номер уровня 1..10.</param>
+	/// <returns>Пустая строка без подсказок; 1 - число ингредиентов; 2 - плюс первый ингредиент; 3 - плюс второй.</returns>
 	public static string Hint(int level)
 	{
 		if (level < 1 || level > 10)
@@ -574,6 +652,8 @@ public static class AlchemyLab
 		return text;
 	}
 
+	/// <summary>Читает прогресс из PlayerPrefs и чинит согласованность: добирает биты зелий до OpenLevel и поднимает OpenLevel по собранным подряд.</summary>
+	/// <remarks>Обязателен перед любым чтением прогресса; вызывается в AlchemyCampaign.Build и OpenMap.</remarks>
 	public static void Load()
 	{
 		OpenLevel = Mathf.Clamp(PlayerPrefs.GetInt("tt_potion_open", 1), 1, 11);
@@ -596,6 +676,7 @@ public static class AlchemyLab
 		}
 	}
 
+	/// <summary>Пишет прогресс в PlayerPrefs и фиксирует его на диске (PlayerPrefs.Save).</summary>
 	public static void Save()
 	{
 		PlayerPrefs.SetInt("tt_potion_open", OpenLevel);
@@ -606,6 +687,10 @@ public static class AlchemyLab
 		PlayerPrefs.Save();
 	}
 
+	/// <summary>Засчитывает зелье: ставит бит в Owned, пересчитывает OpenLevel и сохраняет прогресс.</summary>
+	/// <param name="potion">Номер зелья 1..10.</param>
+	/// <returns>true, если зелье собрано впервые; false, если уже собрано или номер вне диапазона.</returns>
+	/// <remarks>Единственная точка, где маска зелий и OpenLevel меняются согласованно. Прямо в Owned не писать.</remarks>
 	public static bool Collect(int potion)
 	{
 		if (potion < 1 || potion > 10 || Has(potion))
@@ -626,12 +711,16 @@ public static class AlchemyLab
 		return true;
 	}
 
+	/// <summary>Увеличивает счётчик тренировочных варок и сохраняет прогресс.</summary>
 	public static void NotePractice()
 	{
 		Practice++;
 		Save();
 	}
 
+	/// <summary>Засчитывает провал уровня и при необходимости повышает уровень подсказки (3 провала - 1, 5 - 2, 7 - 3).</summary>
+	/// <param name="level">Номер уровня 1..10; вне диапазона ничего не делается.</param>
+	/// <remarks>Подсказка только растёт. В текущей сборке из игрового цикла не вызывается.</remarks>
 	public static void NoteFail(int level)
 	{
 		if (level >= 1 && level <= 10)
@@ -659,6 +748,10 @@ public static class AlchemyLab
 		}
 	}
 
+	/// <summary>Самопроверка таблиц каталога: уникальность рецептов, корректность идентификаторов, отсутствие дублей.</summary>
+	/// <param name="error">Описание первой найденной проблемы; при успехе - пустая строка.</param>
+	/// <returns>true, если данные согласованы.</returns>
+	/// <remarks>Вызывать из редактора или тестов до релиза.</remarks>
 	public static bool SelfCheck(out string error)
 	{
 		HashSet<string> hashSet = new HashSet<string>();

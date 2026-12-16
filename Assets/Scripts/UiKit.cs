@@ -5,6 +5,16 @@ using UnityEngine.Events;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
+/// <summary>
+/// Процедурная фабрика интерфейса проекта: палитра, кириллический TMP-шрифт,
+/// генерируемые спрайты и готовые элементы UGUI (подпись, кнопка, индикатор канала,
+/// ползунок, круглая иконка). Префабы не используются - весь интерфейс строится кодом.
+/// </summary>
+/// <remarks>
+/// Класс статический; кэшируются только шрифт и спрайты. Вызывать из главного потока Unity.
+/// Все построители добавляют LayoutElement и рассчитывают на layout-группу у родителя.
+/// Используется в TrailGame, AlchemyCampaign, AlchemyBook, AlchemyShelf и DialogueReel.
+/// </remarks>
 public static class UiKit
 {
 	public static readonly Color Ink = new Color(0.11f, 0.07f, 0.05f, 0.94f);
@@ -39,6 +49,12 @@ public static class UiKit
 
 	private const string Glyphs = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789—·.,!?:;%«»-–+/ ";
 
+	/// <summary>
+	/// TMP-шрифт с кириллицей: создаётся один раз из Resources/Fonts/UiCyrillic
+	/// (атлас 2048x2048, SDFAA) и кэшируется.
+	/// </summary>
+	/// <returns>Готовый TMP_FontAsset или null, если нет шрифта либо шейдера TextMeshPro/Mobile/Distance Field.</returns>
+	/// <remarks>При неудаче пишет Debug.LogError; весь текст интерфейса в этом случае не отобразится.</remarks>
 	public static TMP_FontAsset FontAsset
 	{
 		get
@@ -81,6 +97,7 @@ public static class UiKit
 		}
 	}
 
+	/// <summary>Белая текстура 4x4 со скруглёнными углами - фон панелей и кнопок. Генерируется один раз.</summary>
 	public static Sprite Panel
 	{
 		get
@@ -103,6 +120,7 @@ public static class UiKit
 		}
 	}
 
+	/// <summary>Круг с антиалиасингом - основа круглых иконок и индикаторов. Генерируется один раз.</summary>
 	public static Sprite Circle
 	{
 		get
@@ -131,6 +149,7 @@ public static class UiKit
 		}
 	}
 
+	/// <summary>Спрайт сердца для индикатора здоровья в боевом режиме. Генерируется один раз.</summary>
 	public static Sprite Heart
 	{
 		get
@@ -160,6 +179,10 @@ public static class UiKit
 		}
 	}
 
+	/// <summary>Создаёт пустой контейнер с RectTransform, растянутый на весь родитель.</summary>
+	/// <param name="parent">Родительский объект (обычно safe-area канваса).</param>
+	/// <param name="name">Имя создаваемого объекта в иерархии.</param>
+	/// <returns>RectTransform нового контейнера с нулевыми отступами и якорями 0..1.</returns>
 	public static RectTransform Stretch(Transform parent, string name)
 	{
 		GameObject gameObject = new GameObject(name, typeof(RectTransform));
@@ -172,6 +195,12 @@ public static class UiKit
 		return component;
 	}
 
+	/// <summary>Создаёт Image со спрайтом Panel и заданным цветом.</summary>
+	/// <param name="parent">Родительский объект.</param>
+	/// <param name="name">Имя объекта; используется и как идентификатор при поиске по имени.</param>
+	/// <param name="color">Цвет заливки.</param>
+	/// <param name="raycast">true, если по картинке нужно кликать; для декора оставить false.</param>
+	/// <returns>Созданный компонент Image.</returns>
 	public static Image Image(Transform parent, string name, Color color, bool raycast = false)
 	{
 		GameObject gameObject = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -184,6 +213,15 @@ public static class UiKit
 		return component;
 	}
 
+	/// <summary>Создаёт текстовый элемент с проектным шрифтом, растянутый на родителя.</summary>
+	/// <param name="parent">Родительский объект, желательно с layout-группой.</param>
+	/// <param name="value">Текст; null заменяется пустой строкой.</param>
+	/// <param name="size">Условный размер: фактический fontSize = max(22, round(size * 1.4)).</param>
+	/// <param name="align">Выравнивание, переводится в TextAlignmentOptions.</param>
+	/// <param name="color">Цвет текста.</param>
+	/// <param name="singleLine">true - без переноса и с выходом за границы; false - перенос и усечение.</param>
+	/// <returns>TMP_Text с добавленными LayoutElement (minHeight = fontSize * 1.35) и TextBlock.</returns>
+	/// <remarks>Высоту длинного текста вызывающий правит через LayoutElement (см. AlchemyCampaign.PaintBrew).</remarks>
 	public static TMP_Text Label(Transform parent, string value, int size, TextAnchor align, Color color, bool singleLine = false)
 	{
 		GameObject gameObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -239,6 +277,13 @@ public static class UiKit
 		};
 	}
 
+	/// <summary>Создаёт кнопку: подложка, фирменная ColorBlock, подпись и LayoutElement.</summary>
+	/// <param name="parent">Родительский объект с layout-группой.</param>
+	/// <param name="label">Одновременно текст кнопки и имя GameObject - используется как идентификатор.</param>
+	/// <param name="onClick">Обработчик нажатия, добавляется в button.onClick.</param>
+	/// <param name="fontSize">Условный размер подписи (см. Label).</param>
+	/// <param name="height">Базовая высота; фактическая minHeight = height * 1.25.</param>
+	/// <returns>Готовый компонент Button.</returns>
 	public static Button Button(Transform parent, string label, UnityAction onClick, int fontSize = 26, float height = 72f)
 	{
 		Image image = Image(parent, label, Color.white, raycast: true);
@@ -264,6 +309,12 @@ public static class UiKit
 		return button;
 	}
 
+	/// <summary>Создаёт вертикальный индикатор канала: Slider 0..255, фон, заполнение, ручка, метка порога.</summary>
+	/// <param name="parent">Родительский объект с layout-группой.</param>
+	/// <param name="name">Имя корневого объекта индикатора.</param>
+	/// <param name="fill">Цвет заполнения и ручки.</param>
+	/// <returns>Bar - обёртка над Slider, RectTransform метки порога и SliderDragRelay.</returns>
+	/// <remarks>SliderDragRelay даёт флаг Dragging: индикатор работает как ползунок-заменитель датчика.</remarks>
 	public static Bar VerticalBar(Transform parent, string name, Color fill)
 	{
 		GameObject gameObject = new GameObject(name, typeof(RectTransform), typeof(Slider));
@@ -326,6 +377,12 @@ public static class UiKit
 		};
 	}
 
+	/// <summary>Создаёт горизонтальный целочисленный ползунок в палитре проекта.</summary>
+	/// <param name="parent">Родительский объект с layout-группой.</param>
+	/// <param name="min">Нижняя граница значения.</param>
+	/// <param name="max">Верхняя граница значения.</param>
+	/// <param name="value">Начальное значение.</param>
+	/// <returns>Созданный Slider (preferredHeight = 88).</returns>
 	public static Slider HorizontalSlider(Transform parent, float min, float max, float value)
 	{
 		GameObject gameObject = DefaultControls.CreateSlider(default);
@@ -350,6 +407,8 @@ public static class UiKit
 		return component;
 	}
 
+	/// <summary>Растягивает существующий RectTransform на весь родитель: якоря 0..1, отступы 0.</summary>
+	/// <param name="rt">Целевой RectTransform.</param>
 	public static void Stretch(RectTransform rt)
 	{
 		rt.anchorMin = Vector2.zero;
@@ -358,6 +417,8 @@ public static class UiKit
 		rt.offsetMax = Vector2.zero;
 	}
 
+	/// <summary>Добавляет VerticalLayoutGroup с проектными отступами (spacing 16, padding 20/20/16/16).</summary>
+	/// <param name="rt">RectTransform контейнера, которому нужна колоночная раскладка.</param>
 	public static void Column(RectTransform rt)
 	{
 		VerticalLayoutGroup verticalLayoutGroup = rt.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -370,6 +431,10 @@ public static class UiKit
 		verticalLayoutGroup.childForceExpandHeight = false;
 	}
 
+	/// <summary>Оформляет Image как пластину: рамка PlateEdge и внутренний PlateWell с отступом inset.</summary>
+	/// <param name="plate">Целевой Image; null - выход без изменений.</param>
+	/// <param name="inset">Отступ внутренней части в пикселях.</param>
+	/// <remarks>Идемпотентен: существующий дочерний PlateWell переиспользуется.</remarks>
 	public static void DressPlate(Image plate, float inset = 3f)
 	{
 		if (plate == null)
@@ -390,11 +455,20 @@ public static class UiKit
 		fill.SetAsFirstSibling();
 	}
 
+	/// <summary>Оформляет Image как круг с ободком Rim и внутренним Well.</summary>
+	/// <param name="plate">Целевой Image.</param>
+	/// <param name="inset">Доля размера, на которую внутренняя часть меньше ободка.</param>
 	public static void DressCircle(Image plate, float inset = 0.035f)
 	{
 		DressCircle(plate, inset, Rim, Well);
 	}
 
+	/// <summary>Оформляет Image как круг с произвольными цветами ободка и внутренней части.</summary>
+	/// <param name="plate">Целевой Image.</param>
+	/// <param name="inset">Доля размера внутренней части.</param>
+	/// <param name="rim">Цвет ободка.</param>
+	/// <param name="wellColor">Цвет внутренней части.</param>
+	/// <remarks>Идемпотентен: существующий дочерний Fill переиспользуется.</remarks>
 	public static void DressCircle(Image plate, float inset, Color rim, Color wellColor)
 	{
 		plate.sprite = Circle;
@@ -414,6 +488,8 @@ public static class UiKit
 		fill.SetAsFirstSibling();
 	}
 
+	/// <summary>Выделяет круглую кнопку золотым ободком (inset 0.1).</summary>
+	/// <param name="target">Любой компонент; берётся Image с того же объекта. null или отсутствие Image - выход.</param>
 	public static void EmphasizeCircle(Component target)
 	{
 		Image plate = target != null ? target.GetComponent<Image>() : null;
@@ -424,11 +500,24 @@ public static class UiKit
 		DressCircle(plate, 0.1f, new Color(0.95f, 0.78f, 0.4f, 1f), new Color(0.1f, 0.055f, 0.03f, 0.98f));
 	}
 
+	/// <summary>Создаёт круглую кнопку-иконку с глифом цвета Cream.</summary>
+	/// <param name="parent">Родительский объект.</param>
+	/// <param name="glyph">Спрайт пиктограммы; при null иконка остаётся пустым кругом.</param>
+	/// <param name="onClick">Обработчик нажатия.</param>
+	/// <param name="size">Диаметр кнопки в пикселях.</param>
+	/// <returns>Готовый Button с фиксированным размером (не растягивается layout-группой).</returns>
 	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size = 88f)
 	{
 		return RoundIcon(parent, glyph, onClick, size, Cream);
 	}
 
+	/// <summary>Создаёт круглую кнопку-иконку с произвольным цветом глифа.</summary>
+	/// <param name="parent">Родительский объект.</param>
+	/// <param name="glyph">Спрайт пиктограммы; при null глиф отключается.</param>
+	/// <param name="onClick">Обработчик нажатия.</param>
+	/// <param name="size">Диаметр кнопки в пикселях.</param>
+	/// <param name="glyphColor">Цвет пиктограммы.</param>
+	/// <returns>Готовый Button; позицию вызывающий задаёт сам.</returns>
 	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size, Color glyphColor)
 	{
 		Image plate = Image(parent, "Icon", Rim, raycast: true);
@@ -471,12 +560,16 @@ public static class UiKit
 		return button;
 	}
 
+	/// <summary>Пиктограмма паузы (две вертикальные полосы). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite PauseGlyph => pauseGlyph != null ? pauseGlyph : (pauseGlyph = DrawBars(18, 14, 10, 36, 36, 14, 10, 36));
 
+	/// <summary>Пиктограмма воспроизведения (треугольник). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite PlayGlyph => playGlyph != null ? playGlyph : (playGlyph = DrawPlay());
 
+	/// <summary>Пиктограмма настроек (ползунки). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite SlidersGlyph => slidersGlyph != null ? slidersGlyph : (slidersGlyph = DrawSliders());
 
+	/// <summary>Пиктограмма «назад» (стрелка). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite BackGlyph
 	{
 		get
@@ -490,8 +583,10 @@ public static class UiKit
 		}
 	}
 
+	/// <summary>Пиктограмма справки (вопросительный знак). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite HelpGlyph => helpGlyph != null ? helpGlyph : (helpGlyph = DrawHelp());
 
+	/// <summary>Пиктограмма «ещё» (три точки). Рисуется попиксельно и кэшируется.</summary>
 	public static Sprite MoreGlyph => moreGlyph != null ? moreGlyph : (moreGlyph = DrawDots());
 
 	private static Sprite pauseGlyph;
