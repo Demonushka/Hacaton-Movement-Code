@@ -16,6 +16,7 @@ public sealed class TrailGame : MonoBehaviour
 		Map,
 		Settings,
 		Help,
+		Support,
 		Alchemy,
 		Rope,
 		Jumps,
@@ -1094,6 +1095,10 @@ public sealed class TrailGame : MonoBehaviour
 				Show(Mode.Help);
 			}
 		};
+		shell.OnSupport = () =>
+		{
+			Show(Mode.Support);
+		};
 		shell.OnLevel = delegate(int index)
 		{
 			if (index <= 3)
@@ -1134,6 +1139,10 @@ public sealed class TrailGame : MonoBehaviour
 			Show(Mode.Menu);
 		};
 		shell.OnHelpBack = delegate
+		{
+			Show(Mode.Menu);
+		};
+		shell.OnSupportBack = delegate
 		{
 			Show(Mode.Menu);
 		};
@@ -2996,6 +3005,7 @@ public sealed class TrailGame : MonoBehaviour
 			shell.ShowCourts(next == Mode.Map);
 			shell.ShowSettings(next == Mode.Settings);
 			shell.ShowHelp(next == Mode.Help);
+			shell.ShowSupport(next == Mode.Support);
 			shell.HideBrief();
 			shell.HideTrack();
 			shell.HideAccess();
@@ -3076,6 +3086,7 @@ public sealed class TrailGame : MonoBehaviour
 		case Mode.Map:
 		case Mode.Settings:
 		case Mode.Help:
+		case Mode.Support:
 		case Mode.Victory:
 		case Mode.AlchemyPick:
 			ShowMenuBack();
@@ -4560,7 +4571,7 @@ public sealed class TrailGame : MonoBehaviour
 		bool flag = Screen.height >= Screen.width;
 		float num2 = (flag ? 0.33f : 0.08f);
 		bool flag2 = mode == Mode.Alchemy;
-		bool flag3 = mode == Mode.Menu || mode == Mode.Settings || mode == Mode.Help || mode == Mode.Victory;
+		bool flag3 = mode == Mode.Menu || mode == Mode.Settings || mode == Mode.Help || mode == Mode.Support || mode == Mode.Victory;
 		bool flag4 = mode == Mode.Rope || mode == Mode.Jumps || mode == Mode.Vine;
 		bool agilityCourse = mode == Mode.Jumps && agilityRun != null && agilityRun.Active;
 		stageWorldLive = false;

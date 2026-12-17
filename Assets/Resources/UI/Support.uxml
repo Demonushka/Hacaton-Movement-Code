@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="GameShell.uss" />
+    <ui:VisualElement name="support-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="card-stack">
+            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
+            <ui:VisualElement name="support-card" class="menu-card">
+                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
+                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
+                <ui:VisualElement class="card-well">
+                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label text="Поддержка" class="title alchemy-title" />
+                    <ui:Label text="Есть вопрос или нашли ошибку? Напишите нам — ответим и поможем." class="subtitle" />
+                    <ui:VisualElement class="rule" picking-mode="Ignore" />
+                    <ui:Label text="Почта" class="section" />
+                    <ui:Label name="support-email" text="support@aetheria.game" class="help-body" />
+                    <ui:Label text="Telegram" class="section" />
+                    <ui:Label name="support-telegram" text="@qu1ncy13" class="support-link" />
+                    <ui:Label text="Обратная связь" class="section" />
+                    <ui:Label name="support-form" text="https://forms.yandex.ru/cloud/6afd495928697ba70a90aba9" class="support-link" />
+                    <ui:Button name="support-back" text="Назад" class="shell-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

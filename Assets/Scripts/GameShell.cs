@@ -16,6 +16,8 @@ public sealed class GameShell : MonoBehaviour
 
 	public Action OnHelp;
 
+	public Action OnSupport;
+
 	public Action<int> OnLevel;
 
 	public Action OnLeave;
@@ -44,6 +46,8 @@ public sealed class GameShell : MonoBehaviour
 
 	public Action OnHelpBack;
 
+	public Action OnSupportBack;
+
 	public Action OnBriefStart;
 
 	public Action OnBriefBack;
@@ -59,6 +63,8 @@ public sealed class GameShell : MonoBehaviour
 	public bool SettingsReady => settingsRoot != null;
 
 	public bool HelpReady => helpRoot != null;
+
+	public bool SupportReady => supportRoot != null;
 
 	public bool BriefReady => briefRoot != null;
 
@@ -165,6 +171,8 @@ public sealed class GameShell : MonoBehaviour
 
 	private VisualElement helpRoot;
 
+	private VisualElement supportRoot;
+
 	private VisualElement briefRoot;
 
 	private Label briefTitle;
@@ -182,6 +190,12 @@ public sealed class GameShell : MonoBehaviour
 	private bool settingsShown;
 
 	private bool helpShown;
+
+	private bool supportShown;
+
+	private Label supportForm;
+
+	private Label supportTelegram;
 
 	private VisualElement trackRoot;
 
@@ -292,6 +306,11 @@ public sealed class GameShell : MonoBehaviour
 		{
 			helpTree.CloneTree(rootVisualElement);
 		}
+		VisualTreeAsset supportTree = Resources.Load<VisualTreeAsset>("UI/Support");
+		if (supportTree != null)
+		{
+			supportTree.CloneTree(rootVisualElement);
+		}
 		VisualTreeAsset briefTree = Resources.Load<VisualTreeAsset>("UI/Brief");
 		if (briefTree != null)
 		{
@@ -331,6 +350,7 @@ public sealed class GameShell : MonoBehaviour
 		}
 		Wire(rootVisualElement.Q<Button>("settings"), () => OnSettings?.Invoke());
 		Wire(rootVisualElement.Q<Button>("help"), () => OpenHandbook(0));
+		Wire(rootVisualElement.Q<Button>("support"), () => OnSupport?.Invoke());
 		Wire(rootVisualElement.Q<Button>("alchemy-help"), () => OpenModeInfo(1));
 		Wire(rootVisualElement.Q<Button>("leave"), () => OnLeave?.Invoke());
 		Wire(rootVisualElement.Q<Button>("vault"), OpenVault);
@@ -348,6 +368,7 @@ public sealed class GameShell : MonoBehaviour
 		Wire(rootVisualElement.Q<Button>("court-back"), () => OnCourtBack?.Invoke());
 		settingsRoot = rootVisualElement.Q<VisualElement>("settings-root");
 		helpRoot = rootVisualElement.Q<VisualElement>("help-root");
+		supportRoot = rootVisualElement.Q<VisualElement>("support-root");
 		if (settingsRoot != null)
 		{
 			settingsRoot.pickingMode = PickingMode.Ignore;
@@ -358,6 +379,11 @@ public sealed class GameShell : MonoBehaviour
 			helpRoot.pickingMode = PickingMode.Ignore;
 			helpRoot.style.display = DisplayStyle.None;
 		}
+		if (supportRoot != null)
+		{
+			supportRoot.pickingMode = PickingMode.Ignore;
+			supportRoot.style.display = DisplayStyle.None;
+		}
 		handLeft = rootVisualElement.Q<Button>("hand-left");
 		handRight = rootVisualElement.Q<Button>("hand-right");
 		Wire(handLeft, () => OnLeftHand?.Invoke());
@@ -365,6 +391,30 @@ public sealed class GameShell : MonoBehaviour
 		Wire(rootVisualElement.Q<Button>("settings-back"), () => OnSettingsBack?.Invoke());
 		Wire(rootVisualElement.Q<Button>("access-open"), () => ShowAccess(true));
 		Wire(rootVisualElement.Q<Button>("help-back"), () => OnHelpBack?.Invoke());
+		Wire(rootVisualElement.Q<Button>("support-back"), () => OnSupportBack?.Invoke());
+		supportForm = rootVisualElement.Q<Label>("support-form");
+		supportTelegram = rootVisualElement.Q<Label>("support-telegram");
+		if (supportForm != null)
+		{
+			supportForm.RegisterCallback<ClickEvent>(delegate
+			{
+				if (!string.IsNullOrEmpty(supportForm.text))
+				{
+					Application.OpenURL(supportForm.text);
+				}
+			});
+		}
+		if (supportTelegram != null)
+		{
+			supportTelegram.RegisterCallback<ClickEvent>(delegate
+			{
+				string handle = supportTelegram.text?.TrimStart('@');
+				if (!string.IsNullOrEmpty(handle))
+				{
+					Application.OpenURL("https://t.me/" + handle);
+				}
+			});
+		}
 		briefRoot = rootVisualElement.Q<VisualElement>("brief-root");
 		briefTitle = rootVisualElement.Q<Label>("brief-title");
 		briefSituation = rootVisualElement.Q<Label>("brief-situation");
@@ -501,6 +551,20 @@ public sealed class GameShell : MonoBehaviour
 			Fade(helpRoot);
 		}
 		helpShown = show;
+	}
+
+	public void ShowSupport(bool show)
+	{
+		if (!Ready || supportRoot == null)
+		{
+			return;
+		}
+		supportRoot.style.display = (show ? DisplayStyle.Flex : DisplayStyle.None);
+		if (show && !supportShown)
+		{
+			Fade(supportRoot);
+		}
+		supportShown = show;
 	}
 
 	public void ShowBrief(string title, string situation, string task)
