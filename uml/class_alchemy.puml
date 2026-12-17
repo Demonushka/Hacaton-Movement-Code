@@ -1,0 +1,189 @@
+@startuml class_alchemy
+title Aetheria · Диаграмма классов подсистемы «Алхимия»
+skinparam classAttributeIconSize 0
+
+class AlchemyLab <<static>> {
+  + {static} int OpenLevel = 1
+  + {static} int Owned
+  + {static} int Practice
+  + {static} readonly int[] Fails
+  + {static} readonly int[] Hints
+  + {static} readonly string[] PotionNames
+  + {static} readonly string[] PotionPurpose
+  + {static} readonly string[] Discovery
+  - {static} readonly string[] Names / Lore / How
+  - {static} readonly int[][] Recipes
+  - {static} readonly string[] UnstableNames
+  - {static} const string OpenKey = "tt_potion_open"
+  - {static} const string OwnedKey = "tt_potion_bits"
+  - {static} const string FailsKey = "tt_potion_fails"
+  - {static} const string HintsKey = "tt_potion_hints"
+  - {static} const string PracticeKey = "tt_brew_practice"
+  + {static} Name(id : int) : string
+  + {static} Card(id : int) : string
+  + {static} GestureLine(id : int) : string
+  + {static} PotionName(potion : int) : string
+  + {static} Purpose(potion : int) : string
+  + {static} DiscoveryText(potion : int) : string
+  + {static} IsLesson(level : int) : bool
+  + {static} RecipeOf(level : int) : int[]
+  + {static} RecipeCard(level : int) : string
+  + {static} LessonRecipe(level : int) : string
+  + {static} CopyLesson(level : int, into : List<int>) : void
+  + {static} LevelCaption(level : int, open : bool, owned : bool) : string
+  + {static} Hint(level : int) : string
+  + {static} UnstableName(ids : IList<int>) : string
+  + {static} Has(potion : int) : bool
+  + {static} LevelOpen(level : int) : bool
+  + {static} AllCollected() : bool
+  + {static} MatchesLevel(level : int, ids : IList<int>) : bool
+  + {static} Match(ids : IList<int>) : int
+  + {static} Load() : void
+  + {static} Save() : void
+  + {static} Collect(potion : int) : bool
+  + {static} NotePractice() : void
+  + {static} NoteFail(level : int) : void
+  + {static} SelfCheck(out error : string) : bool
+}
+
+class "AlchemyLab.Step" as Step <<sealed>> {
+  + int Id
+  + float Progress
+  + bool Done
+  - float hold
+  - int phase
+  - bool pressed
+  - float pressTime
+  - bool tooLong
+  + Begin(id : int) : void
+  + Tick(a : float, b : float, dt : float) : void
+  - Hold / Strong / HoldThen / Pulse / PulseThen / Alternate
+}
+
+class AlchemyCampaign <<sealed, MonoBehaviour>> {
+  + bool UseLegacyMap = true
+  + Action OnLeave
+  + Action OnExit
+  + Action<int> OnLevelStarted
+  + Action<int> OnIngredient
+  + bool Busy {get}
+  + bool ShowingMap {get}
+  + bool ResultOpen {get}
+  + bool RewardOpen {get}
+  + bool ResultOk {get}
+  + string ResultTitle {get} / ResultBody {get}
+  + bool CanNext {get}
+  + int RewardLevel {get}
+  + string Heading {get} / Banner {get} / Coach {get}
+  - List<int> pot
+  - AlchemyActState act
+  - AlchemyActs.ListenState listen
+  - int level / selected
+  - bool cooked / stir
+  + Build(parent : Transform) : void
+  + OpenMap() / Hide() : void
+  + OpenLevel(index : int) : void
+  + RequestLeave() / CloseLab() : void
+  + RetryLevel() / NextLevel() : void
+  + TakeReward() : bool
+  + TakeStir() : bool
+  + Place(controlsOnRight : bool) : void
+  + Tick(dt : float, channelA : float, channelB : float) : void
+  - StartLevel(index : int) : void
+  - Finish() : void
+  - ClearPot() : void
+  - Choose(id : int) : void
+  - RecipeHint() : string
+  - PaintBrew() : void
+  - BuildMap / BuildBrew / BuildFinale
+}
+
+class AlchemyActs <<static>> {
+  + {static} Tick(id : int, ref state : AlchemyActState, a : float, b : float, dt : float, out note : string, out progress : float) : bool
+  + {static} Listen(ref state : ListenState, a : float, b : float, dt : float) : int
+  + {static} Describe(state : ListenState, a : float, b : float) : string
+  - {static} Hold / Strong / Pulse / HoldThen / PulseThen / StrongChain
+  - {static} Stroke / ReleaseA / ReleaseB / Pair / MatchBand / Inside / BandId
+}
+
+struct AlchemyActState <<struct>> {
+  + int Id
+  + int Phase
+  + float Hold
+  + float Press
+  + bool Armed
+}
+
+class "AlchemyActs.ListenState" as ListenState <<struct>> {
+  + float HoldA / StrongA / ArmA / PeakA
+  + float HoldB / StrongB / ArmB / PeakB
+  + bool HotA / HotB
+  + int Wait
+  + float Gap / Pair / PairSlip
+  + int PairBand
+  + bool Swallow
+}
+
+class AlchemyBook <<sealed, MonoBehaviour>> {
+  + bool IsOpen {get}
+  + Build(canvas : Transform) : void
+  + SetRecipe(text : string) : void
+  + SetAvailable(on : bool) : void
+  + PlaceDock(reveal : float, shownX : float) : void
+  + Tick(dt : float) : void
+  + Open() / Close() / Dismiss() : void
+  - Turn(dir : int) / Settle() / PoseOpen(u : float) / PoseTurn(t : float)
+  - {static} Rustle(seconds : float, tone : float, seed : int) : AudioClip
+}
+
+class AlchemyShelf <<sealed, MonoBehaviour>> {
+  + bool IsOpen {get}
+  + Build(canvas : Transform) : void
+  + SetAvailable(on : bool) : void
+  + PlaceDock(reveal : float, shownX : float) : void
+  + Tick(dt : float) : void
+  + Open() / Close() / Dismiss() : void
+}
+
+class TrailGame <<sealed, MonoBehaviour>> {
+  - AlchemyCampaign campaign
+  - AlchemyBook alchemyBook
+  - AlchemyShelf alchemyShelf
+  - OpenAlchemyPick() : void
+  - StartLab(index : int) : void
+  - TickPlay(dt : float) : void
+  - BeginAlchemyStir() : void
+}
+
+class GameShell <<sealed, MonoBehaviour>> {
+  + ShowAlchemy(show : bool, text : string) : void
+  + ShowResult(success : bool, title : string, body : string, canNext : bool) : void
+  + HideResult() : void
+  + ShowReward(potion : int) : void
+  + HideReward() : void
+  + OpenVault() : void
+}
+
+class PlayerPrefs <<Unity>> {
+  + {static} GetInt / SetInt
+  + {static} GetString / SetString
+  + {static} Save()
+}
+
+AlchemyLab *-- Step : вложенный
+AlchemyCampaign *-- "0..3" AlchemyActState : act
+AlchemyCampaign *-- ListenState : listen
+AlchemyCampaign ..> AlchemyActs : Listen / Describe
+AlchemyCampaign ..> AlchemyLab : Load, Name, RecipeOf, MatchesLevel, Has, LevelOpen, Collect, UnstableName, PotionName
+AlchemyCampaign ..> GameShell : результат и награда через TrailGame
+AlchemyActs *-- ListenState : вложенный
+AlchemyActs ..> AlchemyActState : ref state
+AlchemyBook ..> AlchemyLab : Card, GestureLine, RecipeCard
+AlchemyShelf ..> AlchemyLab : PotionName, Has, AllCollected, DiscoveryText
+AlchemyLab ..> PlayerPrefs : Load / Save
+TrailGame "1" *-- "1" AlchemyCampaign : campaign
+TrailGame "1" *-- "1" AlchemyBook : alchemyBook
+TrailGame "1" *-- "1" AlchemyShelf : alchemyShelf
+TrailGame ..> GameShell : shell
+TrailGame ..> AlchemyLab : LevelOpen, RecipeCard
+@enduml

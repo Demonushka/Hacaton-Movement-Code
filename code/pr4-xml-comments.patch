@@ -1,0 +1,656 @@
+From 331d255a67f0d0d36030166b4268ba8307dcf0f4 Mon Sep 17 00:00:00 2001
+From: Qoder <qoder@local>
+Date: Wed, 16 Dec 2026 23:37:04 +0000
+Subject: [PATCH] =?UTF-8?q?docs(pr4):=20XML-=D0=BA=D0=BE=D0=BC=D0=BC=D0=B5?=
+ =?UTF-8?q?=D0=BD=D1=82=D0=B0=D1=80=D0=B8=D0=B8=20=D0=BA=20=D0=BE=D0=B1?=
+ =?UTF-8?q?=D1=89=D0=B8=D0=BC=20=D0=BA=D0=BB=D0=B0=D1=81=D1=81=D0=B0=D0=BC?=
+ =?UTF-8?q?=20UiKit,=20AlchemyLab,=20ChannelWatch,=20GestureSense?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Документирующие комментарии в формате C# (summary/param/returns/remarks)
+для трёх общих классов из задания ПР-4 плюс GestureSense как часть
+подсистемы ввода. Соответствует страницам техдокументации
+02_Класс_UiKit.md, 03_Класс_AlchemyLab.md, 04_Класс_ChannelWatch.md.
+Поведение кода не меняется: добавлены только комментарии.
+---
+ Assets/Scripts/AlchemyLab.cs   | 93 +++++++++++++++++++++++++++++++++
+ Assets/Scripts/ChannelWatch.cs | 22 ++++++++
+ Assets/Scripts/GestureSense.cs |  8 +++
+ Assets/Scripts/UiKit.cs        | 95 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 218 insertions(+)
+
+diff --git a/Assets/Scripts/AlchemyLab.cs b/Assets/Scripts/AlchemyLab.cs
+index ca59583..fec1f93 100644
+--- a/Assets/Scripts/AlchemyLab.cs
++++ b/Assets/Scripts/AlchemyLab.cs
+@@ -2,8 +2,20 @@ using System;
+ using System.Collections.Generic;
+ using UnityEngine;
+ 
++/// <summary>
++/// Каталог и хранилище подсистемы алхимии: 10 ингредиентов, 10 зелий, 10 рецептов по три
++/// ингредиента, правила открытия уровней и подсказок, сопоставление состава с рецептом
++/// и сохранение прогресса в PlayerPrefs.
++/// </summary>
++/// <remarks>
++/// Состояние статическое и общее: перед чтением прогресса обязателен Load(), иначе Owned = 0
++/// и все уровни кроме первого закрыты. Класс не создаёт объекты сцены и не рисует интерфейс.
++/// Используется в AlchemyCampaign, TrailGame, GameShell, AlchemyBook и AlchemyShelf.
++/// </remarks>
+ public static class AlchemyLab
+ {
++	/// <summary>Исполняемое действие одного ингредиента в «битовой» алхимии ядра.</summary>
++	/// <remarks>Пороги и длительности совпадают с текстами How[] каталога.</remarks>
+ 	public sealed class Step
+ 	{
+ 		public int Id;
+@@ -22,6 +34,8 @@ public static class AlchemyLab
+ 
+ 		private bool tooLong;
+ 
++		/// <summary>Сбрасывает состояние шага и берёт в работу ингредиент id.</summary>
++		/// <param name="id">Номер ингредиента 1..10.</param>
+ 		public void Begin(int id)
+ 		{
+ 			Id = id;
+@@ -34,6 +48,11 @@ public static class AlchemyLab
+ 			tooLong = false;
+ 		}
+ 
++		/// <summary>Продвигает распознавание действия по каналам; при успехе ставит Done = true.</summary>
++		/// <param name="a">Калиброванное значение канала A (0..1).</param>
++		/// <param name="b">Калиброванное значение канала B (0..1).</param>
++		/// <param name="dt">Дельта времени в секундах, отрицательные значения обрезаются до 0.</param>
++		/// <remarks>Вызывать один раз за кадр; Progress пригоден для индикатора.</remarks>
+ 		public void Tick(float a, float b, float dt)
+ 		{
+ 			if (!Done)
+@@ -320,11 +339,17 @@ public static class AlchemyLab
+ 
+ 	private const string PracticeKey = "tt_brew_practice";
+ 
++	/// <summary>Название ингредиента.</summary>
++	/// <param name="id">Номер ингредиента; clamp-ится к 1..10.</param>
++	/// <returns>Название из каталога Names.</returns>
+ 	public static string Name(int id)
+ 	{
+ 		return Names[Mathf.Clamp(id, 1, 10) - 1];
+ 	}
+ 
++	/// <summary>Проверяет, является ли уровень обучающим (1..3) - там рецепт показывается открыто.</summary>
++	/// <param name="level">Номер уровня.</param>
++	/// <returns>true для уровней 1..3.</returns>
+ 	public static bool IsLesson(int level)
+ 	{
+ 		if (level >= 1)
+@@ -334,27 +359,42 @@ public static class AlchemyLab
+ 		return false;
+ 	}
+ 
++	/// <summary>Текст карточки ингредиента: название, лор и способ показать его каналами.</summary>
++	/// <param name="id">Номер ингредиента 1..10.</param>
++	/// <returns>Многострочный текст карточки.</returns>
+ 	public static string Card(int id)
+ 	{
+ 		int num = Mathf.Clamp(id, 1, 10) - 1;
+ 		return Names[num] + "\n" + Lore[num] + "\n" + How[num];
+ 	}
+ 
++	/// <summary>Короткая строка рецепта: название ингредиента и требуемый жест.</summary>
++	/// <param name="id">Номер ингредиента 1..10.</param>
++	/// <returns>Строка вида «Название. Способ.».</returns>
+ 	public static string GestureLine(int id)
+ 	{
+ 		return Name(id) + ". " + How[Mathf.Clamp(id, 1, 10) - 1];
+ 	}
+ 
++	/// <summary>Назначение зелья.</summary>
++	/// <param name="potion">Номер зелья 1..10.</param>
++	/// <returns>Текст назначения.</returns>
+ 	public static string Purpose(int potion)
+ 	{
+ 		return PotionPurpose[Mathf.Clamp(potion, 1, 10) - 1];
+ 	}
+ 
++	/// <summary>Художественный текст открытия зелья - показывается на полке и в карточке награды.</summary>
++	/// <param name="potion">Номер зелья 1..10.</param>
++	/// <returns>Текст открытия.</returns>
+ 	public static string DiscoveryText(int potion)
+ 	{
+ 		return Discovery[Mathf.Clamp(potion, 1, 10) - 1];
+ 	}
+ 
++	/// <summary>Состав рецепта уровня.</summary>
++	/// <param name="level">Номер уровня 1..10.</param>
++	/// <returns>Копия массива ингредиентов; для неверного уровня - пустой массив. Копию можно менять.</returns>
+ 	public static int[] RecipeOf(int level)
+ 	{
+ 		if (level < 1 || level > 10)
+@@ -364,6 +404,9 @@ public static class AlchemyLab
+ 		return (int[])Recipes[level - 1].Clone();
+ 	}
+ 
++	/// <summary>Многострочная карточка рецепта: название зелья, назначение и по строке на ингредиент.</summary>
++	/// <param name="level">Номер уровня 1..10.</param>
++	/// <returns>Текст карточки или пустая строка для неверного уровня.</returns>
+ 	public static string RecipeCard(int level)
+ 	{
+ 		int[] array = RecipeOf(level);
+@@ -379,6 +422,10 @@ public static class AlchemyLab
+ 		return text;
+ 	}
+ 
++	/// <summary>Сверяет сваренный состав с рецептом уровня без учёта порядка ингредиентов.</summary>
++	/// <param name="level">Номер уровня 1..10.</param>
++	/// <param name="ids">Состав из котла.</param>
++	/// <returns>true, если длина совпадает с рецептом и наборы ингредиентов равны; null и неверная длина - false.</returns>
+ 	public static bool MatchesLevel(int level, IList<int> ids)
+ 	{
+ 		int[] array = RecipeOf(level);
+@@ -396,6 +443,9 @@ public static class AlchemyLab
+ 		return Same(array2, array);
+ 	}
+ 
++	/// <summary>Строка рецепта для обучающего уровня.</summary>
++	/// <param name="level">Номер уровня.</param>
++	/// <returns>«Зелье: инг1, инг2, инг3.» для уровней 1..3, иначе пустая строка.</returns>
+ 	public static string LessonRecipe(int level)
+ 	{
+ 		if (!IsLesson(level))
+@@ -411,6 +461,9 @@ public static class AlchemyLab
+ 		return PotionName(level) + ": " + string.Join(", ", array2) + ".";
+ 	}
+ 
++	/// <summary>Дописывает рецепт обучающего уровня в список вызывающего.</summary>
++	/// <param name="level">Номер уровня 1..3.</param>
++	/// <param name="into">Целевой список; null - молчаливый выход.</param>
+ 	public static void CopyLesson(int level, List<int> into)
+ 	{
+ 		if (into == null)
+@@ -428,6 +481,11 @@ public static class AlchemyLab
+ 		}
+ 	}
+ 
++	/// <summary>Подпись кнопки уровня для карты алхимии.</summary>
++	/// <param name="level">Номер уровня.</param>
++	/// <param name="open">Уровень открыт.</param>
++	/// <param name="owned">Зелье уже собрано.</param>
++	/// <returns>Текст подписи с пометкой «Закрыт» или «Готово».</returns>
+ 	public static string LevelCaption(int level, bool open, bool owned)
+ 	{
+ 		if (level < 1 || level > 10)
+@@ -459,11 +517,17 @@ public static class AlchemyLab
+ 		return "Свободная варка " + num;
+ 	}
+ 
++	/// <summary>Название зелья.</summary>
++	/// <param name="potion">Номер зелья; clamp-ится к 1..10.</param>
++	/// <returns>Название из PotionNames.</returns>
+ 	public static string PotionName(int potion)
+ 	{
+ 		return PotionNames[Mathf.Clamp(potion, 1, 10) - 1];
+ 	}
+ 
++	/// <summary>Проверяет, собрано ли зелье (бит potion-1 в маске Owned).</summary>
++	/// <param name="potion">Номер зелья 1..10.</param>
++	/// <returns>true, если зелье собрано; вне диапазона - false.</returns>
+ 	public static bool Has(int potion)
+ 	{
+ 		if (potion < 1 || potion > 10)
+@@ -473,6 +537,9 @@ public static class AlchemyLab
+ 		return (Owned & (1 << potion - 1)) != 0;
+ 	}
+ 
++	/// <summary>Проверяет, доступен ли уровень: уровень 1 открыт всегда, уровни 2..10 - после сбора предыдущего зелья.</summary>
++	/// <param name="level">Номер уровня.</param>
++	/// <returns>true, если уровень можно запускать.</returns>
+ 	public static bool LevelOpen(int level)
+ 	{
+ 		switch (level)
+@@ -494,6 +561,8 @@ public static class AlchemyLab
+ 		}
+ 	}
+ 
++	/// <summary>Проверяет, собраны ли все десять зелий - условие финала кампании.</summary>
++	/// <returns>true, если собраны все.</returns>
+ 	public static bool AllCollected()
+ 	{
+ 		for (int i = 1; i <= 10; i++)
+@@ -506,6 +575,9 @@ public static class AlchemyLab
+ 		return true;
+ 	}
+ 
++	/// <summary>По составу из ровно трёх ингредиентов находит номер рецепта.</summary>
++	/// <param name="ids">Состав из котла.</param>
++	/// <returns>Номер рецепта 1..10 или 0, если совпадений нет либо длина не равна трём.</returns>
+ 	public static int Match(IList<int> ids)
+ 	{
+ 		if (ids == null || ids.Count != 3)
+@@ -530,6 +602,9 @@ public static class AlchemyLab
+ 		return 0;
+ 	}
+ 
++	/// <summary>Детерминированное название неудачного отвара по составу - один и тот же состав даёт одно и то же имя.</summary>
++	/// <param name="ids">Состав из котла; null трактуется как пустой.</param>
++	/// <returns>Одно из восьми названий («Мутный осадок», «Кислая жижа», ...).</returns>
+ 	public static string UnstableName(IList<int> ids)
+ 	{
+ 		int num = 17;
+@@ -550,6 +625,9 @@ public static class AlchemyLab
+ 		return UnstableNames[num % UnstableNames.Length];
+ 	}
+ 
++	/// <summary>Подсказка по уровню, растущая с числом провалов.</summary>
++	/// <param name="level">Номер уровня 1..10.</param>
++	/// <returns>Пустая строка без подсказок; 1 - число ингредиентов; 2 - плюс первый ингредиент; 3 - плюс второй.</returns>
+ 	public static string Hint(int level)
+ 	{
+ 		if (level < 1 || level > 10)
+@@ -574,6 +652,8 @@ public static class AlchemyLab
+ 		return text;
+ 	}
+ 
++	/// <summary>Читает прогресс из PlayerPrefs и чинит согласованность: добирает биты зелий до OpenLevel и поднимает OpenLevel по собранным подряд.</summary>
++	/// <remarks>Обязателен перед любым чтением прогресса; вызывается в AlchemyCampaign.Build и OpenMap.</remarks>
+ 	public static void Load()
+ 	{
+ 		OpenLevel = Mathf.Clamp(PlayerPrefs.GetInt("tt_potion_open", 1), 1, 11);
+@@ -596,6 +676,7 @@ public static class AlchemyLab
+ 		}
+ 	}
+ 
++	/// <summary>Пишет прогресс в PlayerPrefs и фиксирует его на диске (PlayerPrefs.Save).</summary>
+ 	public static void Save()
+ 	{
+ 		PlayerPrefs.SetInt("tt_potion_open", OpenLevel);
+@@ -606,6 +687,10 @@ public static class AlchemyLab
+ 		PlayerPrefs.Save();
+ 	}
+ 
++	/// <summary>Засчитывает зелье: ставит бит в Owned, пересчитывает OpenLevel и сохраняет прогресс.</summary>
++	/// <param name="potion">Номер зелья 1..10.</param>
++	/// <returns>true, если зелье собрано впервые; false, если уже собрано или номер вне диапазона.</returns>
++	/// <remarks>Единственная точка, где маска зелий и OpenLevel меняются согласованно. Прямо в Owned не писать.</remarks>
+ 	public static bool Collect(int potion)
+ 	{
+ 		if (potion < 1 || potion > 10 || Has(potion))
+@@ -626,12 +711,16 @@ public static class AlchemyLab
+ 		return true;
+ 	}
+ 
++	/// <summary>Увеличивает счётчик тренировочных варок и сохраняет прогресс.</summary>
+ 	public static void NotePractice()
+ 	{
+ 		Practice++;
+ 		Save();
+ 	}
+ 
++	/// <summary>Засчитывает провал уровня и при необходимости повышает уровень подсказки (3 провала - 1, 5 - 2, 7 - 3).</summary>
++	/// <param name="level">Номер уровня 1..10; вне диапазона ничего не делается.</param>
++	/// <remarks>Подсказка только растёт. В текущей сборке из игрового цикла не вызывается.</remarks>
+ 	public static void NoteFail(int level)
+ 	{
+ 		if (level >= 1 && level <= 10)
+@@ -659,6 +748,10 @@ public static class AlchemyLab
+ 		}
+ 	}
+ 
++	/// <summary>Самопроверка таблиц каталога: уникальность рецептов, корректность идентификаторов, отсутствие дублей.</summary>
++	/// <param name="error">Описание первой найденной проблемы; при успехе - пустая строка.</param>
++	/// <returns>true, если данные согласованы.</returns>
++	/// <remarks>Вызывать из редактора или тестов до релиза.</remarks>
+ 	public static bool SelfCheck(out string error)
+ 	{
+ 		HashSet<string> hashSet = new HashSet<string>();
+diff --git a/Assets/Scripts/ChannelWatch.cs b/Assets/Scripts/ChannelWatch.cs
+index f9b6290..f7a83cc 100644
+--- a/Assets/Scripts/ChannelWatch.cs
++++ b/Assets/Scripts/ChannelWatch.cs
+@@ -1,5 +1,15 @@
+ using UnityEngine;
+ 
++/// <summary>
++/// Распознаватель жеста на одном канале ввода: превращает непрерывное значение 0..1
++/// в дискретный GestureKind. Ничего не знает о режимах игры, поэтому переиспользуется
++/// любой подсистемой.
++/// </summary>
++/// <remarks>
++/// Пороги: покой &lt; 0.22, вооружение &gt;= 0.35, полоса удержания 0.4-0.6,
++/// сильный &gt;= 0.7 в течение 0.3 с, залипание &gt;= 0.9.
++/// Жест выдаётся один раз и снимается методом Consume().
++/// </remarks>
+ public sealed class ChannelWatch
+ {
+ 	public float Value;
+@@ -22,6 +32,7 @@ public sealed class ChannelWatch
+ 
+ 	private bool settle;
+ 
++	/// <summary>Канал в полосе удержания: 0.4 &lt;= Value &lt;= 0.6.</summary>
+ 	public bool InBand
+ 	{
+ 		get
+@@ -34,8 +45,14 @@ public sealed class ChannelWatch
+ 		}
+ 	}
+ 
++	/// <summary>Канал в покое: Value &lt; 0.22.</summary>
+ 	public bool AtRest => Value < 0.22f;
+ 
++	/// <summary>Обновляет значение канала и распознаёт жест: Impulse, Strong, TooLong или Pinned.</summary>
++	/// <param name="value">Калиброванное значение канала 0..1 (из ChannelAccess, не из EmgRig).</param>
++	/// <param name="dt">Дельта времени в секундах; отрицательная заморозит длительности.</param>
++	/// <remarks>Вызывать строго один раз за кадр. После Strong и Pinned распознавание приостановлено,
++	/// пока канал не вернётся ниже 0.22 (защита от дребезга).</remarks>
+ 	public void Tick(float value, float dt)
+ 	{
+ 		value = Mathf.Clamp01(value);
+@@ -128,6 +145,9 @@ public sealed class ChannelWatch
+ 		sawPin = false;
+ 	}
+ 
++	/// <summary>Забирает распознанный жест и сбрасывает Ready в None.</summary>
++	/// <returns>Жест этого кадра или GestureKind.None.</returns>
++	/// <remarks>Повторный вызов вернёт None: если жест нужен двум системам, сохраните результат у вызывающего.</remarks>
+ 	public GestureKind Consume()
+ 	{
+ 		GestureKind ready = Ready;
+@@ -135,6 +155,8 @@ public sealed class ChannelWatch
+ 		return ready;
+ 	}
+ 
++	/// <summary>Сбрасывает машину распознавания (Ready, armed, peak, strongDwell, Delta), сохраняя Value.</summary>
++	/// <remarks>Обязателен после паузы и закрытия модальных окон, иначе «залипший» жест попадёт в следующий бит.</remarks>
+ 	public void Clear()
+ 	{
+ 		Ready = GestureKind.None;
+diff --git a/Assets/Scripts/GestureSense.cs b/Assets/Scripts/GestureSense.cs
+index 7102226..27e2bba 100644
+--- a/Assets/Scripts/GestureSense.cs
++++ b/Assets/Scripts/GestureSense.cs
+@@ -1,9 +1,12 @@
++/// <summary>Пара ChannelWatch для каналов A и B плюс общий признак покоя.</summary>
++/// <remarks>Создаётся один раз в TrailGame и тикается каждый кадр игрового режима.</remarks>
+ public sealed class GestureSense
+ {
+ 	public readonly ChannelWatch A = new ChannelWatch();
+ 
+ 	public readonly ChannelWatch B = new ChannelWatch();
+ 
++	/// <summary>Оба канала в покое (AtRest) - условие старта бита.</summary>
+ 	public bool Resting
+ 	{
+ 		get
+@@ -16,12 +19,17 @@ public sealed class GestureSense
+ 		}
+ 	}
+ 
++	/// <summary>Тикает оба канала за один вызов.</summary>
++	/// <param name="a">Калиброванное значение канала A.</param>
++	/// <param name="b">Калиброванное значение канала B.</param>
++	/// <param name="dt">Дельта времени в секундах.</param>
+ 	public void Tick(float a, float b, float dt)
+ 	{
+ 		A.Tick(a, dt);
+ 		B.Tick(b, dt);
+ 	}
+ 
++	/// <summary>Сбрасывает оба канала - вызывать после пауз и закрытых панелей.</summary>
+ 	public void Clear()
+ 	{
+ 		A.Clear();
+diff --git a/Assets/Scripts/UiKit.cs b/Assets/Scripts/UiKit.cs
+index 442334c..058a981 100644
+--- a/Assets/Scripts/UiKit.cs
++++ b/Assets/Scripts/UiKit.cs
+@@ -5,6 +5,16 @@ using UnityEngine.Events;
+ using UnityEngine.TextCore.LowLevel;
+ using UnityEngine.UI;
+ 
++/// <summary>
++/// Процедурная фабрика интерфейса проекта: палитра, кириллический TMP-шрифт,
++/// генерируемые спрайты и готовые элементы UGUI (подпись, кнопка, индикатор канала,
++/// ползунок, круглая иконка). Префабы не используются - весь интерфейс строится кодом.
++/// </summary>
++/// <remarks>
++/// Класс статический; кэшируются только шрифт и спрайты. Вызывать из главного потока Unity.
++/// Все построители добавляют LayoutElement и рассчитывают на layout-группу у родителя.
++/// Используется в TrailGame, AlchemyCampaign, AlchemyBook, AlchemyShelf и DialogueReel.
++/// </remarks>
+ public static class UiKit
+ {
+ 	public static readonly Color Ink = new Color(0.11f, 0.07f, 0.05f, 0.94f);
+@@ -39,6 +49,12 @@ public static class UiKit
+ 
+ 	private const string Glyphs = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789—·.,!?:;%«»-–+/ ";
+ 
++	/// <summary>
++	/// TMP-шрифт с кириллицей: создаётся один раз из Resources/Fonts/UiCyrillic
++	/// (атлас 2048x2048, SDFAA) и кэшируется.
++	/// </summary>
++	/// <returns>Готовый TMP_FontAsset или null, если нет шрифта либо шейдера TextMeshPro/Mobile/Distance Field.</returns>
++	/// <remarks>При неудаче пишет Debug.LogError; весь текст интерфейса в этом случае не отобразится.</remarks>
+ 	public static TMP_FontAsset FontAsset
+ 	{
+ 		get
+@@ -81,6 +97,7 @@ public static class UiKit
+ 		}
+ 	}
+ 
++	/// <summary>Белая текстура 4x4 со скруглёнными углами - фон панелей и кнопок. Генерируется один раз.</summary>
+ 	public static Sprite Panel
+ 	{
+ 		get
+@@ -103,6 +120,7 @@ public static class UiKit
+ 		}
+ 	}
+ 
++	/// <summary>Круг с антиалиасингом - основа круглых иконок и индикаторов. Генерируется один раз.</summary>
+ 	public static Sprite Circle
+ 	{
+ 		get
+@@ -131,6 +149,7 @@ public static class UiKit
+ 		}
+ 	}
+ 
++	/// <summary>Спрайт сердца для индикатора здоровья в боевом режиме. Генерируется один раз.</summary>
+ 	public static Sprite Heart
+ 	{
+ 		get
+@@ -160,6 +179,10 @@ public static class UiKit
+ 		}
+ 	}
+ 
++	/// <summary>Создаёт пустой контейнер с RectTransform, растянутый на весь родитель.</summary>
++	/// <param name="parent">Родительский объект (обычно safe-area канваса).</param>
++	/// <param name="name">Имя создаваемого объекта в иерархии.</param>
++	/// <returns>RectTransform нового контейнера с нулевыми отступами и якорями 0..1.</returns>
+ 	public static RectTransform Stretch(Transform parent, string name)
+ 	{
+ 		GameObject gameObject = new GameObject(name, typeof(RectTransform));
+@@ -172,6 +195,12 @@ public static class UiKit
+ 		return component;
+ 	}
+ 
++	/// <summary>Создаёт Image со спрайтом Panel и заданным цветом.</summary>
++	/// <param name="parent">Родительский объект.</param>
++	/// <param name="name">Имя объекта; используется и как идентификатор при поиске по имени.</param>
++	/// <param name="color">Цвет заливки.</param>
++	/// <param name="raycast">true, если по картинке нужно кликать; для декора оставить false.</param>
++	/// <returns>Созданный компонент Image.</returns>
+ 	public static Image Image(Transform parent, string name, Color color, bool raycast = false)
+ 	{
+ 		GameObject gameObject = new GameObject(name, typeof(RectTransform), typeof(Image));
+@@ -184,6 +213,15 @@ public static class UiKit
+ 		return component;
+ 	}
+ 
++	/// <summary>Создаёт текстовый элемент с проектным шрифтом, растянутый на родителя.</summary>
++	/// <param name="parent">Родительский объект, желательно с layout-группой.</param>
++	/// <param name="value">Текст; null заменяется пустой строкой.</param>
++	/// <param name="size">Условный размер: фактический fontSize = max(22, round(size * 1.4)).</param>
++	/// <param name="align">Выравнивание, переводится в TextAlignmentOptions.</param>
++	/// <param name="color">Цвет текста.</param>
++	/// <param name="singleLine">true - без переноса и с выходом за границы; false - перенос и усечение.</param>
++	/// <returns>TMP_Text с добавленными LayoutElement (minHeight = fontSize * 1.35) и TextBlock.</returns>
++	/// <remarks>Высоту длинного текста вызывающий правит через LayoutElement (см. AlchemyCampaign.PaintBrew).</remarks>
+ 	public static TMP_Text Label(Transform parent, string value, int size, TextAnchor align, Color color, bool singleLine = false)
+ 	{
+ 		GameObject gameObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+@@ -239,6 +277,13 @@ public static class UiKit
+ 		};
+ 	}
+ 
++	/// <summary>Создаёт кнопку: подложка, фирменная ColorBlock, подпись и LayoutElement.</summary>
++	/// <param name="parent">Родительский объект с layout-группой.</param>
++	/// <param name="label">Одновременно текст кнопки и имя GameObject - используется как идентификатор.</param>
++	/// <param name="onClick">Обработчик нажатия, добавляется в button.onClick.</param>
++	/// <param name="fontSize">Условный размер подписи (см. Label).</param>
++	/// <param name="height">Базовая высота; фактическая minHeight = height * 1.25.</param>
++	/// <returns>Готовый компонент Button.</returns>
+ 	public static Button Button(Transform parent, string label, UnityAction onClick, int fontSize = 26, float height = 72f)
+ 	{
+ 		Image image = Image(parent, label, Color.white, raycast: true);
+@@ -264,6 +309,12 @@ public static class UiKit
+ 		return button;
+ 	}
+ 
++	/// <summary>Создаёт вертикальный индикатор канала: Slider 0..255, фон, заполнение, ручка, метка порога.</summary>
++	/// <param name="parent">Родительский объект с layout-группой.</param>
++	/// <param name="name">Имя корневого объекта индикатора.</param>
++	/// <param name="fill">Цвет заполнения и ручки.</param>
++	/// <returns>Bar - обёртка над Slider, RectTransform метки порога и SliderDragRelay.</returns>
++	/// <remarks>SliderDragRelay даёт флаг Dragging: индикатор работает как ползунок-заменитель датчика.</remarks>
+ 	public static Bar VerticalBar(Transform parent, string name, Color fill)
+ 	{
+ 		GameObject gameObject = new GameObject(name, typeof(RectTransform), typeof(Slider));
+@@ -326,6 +377,12 @@ public static class UiKit
+ 		};
+ 	}
+ 
++	/// <summary>Создаёт горизонтальный целочисленный ползунок в палитре проекта.</summary>
++	/// <param name="parent">Родительский объект с layout-группой.</param>
++	/// <param name="min">Нижняя граница значения.</param>
++	/// <param name="max">Верхняя граница значения.</param>
++	/// <param name="value">Начальное значение.</param>
++	/// <returns>Созданный Slider (preferredHeight = 88).</returns>
+ 	public static Slider HorizontalSlider(Transform parent, float min, float max, float value)
+ 	{
+ 		GameObject gameObject = DefaultControls.CreateSlider(default);
+@@ -350,6 +407,8 @@ public static class UiKit
+ 		return component;
+ 	}
+ 
++	/// <summary>Растягивает существующий RectTransform на весь родитель: якоря 0..1, отступы 0.</summary>
++	/// <param name="rt">Целевой RectTransform.</param>
+ 	public static void Stretch(RectTransform rt)
+ 	{
+ 		rt.anchorMin = Vector2.zero;
+@@ -358,6 +417,8 @@ public static class UiKit
+ 		rt.offsetMax = Vector2.zero;
+ 	}
+ 
++	/// <summary>Добавляет VerticalLayoutGroup с проектными отступами (spacing 16, padding 20/20/16/16).</summary>
++	/// <param name="rt">RectTransform контейнера, которому нужна колоночная раскладка.</param>
+ 	public static void Column(RectTransform rt)
+ 	{
+ 		VerticalLayoutGroup verticalLayoutGroup = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+@@ -370,6 +431,10 @@ public static class UiKit
+ 		verticalLayoutGroup.childForceExpandHeight = false;
+ 	}
+ 
++	/// <summary>Оформляет Image как пластину: рамка PlateEdge и внутренний PlateWell с отступом inset.</summary>
++	/// <param name="plate">Целевой Image; null - выход без изменений.</param>
++	/// <param name="inset">Отступ внутренней части в пикселях.</param>
++	/// <remarks>Идемпотентен: существующий дочерний PlateWell переиспользуется.</remarks>
+ 	public static void DressPlate(Image plate, float inset = 3f)
+ 	{
+ 		if (plate == null)
+@@ -390,11 +455,20 @@ public static class UiKit
+ 		fill.SetAsFirstSibling();
+ 	}
+ 
++	/// <summary>Оформляет Image как круг с ободком Rim и внутренним Well.</summary>
++	/// <param name="plate">Целевой Image.</param>
++	/// <param name="inset">Доля размера, на которую внутренняя часть меньше ободка.</param>
+ 	public static void DressCircle(Image plate, float inset = 0.035f)
+ 	{
+ 		DressCircle(plate, inset, Rim, Well);
+ 	}
+ 
++	/// <summary>Оформляет Image как круг с произвольными цветами ободка и внутренней части.</summary>
++	/// <param name="plate">Целевой Image.</param>
++	/// <param name="inset">Доля размера внутренней части.</param>
++	/// <param name="rim">Цвет ободка.</param>
++	/// <param name="wellColor">Цвет внутренней части.</param>
++	/// <remarks>Идемпотентен: существующий дочерний Fill переиспользуется.</remarks>
+ 	public static void DressCircle(Image plate, float inset, Color rim, Color wellColor)
+ 	{
+ 		plate.sprite = Circle;
+@@ -414,6 +488,8 @@ public static class UiKit
+ 		fill.SetAsFirstSibling();
+ 	}
+ 
++	/// <summary>Выделяет круглую кнопку золотым ободком (inset 0.1).</summary>
++	/// <param name="target">Любой компонент; берётся Image с того же объекта. null или отсутствие Image - выход.</param>
+ 	public static void EmphasizeCircle(Component target)
+ 	{
+ 		Image plate = target != null ? target.GetComponent<Image>() : null;
+@@ -424,11 +500,24 @@ public static class UiKit
+ 		DressCircle(plate, 0.1f, new Color(0.95f, 0.78f, 0.4f, 1f), new Color(0.1f, 0.055f, 0.03f, 0.98f));
+ 	}
+ 
++	/// <summary>Создаёт круглую кнопку-иконку с глифом цвета Cream.</summary>
++	/// <param name="parent">Родительский объект.</param>
++	/// <param name="glyph">Спрайт пиктограммы; при null иконка остаётся пустым кругом.</param>
++	/// <param name="onClick">Обработчик нажатия.</param>
++	/// <param name="size">Диаметр кнопки в пикселях.</param>
++	/// <returns>Готовый Button с фиксированным размером (не растягивается layout-группой).</returns>
+ 	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size = 88f)
+ 	{
+ 		return RoundIcon(parent, glyph, onClick, size, Cream);
+ 	}
+ 
++	/// <summary>Создаёт круглую кнопку-иконку с произвольным цветом глифа.</summary>
++	/// <param name="parent">Родительский объект.</param>
++	/// <param name="glyph">Спрайт пиктограммы; при null глиф отключается.</param>
++	/// <param name="onClick">Обработчик нажатия.</param>
++	/// <param name="size">Диаметр кнопки в пикселях.</param>
++	/// <param name="glyphColor">Цвет пиктограммы.</param>
++	/// <returns>Готовый Button; позицию вызывающий задаёт сам.</returns>
+ 	public static Button RoundIcon(Transform parent, Sprite glyph, UnityAction onClick, float size, Color glyphColor)
+ 	{
+ 		Image plate = Image(parent, "Icon", Rim, raycast: true);
+@@ -471,12 +560,16 @@ public static class UiKit
+ 		return button;
+ 	}
+ 
++	/// <summary>Пиктограмма паузы (две вертикальные полосы). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite PauseGlyph => pauseGlyph != null ? pauseGlyph : (pauseGlyph = DrawBars(18, 14, 10, 36, 36, 14, 10, 36));
+ 
++	/// <summary>Пиктограмма воспроизведения (треугольник). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite PlayGlyph => playGlyph != null ? playGlyph : (playGlyph = DrawPlay());
+ 
++	/// <summary>Пиктограмма настроек (ползунки). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite SlidersGlyph => slidersGlyph != null ? slidersGlyph : (slidersGlyph = DrawSliders());
+ 
++	/// <summary>Пиктограмма «назад» (стрелка). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite BackGlyph
+ 	{
+ 		get
+@@ -490,8 +583,10 @@ public static class UiKit
+ 		}
+ 	}
+ 
++	/// <summary>Пиктограмма справки (вопросительный знак). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite HelpGlyph => helpGlyph != null ? helpGlyph : (helpGlyph = DrawHelp());
+ 
++	/// <summary>Пиктограмма «ещё» (три точки). Рисуется попиксельно и кэшируется.</summary>
+ 	public static Sprite MoreGlyph => moreGlyph != null ? moreGlyph : (moreGlyph = DrawDots());
+ 
+ 	private static Sprite pauseGlyph;
+-- 
+2.34.1
+

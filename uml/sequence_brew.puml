@@ -1,0 +1,135 @@
+@startuml sequence_brew
+title Aetheria · Диаграмма последовательности: приготовление зелья на уровне алхимии
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+
+actor Player
+participant "GameShell\n(GameShell.cs)" as Shell
+participant "TrailGame\n(TrailGame.cs)" as Game
+participant "EmgRig\n(EmgRig.cs)" as Rig
+participant "ChannelAccess\n(ChannelAccess.cs)" as Access
+participant "GestureSense\n(GestureSense.cs)" as Sense
+participant "AlchemyCampaign\n(AlchemyCampaign.cs)" as Camp
+participant "AlchemyActs\n(AlchemyActs.cs)" as Acts
+participant "AlchemyBook\n(AlchemyBook.cs)" as Book
+participant "AlchemyLab\n(AlchemyLab.cs)" as Lab
+database "PlayerPrefs" as Prefs
+
+== Вход в уровень ==
+Player -> Shell : нажатие на кнопку уровня
+Shell -> Game : OnLevel(index)  [TrailGame.cs:1097]
+alt index <= 3 (обучающий уровень)
+    Game -> Game : OfferLevelBrief(1, index)  [:3149]
+    Player -> Shell : «Начать» в брифинге
+    Shell -> Game : OnBriefStart -> ConfirmBrief()  [:3286]
+end
+Game -> Lab : LevelOpen(index)  [:3363]
+Lab --> Game : true
+Game -> Game : RememberRun(); hp = 5; lesson = null
+Game -> Game : Show(Mode.Alchemy)  [:2961]
+Game -> Shell : ShowAlchemy(false, ""); HideResult(); HideReward()
+Game -> Camp : OpenLevel(index)  [:3378]
+Camp -> Camp : StartLevel(index)  [:332]
+Camp -> Lab : LevelOpen(index)
+Lab --> Camp : true
+Camp -> Lab : RecipeOf(level), Name(id)  (RecipeHint [:380])
+Lab --> Camp : int[] recipe, string names
+Camp -> Camp : Busy = true; pot.Clear(); Heading/Banner
+Camp --> Game : OnLevelStarted(level)  [:364 -> :1181]
+Game -> Lab : RecipeCard(index)
+Lab --> Game : string card
+Game -> Book : SetRecipe(card)  [:1185]
+Game -> Game : OfferAlchemyIntro(index)  [:3758]
+
+== Кадр варки (цикл) ==
+loop каждый кадр Update()  [TrailGame.cs:1199]
+    Game -> Rig : Tick(dt)  [:1215]
+    Rig --> Game : Close/Open -> A, B (0..1)
+    Game -> Access : Tick(rig.A, rig.B, dt)  [:1216]
+    Access --> Game : A, B (калиброванные)
+    Game -> Shell : RefreshAccess()  [:1219]
+    Game -> Sense : Tick(access.A, access.B, dt)  [:1278]
+    Game -> Game : TickPlay(dt)  [:1312]
+    Game -> Camp : Place(rig.RightHand)  [:1316]
+    Game -> Camp : Tick(dt, access.A, access.B)  [:1317]
+    alt Busy && !cooked && !ResultOpen && pot.Count < 3  [:228]
+        Camp -> Acts : Listen(ref listen, a, b, dt)  [:232]
+        Acts --> Camp : id (0 — жест не распознан)
+        alt id >= 1
+            Camp -> Camp : pot.Add(id); taken; stir = true  [:235]
+            Camp -> Lab : Name(id)
+            Lab --> Camp : string
+            opt pot.Count < 3
+                Camp --> Game : OnIngredient(id)  [:242 -> :1194]
+                Game -> Game : OfferAlchemyDrop(id)  [:3782]
+            end
+        end
+        Camp -> Acts : Describe(listen, a, b)  [:245]
+        Acts --> Camp : string Coach
+        opt pot.Count >= 3
+            Camp -> Camp : Finish()  [:249]
+        end
+    end
+    Camp --> Game : TakeStir()  [:1318]
+    opt stir
+        Game -> Game : BeginAlchemyStir()  [:5659]
+    end
+    Game -> Game : title/prompt/status = Heading, Banner, Coach  [:1322]
+end
+
+== Сверка с рецептом и сохранение ==
+group Finish()  [AlchemyCampaign.cs:267]
+    Camp -> Lab : MatchesLevel(level, pot)  [:279]
+    Lab --> Camp : bool ok
+    alt ok == true
+        Camp -> Lab : Has(level)  [:284]
+        Lab --> Camp : bool fresh (инвертировано)
+        opt зелье ещё не собрано
+            Camp -> Lab : Collect(level)  [:287]
+            Lab -> Lab : Owned |= bit; пересчёт OpenLevel
+            Lab -> Prefs : SetInt/SetString + Save()  [AlchemyLab.cs:599]
+            Lab --> Camp : true
+        end
+        Camp -> Lab : PotionName(level)
+        Lab --> Camp : string ResultTitle
+        Camp -> Camp : RewardOpen = fresh && Has(level)  [:293]
+    else ok == false
+        Camp -> Lab : UnstableName(pot)  [:298]
+        Lab --> Camp : string («Мутный осадок» и т.п.)
+    end
+    Camp -> Camp : ResultOpen = true; страницы выключены
+end
+
+== Показ результата ==
+Game -> Shell : ShowReward(campaign.RewardLevel)  [:1340]
+note right of Shell : если RewardOpen и диалог не открыт
+Game -> Shell : ShowResult(ResultOk, ResultTitle, ResultBody, CanNext)  [:1356]
+opt провал и диалог не показан
+    Game -> Game : OfferAlchemyFail()  [:3822]
+end
+
+== Выход из сценария ==
+alt игрок нажал «Дальше» на награде
+    Player -> Shell : кнопка награды
+    Shell -> Game : OnReward  [:1160]
+    Game -> Camp : TakeReward()  [:1166]
+    Camp --> Game : bool next (CanNext)
+    Game -> Shell : HideReward()
+    opt next
+        Game -> Camp : NextLevel()  [:1170] -> StartLevel(level + 1)
+    end
+else игрок нажал «Дальше» на результате
+    Player -> Shell : кнопка результата
+    Shell -> Game : OnNext  [:1149]
+    Game -> Camp : NextLevel()  [:174]
+else игрок нажал «Заново»
+    Player -> Shell : кнопка повтора
+    Shell -> Game : OnRetry  [:1142]
+    Game -> Camp : RetryLevel()  [:163] -> StartLevel(level)
+else игрок вышел к уровням / дворам
+    Player -> Camp : «К уровням» / «К дворам»
+    Camp -> Camp : ExitLab() [:367] / Leave() [:552]
+    Camp --> Game : OnExit / OnLeave
+    Game -> Game : OpenAlchemyPick() [:3341] / Show(Mode.Map)
+end
+@enduml

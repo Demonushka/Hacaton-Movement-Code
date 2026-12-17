@@ -1,0 +1,150 @@
+@startuml class_input
+title Aetheria · Диаграмма классов подсистемы «Ввод (каналы A/B)»
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class EmgRig <<sealed, IDisposable>> {
+  + {static} readonly int Port = 5005
+  + int Close
+  + int Open
+  + int CloseThreshold = 80
+  + int OpenThreshold = 80
+  + bool RightHand = true
+  + bool AllowKeys = true
+  + bool External
+  + bool GamepadConnected
+  + string Source
+  + string Link
+  + bool DragClose / DragOpen
+  + int DragCloseValue / DragOpenValue
+  + bool CloseFired {get}
+  + bool OpenFired {get}
+  + float A {get}
+  + float B {get}
+  + Muscle Intent {get}
+  + Key CloseKey {get}
+  + Key OpenKey {get}
+  + string CloseKeyName {get}
+  + string OpenKeyName {get}
+  + Load() : void
+  + Save() : void
+  + Listen() : void
+  + Tick(dt : float) : void
+  + Dispose() : void
+}
+note bottom of EmgRig
+  Источники сигнала:
+  UDP 127.0.0.1:5005 {emg1,emg2,active1,active2,connected},
+  DualShock L2/R2, клавиши (J/K, F/D), ползунки.
+  A = Close/255, B = Open/255 (EmgRig.cs:93)
+end note
+
+class ChannelAccess <<sealed>> {
+  + float SensA = 1
+  + float SensB = 1
+  + float RestA / RestB
+  + float PeakA = 1 / PeakB = 1
+  + float Floor
+  + float Smooth
+  + float Release = 0.12
+  + bool JumpGuide
+  + bool FightHints = true
+  + bool ErrorDetail = true
+  + float A {get}
+  + float B {get}
+  + float RawA {get} / RawB {get}
+  + float DeltaA {get} / DeltaB {get}
+  + Phase Step {get}
+  + string Line {get}
+  + bool CanConfirm {get}
+  + Load() / Save() / ResetDefaults() : void
+  + Begin() / Confirm() / Abort() : void
+  + Tick(rawA : float, rawB : float, dt : float) : void
+  + {static} Percent(value : float) : string
+}
+
+enum "ChannelAccess.Phase" as Phase {
+  Idle
+  Rest
+  Move
+  Review
+}
+
+class GestureSense <<sealed>> {
+  + readonly ChannelWatch A
+  + readonly ChannelWatch B
+  + bool Resting {get}
+  + Tick(a : float, b : float, dt : float) : void
+  + Clear() : void
+}
+
+class ChannelWatch <<sealed>> {
+  + float Value
+  + float Delta
+  + GestureKind Ready
+  - float previous
+  - float armedFor
+  - float peak
+  - bool armed
+  - bool sawPin
+  - float strongDwell
+  - bool settle
+  + bool InBand {get}
+  + bool AtRest {get}
+  + Tick(value : float, dt : float) : void
+  + Consume() : GestureKind
+  + Clear() : void
+}
+note bottom of ChannelWatch
+  Пороги: покой <0.22, вооружение >=0.35,
+  полоса 0.4-0.6, сильный >=0.7 (0.3 с),
+  залипание >=0.9.
+  Классификация на отпускании:
+  Pinned / TooLong / Strong / Impulse
+end note
+
+enum GestureKind {
+  None
+  Impulse
+  Strong
+  TooLong
+  Pinned
+}
+
+enum Muscle {
+  Rest
+  Close
+  Open
+  Both
+}
+
+class TrailGame <<sealed, MonoBehaviour>> {
+  - readonly EmgRig rig
+  - readonly ChannelAccess access
+  - readonly GestureSense sense
+  + Update() : void
+  - TickPlay(dt : float) : void
+  - TickCue(step : Beat, dt : float) : void
+}
+
+class AgilityRun <<sealed>> {
+  + Tick(dt : float, channel : float) : void
+}
+
+class GameShell <<sealed, MonoBehaviour>> {
+  + Attach(source : ChannelAccess) : void
+  + RefreshAccess() : void
+}
+
+EmgRig "1" --> "1" Muscle : Intent
+EmgRig "1" ..> "1" ChannelAccess : rig.A, rig.B
+ChannelAccess "1" *-- "1" Phase : Step
+ChannelAccess "1" ..> "1" GestureSense : access.A, access.B
+GestureSense "1" *-- "2" ChannelWatch : A, B
+ChannelWatch "1" ..> "1" GestureKind : Ready
+GestureSense "1" ..> "1" TrailGame : sense
+ChannelAccess "1" ..> "1" TrailGame : access
+EmgRig "1" ..> "1" TrailGame : rig
+TrailGame ..> AgilityRun : Tick(dt, channel)
+GameShell o-- ChannelAccess : Attach / RefreshAccess
+@enduml
