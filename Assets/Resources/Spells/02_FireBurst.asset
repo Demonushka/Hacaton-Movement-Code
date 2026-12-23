@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e50a88654811ee446a54c7356c4fe1e3, type: 3}
+  m_Name: 02_FireBurst
+  m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
+  Key: FireBurst
+  DisplayName: "\u041E\u0433\u043D\u0435\u043D\u043D\u044B\u0439 \u0437\u0430\u043B\u043F"
+  RuneSequence: FFF
+  Kind: 1
+  Damage: 18
+  Speed: 600
+  Cooldown: 2.5
+  Lifetime: 2.6
+  Radius: 17
+  Color: {r: 1, g: 0.48, b: 0.16, a: 1}
+  FxPrefix: fire
+  ImpactFxPrefix: glitter
+  FrameCount: 4
+  Windup: 0.26
+  Recovery: 0.3
+  ProjectileCount: 3
+  SpreadDegrees: 24
+  ChargeTime: 1.25
+  ChargedDamageMultiplier: 2.4
+  SlowFactor: 1
+  SlowDuration: 0
+  BarrierDuration: 3.2
+  BarrierCapacity: 48

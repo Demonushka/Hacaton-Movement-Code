@@ -1,3 +1,4 @@
+#if false
 using System;
 using System.Globalization;
 using System.Net;
@@ -450,3 +451,4 @@ public sealed class EmgRig : IDisposable
 		}
 	}
 }
+#endif

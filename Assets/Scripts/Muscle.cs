@@ -1,3 +1,4 @@
+#if false
 public enum Muscle
 {
 	Rest,
@@ -5,3 +6,4 @@ public enum Muscle
 	Open,
 	Both
 }
+#endif

@@ -5,6 +5,39 @@ using UnityEngine;
 
 public static class BuildScript
 {
+    [MenuItem("Aetheria/Prepare game content")]
+    public static void Prepare()
+    {
+        RhythmContentBuilder.Generate();
+        ArenaContentBuilder.Generate();
+        AssetDatabase.SaveAssets();
+        Debug.Log("Aetheria: музыкальные треки, карты нот и заклинания готовы.");
+    }
+
+    [MenuItem("Aetheria/Build Windows")]
+    public static void BuildWindows()
+    {
+        Prepare();
+        PlayerSettings.productName = "Aetheria";
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+        PlayerSettings.defaultScreenWidth = 1280;
+        PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.resizableWindow = true;
+        string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Aetheria/Aetheria.exe"));
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/Scenes/Main.unity" },
+            locationPathName = path,
+            target = BuildTarget.StandaloneWindows64,
+            options = BuildOptions.None
+        });
+        bool success = report.summary.result == BuildResult.Succeeded;
+        if (success) Debug.Log("Aetheria: Windows build ready: " + path);
+        else Debug.LogError("Aetheria: Windows build failed: " + report.summary.result);
+        if (Application.isBatchMode) EditorApplication.Exit(success ? 0 : 1);
+    }
+
     public const string ApkPath = @"C:\Users\danii\Hacaton\Builds\Android\TriTropy.apk";
 
     public static void BuildAndroid()

@@ -357,8 +357,8 @@
 }
 
 .menu-root .title-gap {
-    height: 96px;
-    min-height: 96px;
+    height: 40px;
+    min-height: 40px;
     flex-shrink: 0;
 }
 
@@ -369,15 +369,15 @@
 }
 
 .menu-root .shell-button {
-    min-height: 120px;
-    margin-top: 18px;
-    padding-top: 24px;
-    padding-bottom: 24px;
+    min-height: 98px;
+    margin-top: 13px;
+    padding-top: 20px;
+    padding-bottom: 20px;
     padding-left: 36px;
     padding-right: 36px;
     border-radius: 12px;
     border-left-width: 6px;
-    font-size: 38px;
+    font-size: 33px;
 }
 
 .menu-root .corner {
@@ -475,6 +475,16 @@
     white-space: normal;
     -unity-text-align: middle-center;
     margin-bottom: 4px;
+}
+
+.brief-scroll {
+    max-height: 340px;
+    min-height: 120px;
+    margin-bottom: 6px;
+}
+
+.brief-scroll .unity-scroll-view__content-container {
+    width: 100%;
 }
 
 .alchemy-screen {
@@ -938,4 +948,427 @@
 .unity-scroller .unity-base-slider__dragger:active {
     background-color: #493326;
     border-color: #F0D58B;
+}
+
+/* ==== Aetheria academy shell: restored screens ==== */
+
+.screen-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+    opacity: 0.62;
+}
+
+.screen-veil {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-image: none;
+    background-color: rgba(12, 7, 5, 0.58);
+}
+
+.wide-stack {
+    width: 1240px;
+    max-width: 97%;
+}
+
+.mode-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+}
+
+.mode-card {
+    width: 340px;
+    min-width: 260px;
+    flex-grow: 1;
+    margin: 8px;
+    padding: 16px 16px 14px 16px;
+    background-color: rgba(48, 37, 31, 0.94);
+    border-width: 1px;
+    border-top-width: 4px;
+    border-color: rgba(214, 166, 77, 0.5);
+    border-radius: 14px;
+}
+
+.mode-card-alchemy {
+    border-top-color: #B06BD6;
+}
+
+.mode-card-arena {
+    border-top-color: #D24B4B;
+}
+
+.mode-card-agility {
+    border-top-color: #8FD8B7;
+}
+
+.mode-art {
+    width: 100%;
+    height: 168px;
+    -unity-background-scale-mode: scale-and-crop;
+    border-width: 1px;
+    border-color: rgba(214, 166, 77, 0.35);
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.mode-name {
+    font-size: 30px;
+    color: #F0D58B;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.mode-text {
+    font-size: 22px;
+    color: #BDAE91;
+    -unity-text-align: upper-center;
+    white-space: normal;
+    flex-grow: 1;
+    margin-bottom: 8px;
+}
+
+.mode-card .shell-button {
+    min-height: 74px;
+    font-size: 26px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.setting-scroll {
+    max-height: 620px;
+    min-height: 240px;
+    margin-bottom: 6px;
+}
+
+.setting-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 2px;
+}
+
+.setting-name {
+    width: 250px;
+    min-width: 170px;
+    font-size: 25px;
+    color: #F0D58B;
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.setting-read {
+    width: 132px;
+    min-width: 108px;
+    font-size: 24px;
+    color: #F4E8CC;
+    -unity-text-align: middle-right;
+}
+
+.setting-slider {
+    flex-grow: 1;
+    min-width: 220px;
+    height: 34px;
+    margin-left: 10px;
+    margin-right: 6px;
+}
+
+.parchment-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.parchment-button {
+    min-height: 62px;
+    margin: 5px;
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 24px;
+}
+
+.recipe-stack {
+    width: 1320px;
+    max-width: 97%;
+}
+
+.recipe-stack .book-plate {
+    height: 110px;
+}
+
+.recipe-scroll {
+    max-height: 545px;
+    min-height: 120px;
+    margin-bottom: 6px;
+}
+
+.recipe-scroll .unity-scroll-view__content-container {
+    width: 100%;
+    padding-right: 6px;
+}
+
+.recipe-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    align-content: flex-start;
+}
+
+.recipe-card {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    width: 590px;
+    min-width: 480px;
+    margin: 6px;
+    padding: 10px 12px;
+    background-color: rgba(48, 37, 31, 0.94);
+    border-width: 1px;
+    border-color: rgba(214, 166, 77, 0.45);
+    border-radius: 14px;
+}
+
+.recipe-card.is-locked {
+    opacity: 0.6;
+}
+
+.recipe-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.recipe-actions {
+    width: 214px;
+    flex-shrink: 0;
+    align-items: stretch;
+}
+
+.recipe-levels {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.recipe-levels .chip {
+    min-height: 36px;
+    margin: 2px;
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 16px;
+    border-radius: 18px;
+}
+
+.recipe-start {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 0;
+    margin-bottom: 4px;
+    background-color: #67472C;
+    border-width: 2px;
+    border-color: #D6A64D;
+    border-left-width: 3px;
+    border-left-color: #F0D58B;
+    border-radius: 12px;
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.recipe-start:hover {
+    background-color: #7A5638;
+    border-color: #F0D58B;
+}
+
+.recipe-art {
+    width: 68px;
+    height: 86px;
+    -unity-background-scale-mode: scale-to-fit;
+    margin-right: 10px;
+}
+
+.recipe-name {
+    font-size: 23px;
+    color: #F0D58B;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.recipe-sub {
+    font-size: 17px;
+    color: #BDAE91;
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.recipe-best {
+    font-size: 16px;
+    color: #D6A64D;
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.chip {
+    min-height: 58px;
+    margin: 4px;
+    padding-left: 14px;
+    padding-right: 14px;
+    background-color: #30251F;
+    color: #F4E8CC;
+    border-width: 2px;
+    border-color: rgba(214, 166, 77, 0.4);
+    border-radius: 29px;
+    font-size: 22px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.chip:hover {
+    background-color: #493326;
+    border-color: #F0D58B;
+}
+
+.chip:disabled,
+.chip:disabled:hover {
+    background-color: #241C18;
+    color: #BDAE91;
+    border-color: rgba(189, 174, 145, 0.22);
+    opacity: 0.6;
+}
+
+.chip.is-done {
+    background-color: rgba(48, 62, 54, 0.95);
+    border-color: rgba(143, 216, 183, 0.85);
+}
+
+.book-plate {
+    width: 100%;
+    height: 190px;
+    -unity-background-scale-mode: scale-to-fit;
+    margin-bottom: 8px;
+}
+
+.pause-stack {
+    width: 560px;
+    max-width: 92%;
+}
+
+.veil-screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(12, 7, 5, 0.82);
+}
+
+.touch .shell-button {
+    min-height: 118px;
+    margin-top: 12px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    padding-left: 26px;
+    padding-right: 26px;
+    font-size: 32px;
+}
+
+.touch .shell-button:active {
+    background-color: #2A201A;
+    border-color: #FFE9A8;
+    border-left-color: #FFE9A8;
+    scale: 0.965 0.965;
+}
+
+.touch .parchment-button {
+    min-height: 88px;
+    margin: 7px;
+    padding-left: 24px;
+    padding-right: 24px;
+    font-size: 28px;
+}
+
+.touch .chip {
+    min-height: 84px;
+    margin: 6px;
+    padding-left: 20px;
+    padding-right: 20px;
+    border-radius: 42px;
+    font-size: 26px;
+}
+
+.touch .recipe-levels .chip {
+    min-height: 62px;
+    padding-left: 15px;
+    padding-right: 15px;
+    border-radius: 31px;
+    font-size: 21px;
+}
+
+.touch .recipe-start {
+    min-height: 82px;
+    font-size: 29px;
+}
+
+.touch .handbook-tab {
+    min-height: 86px;
+    height: 86px;
+    padding-left: 24px;
+    padding-right: 24px;
+    border-radius: 43px;
+    font-size: 27px;
+}
+
+.touch .mode-card .shell-button {
+    min-height: 92px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    font-size: 29px;
+}
+
+.touch .recipe-sub {
+    font-size: 22px;
+}
+
+.touch .recipe-best {
+    font-size: 20px;
+}
+
+.touch .setting-name {
+    width: 300px;
+    font-size: 28px;
+}
+
+.touch .setting-read {
+    width: 156px;
+    font-size: 27px;
+}
+
+.touch .setting-slider {
+    height: 88px;
+    min-width: 260px;
+}
+
+.touch .setting-slider .unity-base-slider__tracker {
+    height: 20px;
+    border-radius: 10px;
+}
+
+.touch .setting-slider .unity-base-slider__dragger,
+.touch .setting-slider .unity-base-slider__dragger-border {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+}
+
+.touch .unity-scroller--vertical {
+    width: 44px;
 }

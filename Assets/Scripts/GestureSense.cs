@@ -1,3 +1,4 @@
+#if false
 public sealed class GestureSense
 {
 	public readonly ChannelWatch A = new ChannelWatch();
@@ -28,3 +29,4 @@ public sealed class GestureSense
 		B.Clear();
 	}
 }
+#endif

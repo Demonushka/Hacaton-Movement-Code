@@ -3,791 +3,579 @@ using UnityEngine.UI;
 
 public sealed class AgilityRun
 {
-	private struct Pad
-	{
-		public float X;
-
-		public float Y;
-
-		public float W;
-
-		public bool Goal;
-
-		public bool Decor;
-
-		public float Drift;
-	}
-
-	public bool Active;
-
-	public bool JumpReady => Active && grounded && armed && !charging && !finished;
-
-	public bool JumpClosed => Active && grounded && !armed && !finished;
-
-	public bool JumpCharging => Active && charging;
-
-	public float ScreenX;
-
-	public float ScreenY;
-
-	public bool Rising;
-
-	public bool Falling;
-
-	public float AirTime;
-
-	public int Pose;
-
-	public float PoseU;
-
-	public string Hint = "";
-
-	public int Level;
-
-	public string Title = "Первые шаги";
-
-	public bool Cleared;
-
-	private Pad[] pads = Course(0);
-
-	private readonly Pad[] far =
-	{
-		new Pad { X = 1.2f, Y = 3.6f, W = 2.2f, Decor = true, Drift = 0.14f },
-		new Pad { X = 12f, Y = 4f, W = 2.4f, Decor = true, Drift = 0.14f },
-		new Pad { X = 24f, Y = 3.7f, W = 2.2f, Decor = true, Drift = 0.14f },
-		new Pad { X = 8f, Y = 2.6f, W = 1.7f, Decor = true, Drift = 0.36f },
-		new Pad { X = 19f, Y = 2.8f, W = 1.8f, Decor = true, Drift = 0.36f },
-		new Pad { X = 31f, Y = 2.5f, W = 1.7f, Decor = true, Drift = 0.36f }
-	};
-
-	private RectTransform root;
-
-	private Image[] stones;
-
-	private Image[] haze;
-
-	private float threshold = 0.4f;
-
-	private float rest = 0.12f;
-
-	private float smooth = 8f;
-
-	private float vyMin = 6.8f;
-
-	private float vyMax = 12.2f;
-
-	private float vxMin = 3.4f;
-
-	private float vxMax = 8.4f;
-
-	private float gravity = 18f;
-
-	private float x;
-
-	private float y;
-
-	private float vx;
-
-	private float vy;
-
-	private float signal;
-
-	private float peak;
-
-	private float charge;
-
-	private float camX;
-
-	public float CameraX => camX;
-
-	private float camY;
-
-	private float power;
-
-	private bool armed;
-
-	private bool charging;
-
-	private bool grounded;
-
-	private bool finished;
-
-	private bool fell;
-
-	private bool snap;
-
-	private int pad;
-
-	private int leftPad;
-
-	private float launchedVy;
-
-	private float fallClock;
-
-	private bool guide;
-
-	private bool edgeMiss;
-
-	private float missHold;
-
-	private string missNote = "";
-
-	private Image[] arc;
-
-	private Image[] lips;
-
-	public bool ConsumeSnap()
-	{
-		bool flag = snap;
-		snap = false;
-		return flag;
-	}
-
-	public void Tune(float threshold, float rest, float smooth, float vyMin, float vyMax, float vxMin, float vxMax, float gravity)
-	{
-		this.threshold = Mathf.Clamp(threshold, 0.05f, 0.95f);
-		this.rest = Mathf.Clamp(rest, 0f, this.threshold);
-		this.smooth = Mathf.Max(0.1f, smooth);
-		this.vyMin = Mathf.Max(0.5f, vyMin);
-		this.vyMax = Mathf.Max(this.vyMin, vyMax);
-		this.vxMin = Mathf.Max(0.2f, vxMin);
-		this.vxMax = Mathf.Max(this.vxMin, vxMax);
-		this.gravity = Mathf.Max(1f, gravity);
-	}
-
-	public void Begin(Transform picture, int level)
-	{
-		Level = Mathf.Clamp(level, 0, 9);
-		pads = Course(Level);
-		Title = CourseName(Level);
-		Cleared = false;
-		if (root == null)
-		{
-			Build(picture);
-		}
-		root.gameObject.SetActive(true);
-		root.SetAsFirstSibling();
-		Active = true;
-		finished = false;
-		charging = false;
-		armed = false;
-		grounded = true;
-		Rising = false;
-		Falling = false;
-		AirTime = 0f;
-		vx = 0f;
-		vy = 0f;
-		power = 0f;
-		signal = 0f;
-		peak = 0f;
-		charge = 0f;
-		pad = 0;
-		leftPad = 0;
-		fell = false;
-		Pose = 0;
-		PoseU = 0f;
-		x = pads[0].X + 1.55f;
-		y = pads[0].Y;
-		camX = pads[0].X - 0.35f;
-		camY = 0f;
-		Hint = WaitText();
-	}
-
-	public void SetGuide(bool enabled)
-	{
-		guide = enabled;
-		if (!enabled)
-		{
-			HideMarks(arc);
-			HideMarks(lips);
-		}
-	}
-
-	public void Hide()
-	{
-		Active = false;
-		if (root != null)
-		{
-			root.gameObject.SetActive(false);
-		}
-	}
-
-	public void Tick(float dt, float channel)
-	{
-		if (!Active)
-		{
-			return;
-		}
-		dt = Mathf.Clamp(dt, 0f, 0.05f);
-		float blend = 1f - Mathf.Exp((0f - dt) * smooth);
-		signal = Mathf.Lerp(signal, Mathf.Clamp01(channel), blend);
-		if (finished)
-		{
-			grounded = true;
-			Rising = false;
-			Falling = false;
-			fell = false;
-			vy = 0f;
-			vx = 0f;
-			Pose = 0;
-			PoseU = 0f;
-			Hint = "Уровень пройден";
-			return;
-		}
-		if (grounded)
-		{
-			Rising = false;
-			Falling = false;
-			fell = false;
-			AirTime = 0f;
-			vx = 0f;
-			vy = 0f;
-			Pose = 0;
-			PoseU = 0f;
-			if (missHold > 0f)
-			{
-				missHold -= dt;
-			}
-			if (!armed)
-			{
-				Hint = "Прыжок закрыт: канал ещё " + Percent(signal) + ". Отпустите ниже " + Percent(rest) + ". Пока сжатие держится, новый прыжок не начнётся.";
-				if (signal <= rest)
-				{
-					armed = true;
-				}
-			}
-			else if (!charging)
-			{
-				Hint = "Можно прыгать. Сожмите от " + Percent(threshold) + ". Сильнее — дальше и выше.";
-				if (signal >= threshold)
-				{
-					charging = true;
-					peak = signal;
-					charge = 0f;
-				}
-			}
-			else
-			{
-				charge += dt;
-				if (signal > peak)
-				{
-					peak = signal;
-				}
-				float left = Mathf.Max(0f, 0.5f - charge);
-				Hint = "Сила " + Percent(peak) + ", прыжок " + ReachWord(peak) + ". Отпустите канал. Если держать, прыжок сам через " + left.ToString("0.0") + " с.";
-				bool released = signal <= peak - 0.07f || signal < threshold;
-				bool held = charge >= 0.5f;
-				if (released || held)
-				{
-					Launch(peak);
-				}
-			}
-			if (missHold > 0f && missNote.Length > 0)
-			{
-				Hint = missNote + "\n" + Hint;
-			}
-			return;
-		}
-		float previous = y;
-		vy -= gravity * dt;
-		x += vx * dt;
-		y += vy * dt;
-		AirTime += dt;
-		if (BelowPlatform())
-		{
-			if (!fell)
-			{
-				fell = true;
-				fallClock = 0f;
-			}
-			fallClock += dt;
-			Rising = false;
-			Falling = true;
-			Pose = 2;
-			int fallFrame = Mathf.Min(5, Mathf.FloorToInt(fallClock * 10f));
-			PoseU = (fallFrame + 0.5f) / 6f;
-		}
-		else
-		{
-			fell = false;
-			Rising = vy >= 0f;
-			Falling = false;
-			Pose = 1;
-			PoseU = JumpPoseU();
-		}
-		Hint = "Прыжок " + Percent(power) + ", " + ReachWord(power) + ". Следующий — после приземления.";
-		if (vy < 0f)
-		{
-			NoteEdge(previous);
-		}
-		if (vy < 0f && TryLand(previous))
-		{
-			return;
-		}
-		if (y < -3.5f)
-		{
-			x = pads[0].X + 1.55f;
-			y = pads[0].Y;
-			vx = 0f;
-			vy = 0f;
-			grounded = true;
-			charging = false;
-			armed = false;
-			Rising = false;
-			Falling = false;
-			fell = false;
-			AirTime = 0f;
-			Pose = 0;
-			pad = 0;
-			leftPad = 0;
-			snap = true;
-			missNote = ExplainMiss();
-			missHold = 2.8f;
-			Hint = missNote;
-		}
-	}
-
-	public void Layout(RectTransform picture)
-	{
-		if (!Active || picture == null || root == null)
-		{
-			return;
-		}
-		float width = picture.rect.width;
-		float height = picture.rect.height;
-		if (width < 8f || height < 8f)
-		{
-			return;
-		}
-		float viewW = 16f;
-		float viewH = viewW * height / width;
-		float lead = (vx > 0.2f) ? 0.22f : 0.28f;
-		float levelStart = pads[0].X - 0.35f;
-		float levelEnd = pads[pads.Length - 1].X + pads[pads.Length - 1].W + 0.6f;
-		float maxCam = Mathf.Max(levelStart, levelEnd - viewW);
-		float targetX = Mathf.Clamp(x - lead * viewW, levelStart, maxCam);
-		float follow = 1f - Mathf.Exp((0f - Time.unscaledDeltaTime) * 4f);
-		camX = Mathf.Lerp(camX, targetX, follow);
-		camY = 0f;
-		ScreenX = (x - camX) / viewW;
-		ScreenY = 0.16f + (y - camY) / viewH;
-		PlaceRow(stones, pads, 1f, viewW, viewH, 1.15f);
-		PlaceRow(haze, far, 1f, viewW, viewH, 0.9f);
-		PlaceGuide(viewW, viewH);
-	}
-
-	private void Launch(float sample)
-	{
-		float span = Mathf.Max(0.05f, 1f - threshold);
-		float amount = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((sample - threshold) / span));
-		power = Mathf.Lerp(threshold, 1f, amount);
-		vy = Mathf.Lerp(vyMin, vyMax, amount);
-		vx = Mathf.Lerp(vxMin, vxMax, amount);
-		launchedVy = vy;
-		grounded = false;
-		charging = false;
-		armed = false;
-		fell = false;
-		edgeMiss = false;
-		leftPad = pad;
-		Rising = true;
-		Falling = false;
-		AirTime = 0f;
-		fallClock = 0f;
-		Pose = 1;
-		PoseU = 0f;
-	}
-
-	private float JumpPoseU()
-	{
-		int takeoff = Mathf.Clamp(leftPad, 0, pads.Length - 1);
-		float rise = y - pads[takeoff].Y;
-		float apex = (launchedVy * launchedVy) / (2f * gravity);
-		float pushHeight = Mathf.Max(0.25f, apex * 0.22f);
-		if (vy >= 0f && rise < pushHeight)
-		{
-			return 1.5f / 8f;
-		}
-		if (vy < 0f && CloseToPad())
-		{
-			return 7.5f / 8f;
-		}
-		return 2.5f / 8f;
-	}
-
-	private bool CloseToPad()
-	{
-		float nearest = float.MaxValue;
-		for (int i = 0; i < pads.Length; i++)
-		{
-			Pad item = pads[i];
-			if (x < item.X + 0.2f || x > item.X + item.W - 0.2f)
-			{
-				continue;
-			}
-			float gap = y - item.Y;
-			if (gap >= -0.05f && gap < nearest)
-			{
-				nearest = gap;
-			}
-		}
-		return nearest < 0.85f;
-	}
-
-	private bool BelowPlatform()
-	{
-		float floor = pads[0].Y;
-		for (int i = 1; i < pads.Length; i++)
-		{
-			if (pads[i].Y < floor)
-			{
-				floor = pads[i].Y;
-			}
-		}
-		return y < floor - 0.05f;
-	}
-
-	private bool TryLand(float previous)
-	{
-		int found = -1;
-		for (int i = 0; i < pads.Length; i++)
-		{
-			if (i == leftPad && x < pads[i].X + pads[i].W - 0.05f)
-			{
-				continue;
-			}
-			Pad item = pads[i];
-			if (previous >= item.Y - 0.05f && y <= item.Y + 0.02f && x >= item.X + 0.28f && x <= item.X + item.W - 0.28f)
-			{
-				found = i;
-			}
-		}
-		if (found < 0)
-		{
-			return false;
-		}
-		Pad landed = pads[found];
-		y = landed.Y;
-		x = Mathf.Clamp(x, landed.X + 0.32f, landed.X + landed.W - 0.32f);
-		vx = 0f;
-		vy = 0f;
-		grounded = true;
-		charging = false;
-		armed = false;
-		Rising = false;
-		Falling = false;
-		fell = false;
-		AirTime = 0f;
-		Pose = 0;
-		PoseU = 0f;
-		pad = found;
-		if (found == pads.Length - 1 && landed.Goal)
-		{
-			finished = true;
-			Cleared = true;
-			Hint = "Уровень пройден";
-		}
-		return true;
-	}
-
-	private void PlaceRow(Image[] images, Pad[] row, float driftScale, float viewW, float viewH, float depth)
-	{
-		if (images == null)
-		{
-			return;
-		}
-		for (int i = 0; i < images.Length; i++)
-		{
-			if (i >= row.Length)
-			{
-				images[i].enabled = false;
-				continue;
-			}
-			images[i].enabled = true;
-			Pad pad = row[i];
-			float drift = pad.Decor ? pad.Drift : driftScale;
-			float left = (pad.X - camX * drift) / viewW;
-			float right = (pad.X + pad.W - camX * drift) / viewW;
-			const float grass = 0.325f;
-			float top = 0.16f + (pad.Y - camY * drift) / viewH + grass * depth / viewH;
-			float bottom = top - depth / viewH;
-			RectTransform rect = images[i].rectTransform;
-			rect.anchorMin = new Vector2(left, bottom);
-			rect.anchorMax = new Vector2(right, top);
-			rect.offsetMin = Vector2.zero;
-			rect.offsetMax = Vector2.zero;
-			rect.localScale = Vector3.one;
-		}
-	}
-
-	private void Build(Transform picture)
-	{
-		GameObject host = new GameObject("Agility World", typeof(RectTransform));
-		host.transform.SetParent(picture, false);
-		root = host.GetComponent<RectTransform>();
-		root.anchorMin = Vector2.zero;
-		root.anchorMax = Vector2.one;
-		root.offsetMin = Vector2.zero;
-		root.offsetMax = Vector2.zero;
-		Sprite sprite = Biggest("platform");
-		stones = Make(root, 12, sprite, "Island", 1f);
-		haze = Make(root, far.Length, sprite, "Far", 0.72f);
-		arc = Make(root, 8, null, "Arc", 0.85f);
-		lips = Make(root, 8, null, "Lip", 0.9f);
-		HideMarks(arc);
-		HideMarks(lips);
-	}
-
-	private static Image[] Make(RectTransform parent, int count, Sprite sprite, string name, float alpha)
-	{
-		Image[] images = new Image[count];
-		for (int i = 0; i < count; i++)
-		{
-			GameObject stone = new GameObject(name, typeof(RectTransform), typeof(Image));
-			stone.transform.SetParent(parent, false);
-			Image image = stone.GetComponent<Image>();
-			image.raycastTarget = false;
-			image.preserveAspect = false;
-			image.sprite = sprite;
-			image.color = sprite != null ? new Color(1f, 1f, 1f, alpha) : new Color(0.45f, 0.38f, 0.24f, alpha);
-			images[i] = image;
-		}
-		return images;
-	}
-
-	private static Sprite Biggest(string key)
-	{
-		Sprite[] all = Resources.LoadAll<Sprite>("Art/" + key);
-		Sprite best = null;
-		float area = 0f;
-		if (all != null)
-		{
-			for (int i = 0; i < all.Length; i++)
-			{
-				if (all[i] == null)
-				{
-					continue;
-				}
-				float size = all[i].rect.width * all[i].rect.height;
-				if (size > area)
-				{
-					area = size;
-					best = all[i];
-				}
-			}
-		}
-		if (best == null)
-		{
-			best = Resources.Load<Sprite>("Art/" + key);
-		}
-		return best;
-	}
-
-	private string WaitText()
-	{
-		return "Канал A: сожмите от " + Percent(threshold) + " и отпустите. Сильнее — дальше прыжок.";
-	}
-
-	public static string CourseName(int level)
-	{
-		switch (Mathf.Clamp(level, 0, 9))
-		{
-		case 0: return "Первые шаги";
-		case 1: return "Уверенное приземление";
-		case 2: return "Контроль силы";
-		case 3: return "Точность";
-		case 4: return "Дальние дистанции";
-		case 5: return "Смена высоты";
-		case 6: return "Сложный маршрут";
-		case 7: return "Выносливость";
-		case 8: return "Мастерство";
-		default: return "Экзамен на ловкость";
-		}
-	}
-
-	public static string CourseNote(int level)
-	{
-		switch (Mathf.Clamp(level, 0, 9))
-		{
-		case 0: return "Широкие острова и короткие прыжки.";
-		case 1: return "Острова разной ширины и увеличенные промежутки.";
-		case 2: return "Чередование коротких и средних прыжков.";
-		case 3: return "Узкие площадки и точные приземления.";
-		case 4: return "Чередование дальних и коротких прыжков.";
-		case 5: return "Острова на разных уровнях высоты.";
-		case 6: return "Узкие острова, разные дистанции и высота.";
-		case 7: return "Длинный маршрут с чередованием коротких и дальних прыжков.";
-		case 8: return "Мало широких площадок. Важен точный расчёт силы.";
-		default: return "Маршрут с прыжками разной дальности и высоты.";
-		}
-	}
-
-	private static Pad P(float x, float y, float w, bool goal)
-	{
-		return new Pad { X = x, Y = y, W = w, Goal = goal };
-	}
-
-	private static Pad[] Course(int level)
-	{
-		switch (Mathf.Clamp(level, 0, 9))
-		{
-		case 0:
-			return new Pad[5] { P(0f, 0f, 3.2f, false), P(3.75f, 0f, 3.1f, false), P(7.4f, 0f, 3.1f, false), P(11.05f, 0f, 3.1f, false), P(14.7f, 0f, 3.1f, true) };
-		case 1:
-			return new Pad[6] { P(0f, 0f, 3.2f, false), P(3.84f, 0f, 3.1f, false), P(7.49f, 0f, 3.1f, false), P(11.14f, 0f, 3.1f, false), P(14.79f, 0f, 3.1f, false), P(18.44f, 0f, 3.1f, true) };
-		case 2:
-			return new Pad[7] { P(0f, 0f, 3.2f, false), P(3.84f, 0f, 2.6f, false), P(8.26f, 0f, 2.6f, false), P(11.41f, 0f, 2.6f, false), P(15.71f, 0f, 2.6f, false), P(18.86f, 0f, 2.6f, false), P(23.17f, 0f, 2.6f, true) };
-		case 3:
-			return new Pad[7] { P(0f, 0f, 2.6f, false), P(4.08f, 0f, 2.6f, false), P(8.5f, 0f, 2.6f, false), P(11.78f, 0f, 2.6f, false), P(16.19f, 0f, 2.6f, false), P(19.47f, 0f, 2.6f, false), P(23.89f, 0f, 2.6f, true) };
-		case 4:
-			return new Pad[8] { P(0f, 0f, 2.6f, false), P(4.08f, 0f, 2.6f, false), P(8.5f, 0f, 2.6f, false), P(14.26f, 0f, 2.6f, false), P(18.67f, 0f, 2.6f, false), P(21.95f, 0f, 2.6f, false), P(27.72f, 0f, 2.6f, false), P(31f, 0f, 2.6f, true) };
-		case 5:
-			return new Pad[8] { P(0f, 0f, 2.6f, false), P(4f, 0.06f, 2.25f, false), P(8.75f, 0f, 2.25f, false), P(14.4f, 0.06f, 2.25f, false), P(19.14f, 0f, 2.25f, false), P(22.34f, 0.06f, 2.25f, false), P(27.09f, 0f, 2.25f, false), P(30.29f, 0.06f, 2.25f, true) };
-		case 6:
-			return new Pad[9] { P(0f, 0f, 2.6f, false), P(4f, 0.12f, 2.25f, false), P(9.1f, 0f, 2.25f, false), P(14.75f, 0.12f, 2.25f, false), P(19.84f, 0f, 2.25f, false), P(23.04f, 0.12f, 2.25f, false), P(28.14f, 0f, 2.25f, false), P(31.34f, 0.12f, 2.25f, false), P(36.43f, 0f, 2.25f, true) };
-		case 7:
-			return new Pad[10] { P(0f, 0f, 2.6f, false), P(3.92f, 0.18f, 2.25f, false), P(9.27f, 0f, 2.25f, false), P(16.42f, 0.18f, 2.25f, false), P(21.77f, 0f, 2.25f, false), P(24.89f, 0.18f, 2.25f, false), P(32.3f, 0f, 2.25f, false), P(35.42f, 0.18f, 2.25f, false), P(40.77f, 0f, 2.25f, false), P(47.92f, 0.18f, 2.25f, true) };
-		case 8:
-			return new Pad[11] { P(0f, 0f, 2.6f, false), P(3.92f, 0.24f, 2.05f, false), P(9.53f, 0f, 2.05f, false), P(16.68f, 0.24f, 2.05f, false), P(22.29f, 0f, 2.05f, false), P(25.41f, 0.24f, 2.05f, false), P(32.82f, 0f, 2.05f, false), P(35.94f, 0.24f, 2.05f, false), P(41.55f, 0f, 2.05f, false), P(48.7f, 0.24f, 2.05f, false), P(54.31f, 0f, 2.05f, true) };
-		default:
-			return new Pad[12] { P(0f, 0f, 2.6f, false), P(3.92f, 0.3f, 2.05f, false), P(9.8f, 0f, 2.05f, false), P(16.82f, 0.3f, 2.05f, false), P(25.22f, 0f, 2.05f, false), P(28.34f, 0.3f, 2.05f, false), P(35.75f, 0f, 2.05f, false), P(38.87f, 0.3f, 2.05f, false), P(47.27f, 0f, 2.05f, false), P(54.29f, 0.3f, 2.05f, false), P(60.16f, 0f, 2.05f, false), P(63.28f, 0.3f, 2.05f, true) };
-		}
-	}
-
-	private void NoteEdge(float previous)
-	{
-		for (int i = 0; i < pads.Length; i++)
-		{
-			if (i == leftPad)
-			{
-				continue;
-			}
-			Pad item = pads[i];
-			bool outer = x >= item.X && x <= item.X + item.W;
-			bool inner = x >= item.X + 0.28f && x <= item.X + item.W - 0.28f;
-			bool crossed = previous >= item.Y - 0.05f && y <= item.Y + 0.02f;
-			if (crossed && outer && !inner)
-			{
-				edgeMiss = true;
-			}
-		}
-	}
-
-	private string ExplainMiss()
-	{
-		if (edgeMiss)
-		{
-			return "Посадка за краем безопасной зоны.";
-		}
-		int next = leftPad + 1;
-		if (next >= 0 && next < pads.Length && x < pads[next].X + 0.28f)
-		{
-			return "Не долетели: силы прыжка не хватило.";
-		}
-		return "Остров не взят: прыжок прошёл мимо.";
-	}
-
-	private string ReachWord(float sample)
-	{
-		float span = Mathf.Max(0.05f, 1f - threshold);
-		float amount = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((sample - threshold) / span));
-		if (amount < 0.34f)
-		{
-			return "короткий";
-		}
-		if (amount < 0.67f)
-		{
-			return "средний";
-		}
-		return "дальний";
-	}
-
-	private void PlaceGuide(float viewW, float viewH)
-	{
-		if (arc == null || lips == null)
-		{
-			return;
-		}
-		if (!guide)
-		{
-			HideMarks(arc);
-			HideMarks(lips);
-			return;
-		}
-		float sample = charging ? peak : power;
-		float span = Mathf.Max(0.05f, 1f - threshold);
-		float amount = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Max(sample, threshold) - threshold) / span));
-		float previewVy = grounded ? Mathf.Lerp(vyMin, vyMax, amount) : vy;
-		float previewVx = grounded ? Mathf.Lerp(vxMin, vxMax, amount) : vx;
-		if (!grounded && !charging)
-		{
-			previewVy = vy;
-			previewVx = vx;
-		}
-		for (int i = 0; i < arc.Length; i++)
-		{
-			float t = 0.08f * (i + 1);
-			float px = x + previewVx * t;
-			float py = y + previewVy * t - 0.5f * gravity * t * t;
-			Mark(arc[i], px, py, viewW, viewH, 0.012f, 0.02f, new Color(0.95f, 0.84f, 0.5f, 0.75f));
-		}
-		int shown = 0;
-		int start = 0;
-		for (int n = 0; n < pads.Length; n++)
-		{
-			if (pads[n].X + pads[n].W >= x - 0.2f)
-			{
-				start = n;
-				break;
-			}
-		}
-		for (int j = start; j < pads.Length && shown + 1 < lips.Length; j++)
-		{
-			Pad pad = pads[j];
-			Mark(lips[shown], pad.X + 0.28f, pad.Y, viewW, viewH, 0.008f, 0.045f, new Color(0.95f, 0.82f, 0.4f, 0.9f));
-			Mark(lips[shown + 1], pad.X + pad.W - 0.28f, pad.Y, viewW, viewH, 0.008f, 0.045f, new Color(0.95f, 0.82f, 0.4f, 0.9f));
-			shown += 2;
-		}
-		for (int k = shown; k < lips.Length; k++)
-		{
-			lips[k].enabled = false;
-		}
-	}
-
-	private void Mark(Image image, float worldX, float worldY, float viewW, float viewH, float w, float h, Color color)
-	{
-		if (image == null)
-		{
-			return;
-		}
-		float sx = (worldX - camX) / viewW;
-		float sy = 0.16f + (worldY - camY) / viewH;
-		image.enabled = sx > -0.05f && sx < 1.05f;
-		image.color = color;
-		RectTransform rect = image.rectTransform;
-		rect.anchorMin = new Vector2(sx - w * 0.5f, sy);
-		rect.anchorMax = new Vector2(sx + w * 0.5f, sy + h);
-		rect.offsetMin = Vector2.zero;
-		rect.offsetMax = Vector2.zero;
-	}
-
-	private static void HideMarks(Image[] images)
-	{
-		if (images == null)
-		{
-			return;
-		}
-		for (int i = 0; i < images.Length; i++)
-		{
-			if (images[i] != null)
-			{
-				images[i].enabled = false;
-			}
-		}
-	}
-
-	private static string Percent(float value)
-	{
-		return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
-	}
+    private struct Pad
+    {
+        public float X;
+        public float Y;
+        public float W;
+        public bool Goal;
+        public bool Decor;
+        public float Drift;
+    }
+
+    public const float MaxSpeed = 8.4f;
+    public const float JumpSpeed = 10.5f;
+    public const float Gravity = 18f;
+    private const float CoyoteDuration = 0.12f;
+    private const float BufferDuration = 0.14f;
+    private const float ViewWidth = 16f;
+    private const float BodyHalfWidth = 0.2f;
+    private const float BodyHeight = 1.35f;
+    private const float HazardHalfWidth = 0.18f;
+    private const float HazardHeight = 0.56f;
+
+    public bool Active;
+    public float ScreenX;
+    public float ScreenY;
+    public bool Rising;
+    public bool Falling;
+    public float AirTime;
+    public int Pose;
+    public float PoseU;
+    public string Hint = "";
+    public int Level;
+    public string Title = "Первые шаги";
+    public bool Cleared;
+    public bool JumpReady => Active && !finished && (grounded || coyote > 0f || doubleAvailable);
+    public bool Grounded => grounded;
+    public float WorldX => x;
+    public float WorldY => y;
+    public float VelocityX => vx;
+    public float VelocityY => vy;
+    public float CameraX => camX;
+    public float CameraY => camY;
+    public int Facing { get; private set; } = 1;
+    public float Elapsed { get; private set; }
+    public float Progress { get; private set; }
+    public int Restarts { get; private set; }
+    public int Collected { get; private set; }
+    public int Total => pads.Length - 1;
+    public int Jumps { get; private set; }
+    public int DoubleJumps { get; private set; }
+    public int Falls { get; private set; }
+    public int HazardHits { get; private set; }
+    public int PlatformsReached { get; private set; }
+    public int Platform => pad;
+    public int PlatformCount => pads.Length;
+    public int CheckpointPlatform { get; private set; }
+    public int CheckpointsReached { get; private set; }
+    public int CheckpointTotal { get; private set; }
+    public Vector2 CheckpointPosition => new Vector2(pads[CheckpointPlatform].X + pads[CheckpointPlatform].W * 0.5f, pads[CheckpointPlatform].Y);
+    public string Stats => "Время: " + Elapsed.ToString("0.0") + " с · предметы: " + Collected + "/" + Total
+        + " · прыжки: " + Jumps + " (двойные: " + DoubleJumps + ") · возвраты: " + Restarts
+        + " · точки: " + CheckpointsReached + "/" + CheckpointTotal;
+
+    private Pad[] pads = Course(0);
+    private readonly Pad[] far =
+    {
+        new Pad { X = 1.2f, Y = 3.6f, W = 2.2f, Decor = true, Drift = 0.14f },
+        new Pad { X = 12f, Y = 4f, W = 2.4f, Decor = true, Drift = 0.14f },
+        new Pad { X = 24f, Y = 3.7f, W = 2.2f, Decor = true, Drift = 0.14f },
+        new Pad { X = 8f, Y = 2.6f, W = 1.7f, Decor = true, Drift = 0.36f },
+        new Pad { X = 19f, Y = 2.8f, W = 1.8f, Decor = true, Drift = 0.36f },
+        new Pad { X = 31f, Y = 2.5f, W = 1.7f, Decor = true, Drift = 0.36f }
+    };
+
+    private RectTransform root;
+    private Image[] stones;
+    private Image[] haze;
+    private Image[] items;
+    private Image[] traps;
+    private Image[] checkpointPosts;
+    private Image[] checkpointLights;
+    private Image goal;
+    private bool[] taken;
+    private bool[] visited;
+    private bool[] checkpoints;
+    private bool[] lit;
+    private bool[] hazards;
+    private float x;
+    private float y;
+    private float vx;
+    private float vy;
+    private float camX;
+    private float camY;
+    private float viewHeight = 6.5f;
+    private float coyote;
+    private float jumpBuffer;
+    private float fallClock;
+    private float runClock;
+    private float messageTime;
+    private bool grounded;
+    private bool doubleAvailable;
+    private bool jumpCut;
+    private bool finished;
+    private bool snap;
+    private int pad;
+    private float GoalX => pads[pads.Length - 1].X + pads[pads.Length - 1].W * 0.5f;
+
+    public bool ConsumeSnap()
+    {
+        bool result = snap;
+        snap = false;
+        return result;
+    }
+
+    public void Begin(Transform picture, int level)
+    {
+        if (picture == null) return;
+        Level = Mathf.Clamp(level, 0, 9);
+        pads = Course(Level);
+        Title = CourseName(Level);
+        if (root == null) Build(picture);
+        else if (root.parent != picture) root.SetParent(picture, false);
+        root.gameObject.SetActive(true);
+        root.SetAsFirstSibling();
+        taken = new bool[pads.Length];
+        visited = new bool[pads.Length];
+        checkpoints = new bool[pads.Length];
+        lit = new bool[pads.Length];
+        hazards = new bool[pads.Length];
+        int stride = Level < 5 ? 2 : 3;
+        CheckpointTotal = 1;
+        for (int i = 1; i < pads.Length - 1; i++)
+        {
+            checkpoints[i] = i % stride == 0;
+            if (checkpoints[i]) CheckpointTotal++;
+            hazards[i] = !checkpoints[i] && (i == 1 || i % 3 == (Level % 2 == 0 ? 1 : 2));
+        }
+        checkpoints[0] = true;
+        lit[0] = true;
+        visited[0] = true;
+        CheckpointPlatform = 0;
+        CheckpointsReached = 1;
+        PlatformsReached = 1;
+        Restarts = Collected = Jumps = DoubleJumps = Falls = HazardHits = 0;
+        Elapsed = Progress = runClock = messageTime = 0f;
+        Active = true;
+        Cleared = finished = false;
+        Facing = 1;
+        ResetBody(pads[0].X + 1.55f, pads[0].Y);
+        if (picture is RectTransform rect) Layout(rect);
+        Hint = "Собирайте огоньки. Голубые маяки сохраняют точку возврата; красные ловушки нужно перепрыгнуть.";
+        messageTime = 4f;
+    }
+
+    public void Hide()
+    {
+        Active = false;
+        if (root != null) root.gameObject.SetActive(false);
+    }
+
+    public void Tick(float dt, float horizontal, bool jumpPressed, bool jumpHeld)
+    {
+        if (!Active || finished) return;
+        dt = Mathf.Clamp(dt, 0f, 0.05f);
+        if (dt <= 0f) return;
+        horizontal = Mathf.Clamp(horizontal, -1f, 1f);
+        if (Mathf.Abs(horizontal) < 0.08f) horizontal = 0f;
+        if (jumpPressed) jumpBuffer = BufferDuration;
+        Elapsed += dt;
+        messageTime = Mathf.Max(0f, messageTime - dt);
+        int steps = Mathf.CeilToInt(dt / (1f / 120f));
+        float step = dt / steps;
+        for (int i = 0; i < steps; i++)
+        {
+            if (!Step(step, horizontal, jumpHeld)) break;
+        }
+        UpdatePose(dt);
+        UpdateCamera(dt);
+        if (finished) Hint = "Уровень пройден";
+        else if (messageTime <= 0f)
+            Hint = grounded ? "Держите прыжок для высоты; короткое нажатие — низкий прыжок. Ещё одно нажатие в воздухе — двойной."
+                : doubleAvailable ? "Можно прыгнуть ещё раз в воздухе. Меняйте направление, чтобы попасть на остров."
+                : "Управляйте направлением в воздухе. Приземление восстановит оба прыжка.";
+    }
+
+    private bool Step(float dt, float horizontal, bool jumpHeld)
+    {
+        if (grounded && !Supports(pads[pad], x)) grounded = false;
+        if (grounded)
+        {
+            coyote = CoyoteDuration;
+            doubleAvailable = true;
+        }
+        else coyote = Mathf.Max(0f, coyote - dt);
+        TryJump(jumpHeld);
+        float acceleration = grounded ? (horizontal == 0f ? 54f : 42f) : (horizontal == 0f ? 18f : 26f);
+        vx = Mathf.MoveTowards(vx, horizontal * MaxSpeed, acceleration * dt);
+        if (horizontal != 0f) Facing = horizontal > 0f ? 1 : -1;
+        float previousX = x;
+        float previousY = y;
+        x += vx * dt;
+        if (grounded && !Supports(pads[pad], x))
+        {
+            grounded = false;
+            AirTime = 0f;
+        }
+        if (!grounded)
+        {
+            if (!jumpHeld && !jumpCut && vy > 0f)
+            {
+                vy *= 0.48f;
+                jumpCut = true;
+            }
+            vy -= Gravity * dt;
+            y += vy * dt;
+            AirTime += dt;
+            if (vy <= 0f && TryLand(previousX, previousY)) TryJump(jumpHeld);
+        }
+        else vy = 0f;
+        jumpBuffer = Mathf.Max(0f, jumpBuffer - dt);
+        if (grounded) TouchPlatform();
+        Progress = Mathf.Max(Progress, Mathf.Clamp01((x - (pads[0].X + 1.55f)) / (GoalX - (pads[0].X + 1.55f))));
+        for (int i = 1; i < pads.Length; i++)
+        {
+            Pad platform = pads[i];
+            float itemX = platform.X + platform.W * 0.5f;
+            float itemY = ItemY(i);
+            float nearestX = Mathf.Clamp(itemX, x - BodyHalfWidth, x + BodyHalfWidth);
+            float nearestY = Mathf.Clamp(itemY, y, y + BodyHeight);
+            if (!taken[i] && (new Vector2(itemX - nearestX, itemY - nearestY)).sqrMagnitude <= 0.24f * 0.24f)
+            {
+                taken[i] = true;
+                Collected++;
+            }
+            if (hazards[i] && Mathf.Abs(x - HazardX(i)) < BodyHalfWidth + HazardHalfWidth
+                && y < platform.Y + HazardHeight && y + BodyHeight > platform.Y)
+            {
+                HazardHits++;
+                Restart("Ловушка! Возврат к сохранённому маяку. Прыгайте до красного края острова.");
+                return false;
+            }
+        }
+        float floor = pads[0].Y;
+        for (int i = 1; i < pads.Length; i++) floor = Mathf.Min(floor, pads[i].Y);
+        if (y < floor - 4.2f)
+        {
+            Falls++;
+            Restart("Падение: возврат к маяку. Собранные огоньки сохранены; используйте двойной прыжок над дальними пропастями.");
+            return false;
+        }
+        if (grounded && pads[pad].Goal && Mathf.Abs(x - GoalX) < 0.45f)
+        {
+            Cleared = finished = true;
+            Progress = 1f;
+            vx = vy = jumpBuffer = 0f;
+            return false;
+        }
+        return true;
+    }
+
+    private void TryJump(bool held)
+    {
+        if (jumpBuffer <= 0f) return;
+        bool first = grounded || coyote > 0f;
+        if (!first && !doubleAvailable) return;
+        if (!first)
+        {
+            doubleAvailable = false;
+            DoubleJumps++;
+        }
+        grounded = false;
+        coyote = jumpBuffer = 0f;
+        vy = JumpSpeed;
+        jumpCut = false;
+        AirTime = fallClock = 0f;
+        Jumps++;
+        if (!held)
+        {
+            vy *= 0.48f;
+            jumpCut = true;
+        }
+    }
+
+    private static bool Supports(Pad platform, float footX)
+    {
+        return footX >= platform.X + 0.04f && footX <= platform.X + platform.W - 0.04f;
+    }
+
+    private bool TryLand(float previousX, float previousY)
+    {
+        int found = -1;
+        float highest = float.NegativeInfinity;
+        for (int i = 0; i < pads.Length; i++)
+        {
+            Pad platform = pads[i];
+            if (previousY < platform.Y || y > platform.Y) continue;
+            float fraction = previousY == y ? 1f : (previousY - platform.Y) / (previousY - y);
+            float hitX = Mathf.Lerp(previousX, x, fraction);
+            if (!Supports(platform, hitX) || !Supports(platform, x) || platform.Y <= highest) continue;
+            found = i;
+            highest = platform.Y;
+        }
+        if (found < 0) return false;
+        pad = found;
+        y = pads[found].Y;
+        vy = 0f;
+        grounded = doubleAvailable = true;
+        coyote = CoyoteDuration;
+        AirTime = fallClock = 0f;
+        TouchPlatform();
+        return true;
+    }
+
+    private void TouchPlatform()
+    {
+        if (!visited[pad])
+        {
+            visited[pad] = true;
+            PlatformsReached++;
+        }
+        if (!checkpoints[pad] || pad <= CheckpointPlatform) return;
+        CheckpointPlatform = pad;
+        if (!lit[pad])
+        {
+            lit[pad] = true;
+            CheckpointsReached++;
+        }
+        Hint = "Маяк сохранён: остров " + (pad + 1) + ". Падения и ловушки вернут сюда, не завершая испытание.";
+        messageTime = 2.5f;
+    }
+
+    public void RestartAtCheckpoint()
+    {
+        if (Active && !finished) Restart("Возврат к сохранённому маяку. Огоньки и время сохранены.");
+    }
+
+    private void Restart(string reason)
+    {
+        Restarts++;
+        Vector2 point = CheckpointPosition;
+        ResetBody(point.x, point.y);
+        Hint = reason;
+        messageTime = 3f;
+    }
+
+    private void ResetBody(float px, float py)
+    {
+        x = px;
+        y = py;
+        vx = vy = jumpBuffer = AirTime = fallClock = 0f;
+        grounded = doubleAvailable = true;
+        jumpCut = Rising = Falling = false;
+        coyote = CoyoteDuration;
+        pad = CheckpointPlatform;
+        Pose = 0;
+        PoseU = 0f;
+        camX = CameraTargetX();
+        camY = Mathf.Max(0f, y - 1.7f);
+        snap = true;
+    }
+
+    private void UpdatePose(float dt)
+    {
+        Rising = !grounded && vy > 0f;
+        Falling = !grounded && vy <= 0f;
+        if (grounded)
+        {
+            fallClock = 0f;
+            Pose = Mathf.Abs(vx) > 0.12f ? 3 : 0;
+            if (Pose == 3)
+            {
+                runClock += dt * Mathf.Lerp(6f, 13f, Mathf.Abs(vx) / MaxSpeed);
+                PoseU = (Mathf.FloorToInt(runClock) % 8 + 0.5f) / 8f;
+            }
+            else PoseU = (Mathf.FloorToInt(Elapsed * 3f) % 4 + 0.5f) / 4f;
+        }
+        else if (Rising)
+        {
+            fallClock = 0f;
+            Pose = 1;
+            PoseU = Mathf.Min(0.99f, AirTime / 0.58f);
+        }
+        else
+        {
+            fallClock += dt;
+            Pose = 2;
+            PoseU = (Mathf.FloorToInt(fallClock * 10f) % 6 + 0.5f) / 6f;
+        }
+    }
+
+    private float CameraTargetX()
+    {
+        float start = pads[0].X - 0.35f;
+        float end = pads[pads.Length - 1].X + pads[pads.Length - 1].W + 0.6f;
+        float lead = Facing > 0 ? 0.28f : 0.65f;
+        return Mathf.Clamp(x - lead * ViewWidth, start, Mathf.Max(start, end - ViewWidth));
+    }
+
+    private void UpdateCamera(float dt)
+    {
+        camX = Mathf.Lerp(camX, CameraTargetX(), 1f - Mathf.Exp(-dt * 5f));
+        float targetY = Mathf.Max(0f, y - viewHeight * 0.38f);
+        camY = Mathf.Lerp(camY, targetY, 1f - Mathf.Exp(-dt * 7f));
+    }
+
+    public void Layout(RectTransform picture)
+    {
+        if (!Active || picture == null || root == null || picture.rect.width < 8f || picture.rect.height < 8f) return;
+        viewHeight = ViewWidth * picture.rect.height / picture.rect.width;
+        ScreenX = (x - camX) / ViewWidth;
+        ScreenY = 0.16f + (y - camY) / viewHeight;
+        PlaceRow(haze, far, 0.9f);
+        PlaceRow(stones, pads, 1.15f);
+        for (int i = 0; i < items.Length; i++)
+        {
+            bool exists = i < pads.Length;
+            items[i].enabled = exists && i > 0 && !taken[i];
+            traps[i].enabled = exists && hazards[i];
+            checkpointPosts[i].enabled = checkpointLights[i].enabled = exists && checkpoints[i];
+            if (!exists) continue;
+            Pad platform = pads[i];
+            float center = platform.X + platform.W * 0.5f;
+            if (items[i].enabled) PlaceObject(items[i], center, ItemY(i), 0.48f, 0.48f);
+            if (traps[i].enabled) PlaceObject(traps[i], HazardX(i), platform.Y + HazardHeight * 0.5f, HazardHalfWidth * 2f, HazardHeight);
+            if (checkpoints[i])
+            {
+                Color color = lit[i] ? AcademyUi.Gold : AcademyUi.Cyan;
+                checkpointPosts[i].color = color;
+                checkpointLights[i].color = color;
+                PlaceObject(checkpointPosts[i], center - 0.55f, platform.Y + 0.48f, 0.07f, 0.96f);
+                PlaceObject(checkpointLights[i], center - 0.55f, platform.Y + 1.05f, 0.42f, 0.42f);
+            }
+        }
+        goal.color = Cleared ? AcademyUi.Cyan : AcademyUi.Gold;
+        PlaceObject(goal, GoalX, pads[pads.Length - 1].Y + 0.8f, 0.85f, 1.6f);
+    }
+
+    private float ItemY(int index)
+    {
+        return pads[index].Y + 0.88f + Mathf.Sin(Elapsed * 3f + index) * 0.08f;
+    }
+
+    private float HazardX(int index)
+    {
+        return pads[index].X + pads[index].W - 0.42f;
+    }
+
+    private void PlaceObject(Image image, float worldX, float worldY, float width, float height)
+    {
+        float sx = (worldX - camX) / ViewWidth;
+        float sy = 0.16f + (worldY - camY) / viewHeight;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = new Vector2(sx - width * 0.5f / ViewWidth, sy - height * 0.5f / viewHeight);
+        rect.anchorMax = new Vector2(sx + width * 0.5f / ViewWidth, sy + height * 0.5f / viewHeight);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    private void PlaceRow(Image[] images, Pad[] row, float depth)
+    {
+        for (int i = 0; i < images.Length; i++)
+        {
+            images[i].enabled = i < row.Length;
+            if (i >= row.Length) continue;
+            Pad platform = row[i];
+            float drift = platform.Decor ? platform.Drift : 1f;
+            float left = (platform.X - camX * drift) / ViewWidth;
+            float right = (platform.X + platform.W - camX * drift) / ViewWidth;
+            float top = 0.16f + (platform.Y - camY * drift + 0.325f * depth) / viewHeight;
+            RectTransform rect = images[i].rectTransform;
+            rect.anchorMin = new Vector2(left, top - depth / viewHeight);
+            rect.anchorMax = new Vector2(right, top);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.localScale = Vector3.one;
+        }
+    }
+
+    private void Build(Transform picture)
+    {
+        GameObject host = new GameObject("Agility World", typeof(RectTransform));
+        host.transform.SetParent(picture, false);
+        root = host.GetComponent<RectTransform>();
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = root.offsetMax = Vector2.zero;
+        Sprite platform = AcademyUi.Sprite("platform");
+        haze = Make(root, far.Length, platform, "Far island", new Color(0.65f, 0.63f, 0.86f, 0.5f));
+        stones = Make(root, 12, platform, "Island", Color.white);
+        checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
+        checkpointLights = Make(root, 12, AcademyUi.Sprite("glint_1") ?? UiKit.Circle, "Checkpoint beacon", AcademyUi.Cyan);
+        traps = Make(root, 12, AcademyUi.Sprite("fire_1") ?? UiKit.Circle, "Red edge trap", new Color(1f, 0.22f, 0.12f));
+        items = Make(root, 12, AcademyUi.Sprite("mote_1") ?? UiKit.Circle, "Magic mote", AcademyUi.Violet);
+        goal = Make(root, 1, AcademyUi.Sprite("glint_1") ?? UiKit.Circle, "Goal", AcademyUi.Gold)[0];
+    }
+
+    private static Image[] Make(RectTransform parent, int count, Sprite sprite, string name, Color color)
+    {
+        Image[] result = new Image[count];
+        for (int i = 0; i < count; i++)
+        {
+            GameObject obj = new GameObject(name + " " + (i + 1), typeof(RectTransform), typeof(Image));
+            obj.transform.SetParent(parent, false);
+            Image image = obj.GetComponent<Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = false;
+            image.sprite = sprite;
+            image.color = color;
+            result[i] = image;
+        }
+        return result;
+    }
+
+    public static string CourseName(int level)
+    {
+        switch (Mathf.Clamp(level, 0, 9))
+        {
+            case 0: return "Первые шаги";
+            case 1: return "Уверенное приземление";
+            case 2: return "Контроль силы";
+            case 3: return "Точность";
+            case 4: return "Дальние дистанции";
+            case 5: return "Смена высоты";
+            case 6: return "Сложный маршрут";
+            case 7: return "Выносливость";
+            case 8: return "Мастерство";
+            default: return "Экзамен на ловкость";
+        }
+    }
+
+    public static string CourseNote(int level)
+    {
+        switch (Mathf.Clamp(level, 0, 9))
+        {
+            case 0: return "Широкие острова, короткие прыжки и первые ступени высоты.";
+            case 1: return "Острова разной высоты: отпускайте прыжок для точной посадки.";
+            case 2: return "Чередуйте короткие и высокие прыжки; огоньки можно собрать на земле.";
+            case 3: return "Узкие площадки: тормозите и меняйте направление в воздухе.";
+            case 4: return "Чередование дальних и коротких прыжков. Берегитесь красных краёв.";
+            case 5: return "Высокие ступени: удерживайте прыжок и используйте второй в воздухе.";
+            case 6: return "Узкие острова, разные дистанции и высота; маяки через три острова.";
+            case 7: return "Длинный маршрут: двойной прыжок помогает над дальними пропастями.";
+            case 8: return "Мало широких площадок. Важны высота прыжка и воздушное торможение.";
+            default: return "Дальние пропасти, высокие острова и ловушки. Дойдите до золотого огня.";
+        }
+    }
+
+    private static Pad P(float x, float y, float w, bool goal)
+    {
+        return new Pad { X = x, Y = y, W = w, Goal = goal };
+    }
+
+    private static Pad[] Course(int level)
+    {
+        switch (Mathf.Clamp(level, 0, 9))
+        {
+            case 0:
+                return new Pad[5] { P(0f, 0f, 3.2f, false), P(3.75f, 0.35f, 3.1f, false), P(7.4f, 0.75f, 3.1f, false), P(11.05f, 0.25f, 3.1f, false), P(14.7f, 0.5f, 3.1f, true) };
+            case 1:
+                return new Pad[6] { P(0f, 0f, 3.2f, false), P(3.84f, 0.5f, 3.1f, false), P(7.49f, 0.95f, 3.1f, false), P(11.14f, 0.4f, 3.1f, false), P(14.79f, 0.85f, 3.1f, false), P(18.44f, 0.3f, 3.1f, true) };
+            case 2:
+                return new Pad[7] { P(0f, 0f, 3.2f, false), P(3.84f, 0.55f, 2.6f, false), P(8.26f, 0.15f, 2.6f, false), P(11.41f, 0.85f, 2.6f, false), P(15.71f, 0.3f, 2.6f, false), P(18.86f, 0.95f, 2.6f, false), P(23.17f, 0.45f, 2.6f, true) };
+            case 3:
+                return new Pad[7] { P(0f, 0f, 2.6f, false), P(4.08f, 0.65f, 2.6f, false), P(8.5f, 0.2f, 2.6f, false), P(11.78f, 1.05f, 2.6f, false), P(16.19f, 0.4f, 2.6f, false), P(19.47f, 0.85f, 2.6f, false), P(23.89f, 0.25f, 2.6f, true) };
+            case 4:
+                return new Pad[8] { P(0f, 0f, 2.6f, false), P(4.08f, 0.6f, 2.6f, false), P(8.5f, 0.15f, 2.6f, false), P(14.26f, 1.05f, 2.6f, false), P(18.67f, 0.4f, 2.6f, false), P(21.95f, 0.85f, 2.6f, false), P(27.72f, 0.2f, 2.6f, false), P(31f, 0.65f, 2.6f, true) };
+            case 5:
+                return new Pad[8] { P(0f, 0f, 2.6f, false), P(4f, 0.85f, 2.25f, false), P(8.75f, 0.25f, 2.25f, false), P(14.4f, 1.4f, 2.25f, false), P(19.14f, 0.45f, 2.25f, false), P(22.34f, 1.05f, 2.25f, false), P(27.09f, 0.15f, 2.25f, false), P(30.29f, 0.8f, 2.25f, true) };
+            case 6:
+                return new Pad[9] { P(0f, 0f, 2.6f, false), P(4f, 1f, 2.25f, false), P(9.1f, 0.25f, 2.25f, false), P(14.75f, 1.6f, 2.25f, false), P(19.84f, 0.5f, 2.25f, false), P(23.04f, 1.15f, 2.25f, false), P(28.14f, 0.15f, 2.25f, false), P(31.34f, 1.35f, 2.25f, false), P(36.43f, 0.35f, 2.25f, true) };
+            case 7:
+                return new Pad[10] { P(0f, 0f, 2.6f, false), P(3.92f, 1.1f, 2.25f, false), P(9.27f, 0.3f, 2.25f, false), P(16.42f, 1.75f, 2.25f, false), P(21.77f, 0.5f, 2.25f, false), P(24.89f, 1.25f, 2.25f, false), P(32.3f, 0.2f, 2.25f, false), P(35.42f, 1.6f, 2.25f, false), P(40.77f, 0.45f, 2.25f, false), P(47.92f, 1.2f, 2.25f, true) };
+            case 8:
+                return new Pad[11] { P(0f, 0f, 2.6f, false), P(3.92f, 1.25f, 2.05f, false), P(9.53f, 0.4f, 2.05f, false), P(16.68f, 1.95f, 2.05f, false), P(22.29f, 0.65f, 2.05f, false), P(25.41f, 1.4f, 2.05f, false), P(32.82f, 0.25f, 2.05f, false), P(35.94f, 1.7f, 2.05f, false), P(41.55f, 0.5f, 2.05f, false), P(48.7f, 1.55f, 2.05f, false), P(54.31f, 0.3f, 2.05f, true) };
+            default:
+                return new Pad[12] { P(0f, 0f, 2.6f, false), P(3.92f, 1.35f, 2.05f, false), P(9.8f, 0.45f, 2.05f, false), P(16.82f, 2.1f, 2.05f, false), P(25.22f, 0.7f, 2.05f, false), P(28.34f, 1.5f, 2.05f, false), P(35.75f, 0.3f, 2.05f, false), P(38.87f, 1.85f, 2.05f, false), P(47.27f, 0.6f, 2.05f, false), P(54.29f, 1.7f, 2.05f, false), P(60.16f, 0.4f, 2.05f, false), P(63.28f, 1.25f, 2.05f, true) };
+        }
+    }
 }

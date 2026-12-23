@@ -1,3 +1,4 @@
+#if false
 public enum GestureKind
 {
 	None,
@@ -6,3 +7,4 @@ public enum GestureKind
 	TooLong,
 	Pinned
 }
+#endif

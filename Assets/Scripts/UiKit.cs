@@ -98,7 +98,7 @@ public static class UiKit
 			texture2D.SetPixels32(array);
 			texture2D.Apply();
 			texture2D.filterMode = FilterMode.Bilinear;
-			panel = Sprite.Create(texture2D, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 100f);
+			panel = Sprite.Create(texture2D, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
 			return panel;
 		}
 	}
@@ -120,13 +120,13 @@ public static class UiKit
 				for (int j = 0; j < 64; j++)
 				{
 					float t = Vector2.Distance(new Vector2(j, i), b) / num;
-					byte a = (byte)(Mathf.Clamp01(1f - Mathf.SmoothStep(0.88f, 1f, t)) * 255f);
+					byte a = (byte)((1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 1f, t))) * 255f);
 					array[i * 64 + j] = new Color32(255, 255, 255, a);
 				}
 			}
 			texture2D.SetPixels32(array);
 			texture2D.Apply();
-			circle = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
+			circle = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
 			return circle;
 		}
 	}
@@ -155,7 +155,7 @@ public static class UiKit
 			texture2D.SetPixels32(array);
 			texture2D.Apply();
 			texture2D.filterMode = FilterMode.Bilinear;
-			heart = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
+			heart = Sprite.Create(texture2D, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
 			return heart;
 		}
 	}
@@ -585,7 +585,7 @@ public static class UiKit
 		texture.SetPixels(pixels);
 		paint(texture);
 		texture.Apply();
-		return Sprite.Create(texture, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f);
+		return Sprite.Create(texture, new Rect(0f, 0f, 64f, 64f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
 	}
 
 	private static void Stamp(Texture2D texture, int x, int y, int w, int h)

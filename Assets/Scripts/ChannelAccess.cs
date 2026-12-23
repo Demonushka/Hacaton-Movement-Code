@@ -1,3 +1,4 @@
+#if false
 using UnityEngine;
 
 public sealed class ChannelAccess
@@ -303,3 +304,4 @@ public sealed class ChannelAccess
 		return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
 	}
 }
+#endif

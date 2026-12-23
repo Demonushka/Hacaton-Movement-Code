@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+public static class AcademyUi
+{
+    public static readonly Color Ink = new Color(0.16f, 0.08f, 0.04f, 0.94f);
+    public static readonly Color Gold = new Color(0.95f, 0.84f, 0.58f);
+    public static readonly Color Cream = new Color(0.97f, 0.92f, 0.82f);
+    public static readonly Color Violet = new Color(0.86f, 0.68f, 0.34f);
+    public static readonly Color Cyan = new Color(0.494f, 0.686f, 0.796f);
+    private static readonly Dictionary<string, Sprite> Art = new Dictionary<string, Sprite>();
+
+    public static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
+    {
+        var obj = new GameObject(name, typeof(RectTransform));
+        obj.transform.SetParent(parent, false);
+        var rect = obj.GetComponent<RectTransform>();
+        Place(rect, position, size);
+        return rect;
+    }
+
+    public static void Place(RectTransform rect, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+    }
+
+    public static Image Image(Transform parent, string name, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
+    {
+        var image = UiKit.Image(parent, name, color);
+        image.sprite = sprite != null ? sprite : UiKit.Panel;
+        Place(image.rectTransform, position, size);
+        return image;
+    }
+
+    public static TMP_Text Text(Transform parent, string value, Vector2 position, Vector2 size, int fontSize = 26, Color? color = null)
+    {
+        var rect = Rect(parent, "Text", position, size);
+        var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = UiKit.FontAsset;
+        text.text = value;
+        text.fontSize = fontSize;
+        text.color = color ?? Cream;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.raycastTarget = false;
+        text.richText = false;
+        return text;
+    }
+
+    public static Button Button(Transform parent, string value, Vector2 position, Vector2 size, UnityAction clicked)
+    {
+        var image = Image(parent, value, position, size, Color.white);
+        image.raycastTarget = true;
+        var button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        var colors = button.colors;
+        colors.normalColor = new Color(0.24f, 0.14f, 0.07f);
+        colors.highlightedColor = new Color(0.45f, 0.28f, 0.14f);
+        colors.selectedColor = colors.highlightedColor;
+        colors.pressedColor = new Color(0.16f, 0.08f, 0.04f);
+        colors.fadeDuration = 0.12f;
+        button.colors = colors;
+        button.onClick.AddListener(() =>
+        {
+            if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("click");
+            clicked?.Invoke();
+        });
+        Text(image.transform, value, Vector2.zero, size - new Vector2(16, 8), 25, Gold);
+        var outline = image.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
+        outline.effectDistance = new Vector2(1, -1);
+        return button;
+    }
+
+    public static Image Bar(Transform parent, Vector2 position, Vector2 size, Color color)
+    {
+        var track = Image(parent, "Bar track", position, size, new Color(0.1f, 0.06f, 0.03f, 0.92f));
+        var fill = Image(track.transform, "Fill", Vector2.zero, size, color);
+        fill.rectTransform.pivot = new Vector2(0, 0.5f);
+        fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new Vector2(0, 0.5f);
+        return fill;
+    }
+
+    public static void Fill(Image fill, float fraction)
+    {
+        fill.rectTransform.localScale = new Vector3(Mathf.Clamp01(fraction), 1, 1);
+    }
+
+    public static Sprite Sprite(string key)
+    {
+        if (Art.TryGetValue(key, out var cached)) return cached;
+        Sprite best = null;
+        float area = 0;
+        foreach (var sprite in Resources.LoadAll<Sprite>("Art/" + key))
+        {
+            float candidate = sprite.rect.width * sprite.rect.height;
+            if (candidate <= area) continue;
+            best = sprite;
+            area = candidate;
+        }
+        if (best == null)
+        {
+            var texture = Resources.Load<Texture2D>("Art/" + key);
+            if (texture != null)
+                best = UnityEngine.Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
+        }
+        Art[key] = best;
+        return best;
+    }
+
+    public static Image Background(Transform parent, string key, float alpha = 0.48f)
+    {
+        var image = UiKit.Image(parent, "Academy background", new Color(1, 1, 1, alpha));
+        image.sprite = Sprite(key);
+        UiKit.Stretch(image.rectTransform);
+        return image;
+    }
+}

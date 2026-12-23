@@ -1,3 +1,4 @@
+#if false
 using UnityEngine;
 
 public sealed class ChannelWatch
@@ -146,3 +147,4 @@ public sealed class ChannelWatch
 		Delta = 0f;
 	}
 }
+#endif

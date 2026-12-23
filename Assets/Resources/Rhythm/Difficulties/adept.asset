@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 586d5098971202a47a2ddcdd994f56e3, type: 3}
+  m_Name: adept
+  m_EditorClassIdentifier: Assembly-CSharp::RhythmDifficulty
+  Index: 1
+  Id: adept
+  DisplayName: "\u0410\u0434\u0435\u043F\u0442"
+  PerfectWindow: 0.055
+  GreatWindow: 0.095
+  GoodWindow: 0.15
+  ApproachSeconds: 2.15
+  GreatWeight: 0.8
+  GoodWeight: 0.5
+  WrongInputPenalty: 0.3
+  PassAccuracy: 0.65
