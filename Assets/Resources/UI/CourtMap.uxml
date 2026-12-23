@@ -9,9 +9,8 @@
                 <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
                 <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
                 <ui:VisualElement class="card-well">
-                    <ui:Label text="—  ·  —" class="kicker" />
+                    <ui:Label text="АКАДЕМИЯ   /   AETHERIA" class="kicker" />
                     <ui:Label text="Выбор испытания" class="title alchemy-title" />
-                    <ui:Label text="Алхимия, арена и ловкость" class="subtitle" />
                     <ui:VisualElement class="rule" picking-mode="Ignore" />
                     <ui:VisualElement name="court-cards" class="mode-stack" picking-mode="Ignore" />
                     <ui:VisualElement class="parchment-row" picking-mode="Ignore">

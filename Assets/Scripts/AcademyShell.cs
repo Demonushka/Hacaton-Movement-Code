@@ -24,7 +24,6 @@ public sealed class AcademyShell : MonoBehaviour
 
     private const int HudSortOrder = 40;
     private const int PanelSortOrder = 60;
-    private const int BackdropSortOrder = 30;
     private static readonly string[] ModeText =
     {
         "Сотворите зелье под музыку: ловите руны на двух дорожках, удерживайте длинные ноты и держите комбо до конца трека.",
@@ -114,10 +113,7 @@ public sealed class AcademyShell : MonoBehaviour
 
     private VideoPlayer player;
     private RenderTexture loopTexture;
-    private Canvas backdropCanvas;
-    private UnityEngine.UI.RawImage videoImage;
-    private UnityEngine.UI.AspectRatioFitter videoFitter;
-    private Sprite stillSprite;
+    private bool backdropVisible;
     private string currentLoop;
     private Rect lastSafeArea;
     private int lastSafeWidth;
@@ -128,7 +124,6 @@ public sealed class AcademyShell : MonoBehaviour
         input = controls;
         AlchemyLab.Load();
         BuildHud();
-        BuildBackdrop();
         BuildEventSystem();
         BuildPanel();
         if (!Ready) return;
@@ -291,9 +286,16 @@ public sealed class AcademyShell : MonoBehaviour
             art.pickingMode = PickingMode.Ignore;
             var sprite = AcademyUi.Sprite(CourtArt[i]);
             if (sprite != null) art.style.backgroundImage = new StyleBackground(sprite);
+            var emblem = new VisualElement { pickingMode = PickingMode.Ignore };
+            emblem.AddToClassList("mode-emblem");
+            string figure = i == 0 ? "potion_1" : i == 1 ? "mage_battle_1" : "jump_3";
+            emblem.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(figure));
+            art.Add(emblem);
             card.Add(art);
             card.Add(Word(ModeTitle(i), "mode-name"));
-            card.Add(Word(ModeText[i], "mode-text"));
+            card.Add(Word(i == 0 ? "Ловите ноты в такт музыке и сварите волшебное зелье."
+                : i == 1 ? "Сплетайте руны в заклинания и отражайте удары соперника."
+                : "Прыгайте по парящим островам и собирайте огоньки.", "mode-text"));
             TextButton(card, CourtCaption[i], open[i]);
             holder.Add(card);
         }
@@ -1032,6 +1034,10 @@ public sealed class AcademyShell : MonoBehaviour
         page = "trial";
         trialRoot = AcademyUi.Rect(hudRoot, name, Vector2.zero, new Vector2(1600, 900));
         trialRoot.gameObject.AddComponent<CanvasGroup>();
+        var surround = AcademyUi.Background(trialRoot, "library", 1f);
+        surround.color = new Color(0.23f, 0.18f, 0.31f);
+        surround.raycastTarget = false;
+        surround.rectTransform.sizeDelta = new Vector2(1600, 900);
         return trialRoot;
     }
 
@@ -1130,6 +1136,11 @@ public sealed class AcademyShell : MonoBehaviour
         SetTouchBlocked(true);
         if (trialRoot != null) trialRoot.gameObject.SetActive(false);
         if (resultTitle != null) resultTitle.text = result.Title;
+        var seal = root.Q<VisualElement>("result-seal");
+        if (seal != null) seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(
+            !result.Success ? "book_icon" : resultMode == 0 ? "potion_" + (resultVariant / Math.Max(1, Difficulties().Length) + 1)
+            : resultMode == 1 ? "mage_battle_1" : "hero_joy"));
+        if (seal != null) seal.parent.EnableInClassList("retry-result", !result.Success);
         if (resultBody != null)
         {
             resultBody.text = (result.Success ? "Испытание пройдено\n\n" : "Испытание завершено\n\n") + result.Statistics;
@@ -1256,6 +1267,7 @@ public sealed class AcademyShell : MonoBehaviour
     private void Show(string key)
     {
         if (!screens.TryGetValue(key, out var screen)) return;
+        var outgoing = page != null && page != key && screens.TryGetValue(page, out var previous) ? previous : null;
         HideScreens();
         page = key;
         CurrentPage = Title(key);
@@ -1267,7 +1279,14 @@ public sealed class AcademyShell : MonoBehaviour
         screen.style.display = DisplayStyle.Flex;
         if (key == "settings") BuildSettingsScreen();
         Fade(screen);
-        if (key != "pause") PlayLoop(Loop(key));
+        if (outgoing != null && key != "pause" && outgoing.name != "pause-root")
+        {
+            // A short veil bridges the outgoing screen without keeping its buttons interactive.
+            backdropVeil.AddToClassList("changing");
+            backdropVeil.schedule.Execute(() => backdropVeil.RemoveFromClassList("changing")).StartingIn(40);
+        }
+        backdropVeil.EnableInClassList("home-light", key == "menu");
+        if (key != "pause") PlayLoop(Loop(key == "result" ? ModeScreen(resultMode) : key));
         FocusFirst(screen);
     }
 
@@ -1386,112 +1405,62 @@ public sealed class AcademyShell : MonoBehaviour
     {
         if (backdrop != null) backdrop.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         if (backdropVeil != null) backdropVeil.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-        if (!visible)
-        {
-            if (backdropCanvas != null) backdropCanvas.gameObject.SetActive(false);
-            return;
-        }
-        ShowLoopSurface();
-    }
-
-    private void BuildBackdrop()
-    {
-        var host = new GameObject("Academy backdrop", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
-        host.transform.SetParent(transform, false);
-        var canvas = host.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = BackdropSortOrder;
-        var scaler = host.GetComponent<UnityEngine.UI.CanvasScaler>();
-        scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1600, 900);
-        scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
-        host.GetComponent<UnityEngine.UI.GraphicRaycaster>().enabled = false;
-        var surface = new GameObject("Video loop", typeof(RectTransform));
-        surface.transform.SetParent(host.transform, false);
-        videoImage = surface.AddComponent<UnityEngine.UI.RawImage>();
-        videoImage.raycastTarget = false;
-        videoImage.color = new Color(1f, 1f, 1f, 0f);
-        var rect = videoImage.rectTransform;
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        videoFitter = surface.AddComponent<UnityEngine.UI.AspectRatioFitter>();
-        videoFitter.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.EnvelopeParent;
-        backdropCanvas = canvas;
-        host.SetActive(false);
-    }
-
-    private void ShowLoopSurface()
-    {
-        bool video = loopTexture != null && videoImage != null && videoImage.texture == loopTexture && videoImage.color.a > 0.01f;
-        if (backdropCanvas != null) backdropCanvas.gameObject.SetActive(video);
-        if (backdrop != null)
-        {
-            if (video) backdrop.style.backgroundImage = StyleKeyword.None;
-            else if (stillSprite != null) backdrop.style.backgroundImage = new StyleBackground(stillSprite);
-        }
+        backdropVisible = visible;
+        if (player == null || !player.isPrepared) return;
+        if (visible) player.Play();
+        else player.Pause();
     }
 
     private void SetBackdropArt(string key)
     {
-        stillSprite = AcademyUi.Sprite(key);
-        ShowLoopSurface();
-    }
-
-    private void OnLoopPrepared(VideoPlayer source)
-    {
-        source.isLooping = true;
-        source.Play();
-        if (videoImage != null) videoImage.color = Color.white;
-        ShowLoopSurface();
+        var still = AcademyUi.Sprite(key);
+        if (still != null) backdrop.style.backgroundImage = new StyleBackground(still);
     }
 
     private void PlayLoop(string name)
     {
-        if (videoImage == null || currentLoop == name) return;
+        if (currentLoop == name) return;
         currentLoop = name;
+        SetBackdropArt(StillKey(name));
+        if (player != null) player.Stop();
         var clip = Resources.Load<VideoClip>("Loops/" + name);
-        if (clip == null)
-        {
-            if (videoImage != null) videoImage.color = new Color(1f, 1f, 1f, 0f);
-            SetBackdropArt(StillKey(name));
-            return;
-        }
+        if (clip == null) return;
         if (player == null)
         {
-            player = backdropCanvas.gameObject.AddComponent<VideoPlayer>();
+            player = gameObject.AddComponent<VideoPlayer>();
             player.playOnAwake = false;
             player.isLooping = true;
             player.audioOutputMode = VideoAudioOutputMode.None;
             player.renderMode = VideoRenderMode.RenderTexture;
             player.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
-            player.waitForFirstFrame = false;
+            player.frameReady += OnBackdropFrame;
+            player.errorReceived += (_, error) => SetBackdropArt(StillKey(currentLoop));
         }
-        if (loopTexture != null)
+        // Keep the illustration until the decoder has actually delivered a frame.
+        int width = (int)clip.width, height = (int)clip.height;
+        if (loopTexture == null || loopTexture.width != width || loopTexture.height != height)
         {
             player.targetTexture = null;
-            loopTexture.Release();
-            UnityEngine.Object.Destroy(loopTexture);
-            loopTexture = null;
+            if (loopTexture != null)
+            {
+                loopTexture.Release();
+                Destroy(loopTexture);
+            }
+            loopTexture = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32);
+            loopTexture.wrapMode = TextureWrapMode.Clamp;
+            loopTexture.Create();
         }
-        loopTexture = new RenderTexture(Mathf.Max(16, (int)clip.width), Mathf.Max(16, (int)clip.height), 0, RenderTextureFormat.ARGB32);
-        loopTexture.useMipMap = false;
-        loopTexture.autoGenerateMips = false;
-        loopTexture.filterMode = FilterMode.Bilinear;
-        loopTexture.wrapMode = TextureWrapMode.Clamp;
-        loopTexture.Create();
-        videoFitter.aspectRatio = clip.width / Mathf.Max(1f, clip.height);
-        videoImage.texture = loopTexture;
-        videoImage.color = new Color(1f, 1f, 1f, 0f);
         player.clip = clip;
         player.targetTexture = loopTexture;
-        player.prepareCompleted -= OnLoopPrepared;
-        player.prepareCompleted += OnLoopPrepared;
-        player.Stop();
-        player.Prepare();
-        if (backdropCanvas != null) backdropCanvas.gameObject.SetActive(false);
-        if (backdrop != null && stillSprite != null) backdrop.style.backgroundImage = new StyleBackground(stillSprite);
+        player.sendFrameReadyEvents = true;
+        player.Play();
+    }
+
+    private void OnBackdropFrame(VideoPlayer source, long frame)
+    {
+        source.sendFrameReadyEvents = false;
+        backdrop.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(loopTexture));
+        if (!backdropVisible) source.Pause();
     }
 
     private static string StillKey(string loop)
@@ -1529,8 +1498,8 @@ public sealed class AcademyShell : MonoBehaviour
 
     private static string ModeTitle(int index)
     {
-        if (index == 0) return "Alchemy Rhythm";
-        return index == 1 ? "Magic Arena" : "Agility Trials";
+        if (index == 0) return "Алхимия";
+        return index == 1 ? "Магическая арена" : "Испытание ловкости";
     }
 
     private static int SlotOf(RhythmTrack track)

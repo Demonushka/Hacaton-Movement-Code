@@ -9,6 +9,7 @@
                 <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
                 <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
                 <ui:VisualElement class="card-well">
+                    <ui:VisualElement name="result-seal" picking-mode="Ignore" />
                     <ui:Label name="result-title" text="" class="title alchemy-title" />
                     <ui:Label name="result-body" text="" class="subtitle" />
                     <ui:VisualElement class="rule" picking-mode="Ignore" />

@@ -9,8 +9,12 @@
                 <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
                 <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
                 <ui:VisualElement class="card-well">
-                    <ui:Label text="—  ·  —" class="kicker" />
-                    <ui:Label name="menu-title" text="Aetheria" class="title" />
+                    <ui:VisualElement class="sigil" picking-mode="Ignore">
+                        <ui:VisualElement class="sigil-line" />
+                        <ui:VisualElement class="sigil-star"><ui:VisualElement class="sigil-heart" /></ui:VisualElement>
+                        <ui:VisualElement class="sigil-line" />
+                    </ui:VisualElement>
+                    <ui:Label name="menu-title" text="AETHERIA" class="title" />
                     <ui:Label text="Академия трёх испытаний" class="subtitle" />
                     <ui:VisualElement class="rule" picking-mode="Ignore" />
                     <ui:Button name="new-game" text="Играть" class="shell-button shell-button-primary" />
