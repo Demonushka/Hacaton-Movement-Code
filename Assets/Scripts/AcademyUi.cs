@@ -93,6 +93,41 @@ public static class AcademyUi
         fill.rectTransform.localScale = new Vector3(Mathf.Clamp01(fraction), 1, 1);
     }
 
+    private static Sprite halo;
+    public static Sprite Halo
+    {
+        get
+        {
+            if (halo != null) return halo;
+            const int size = 96;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float distance = new Vector2(x - 47.5f, y - 47.5f).magnitude / 48;
+                    float alpha = 1 - Mathf.SmoothStep(0, 1, distance);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * alpha));
+                }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            halo = UnityEngine.Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect);
+            return halo;
+        }
+    }
+
+    // Coordinates in the painted sheets are measured from the top left.
+    public static Sprite Illustration(string sheet, int x, int y, int width, int height)
+    {
+        string key = sheet + "_" + x + "_" + y + "_" + width + "_" + height;
+        if (Art.TryGetValue(key, out var cached) && cached != null) return cached;
+        var texture = Resources.Load<Texture2D>("Art/" + sheet);
+        var rect = new Rect(x, texture.height - y - height, width, height);
+        var sprite = UnityEngine.Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        Art[key] = sprite;
+        return sprite;
+    }
+
     public static Sprite Sprite(string key)
     {
         if (Art.TryGetValue(key, out var cached)) return cached;

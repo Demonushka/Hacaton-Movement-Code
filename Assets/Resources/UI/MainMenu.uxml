@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="GameShell.uss" />
     <ui:VisualElement name="menu-root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="stargazer" picking-mode="Ignore" />
         <ui:VisualElement class="card-stack home-stack">
             <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
             <ui:VisualElement name="menu-card" class="menu-card">

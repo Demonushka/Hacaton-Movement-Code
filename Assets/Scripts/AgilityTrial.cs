@@ -103,7 +103,7 @@ public sealed class AgilityTrial : AcademyTrial
         progress = AcademyUi.Bar(view, new Vector2(0f, 332f), new Vector2(1480f, 12f), AcademyUi.Gold);
         statistics = AcademyUi.Text(view, "", new Vector2(-360f, 307f), new Vector2(760f, 40f), 23);
         checkpoint = AcademyUi.Text(view, "", new Vector2(400f, 307f), new Vector2(680f, 40f), 23, AcademyUi.Cyan);
-        Image world = AcademyUi.Image(view, "Agility picture", new Vector2(0f, -20f), new Vector2(1480f, 600f), Color.white, AcademyUi.Sprite("agility_canyon"));
+        Image world = AcademyUi.Image(view, "Agility picture", new Vector2(0f, -20f), new Vector2(1480f, 600f), Color.white, AcademyUi.Illustration("academy_worlds", 1, 794, 1252, 459));
         picture = world.rectTransform;
         picture.gameObject.AddComponent<RectMask2D>();
         var border = picture.gameObject.AddComponent<Outline>();

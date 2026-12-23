@@ -32,7 +32,7 @@ public sealed class AcademyShell : MonoBehaviour
     };
     private static readonly string[] CourtCaption = { "Начать варку", "Выйти на арену", "Выбрать курс" };
     private static readonly string[] CourtClass = { "mode-card-alchemy", "mode-card-arena", "mode-card-agility" };
-    private static readonly string[] CourtArt = { "alchemy_workshop", "star_hall", "agility_canyon" };
+    private readonly VisualElement[] sparks = new VisualElement[13];
     private static readonly Dictionary<string, string> PotionLore = new Dictionary<string, string>
     {
         { "potion_healing", "Тёплое золотистое зелье. Ровный темп учит держать обе дорожки без спешки." },
@@ -209,6 +209,17 @@ public sealed class AcademyShell : MonoBehaviour
             return;
         }
         menuTitle = root.Q<Label>("menu-title");
+        var portrait = menu.Q<VisualElement>("stargazer");
+        portrait.style.backgroundImage = new StyleBackground(AcademyUi.Sprite("stargazer"));
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            var spark = new VisualElement { pickingMode = PickingMode.Ignore };
+            spark.AddToClassList("star-mote");
+            spark.style.left = Length.Percent(6 + i * 19 % 30);
+            spark.style.width = spark.style.height = 3 + i % 5;
+            portrait.Add(spark);
+            sparks[i] = spark;
+        }
         briefTitle = root.Q<Label>("brief-title");
         briefSituation = root.Q<Label>("brief-situation");
         briefTask = root.Q<Label>("brief-task");
@@ -284,13 +295,11 @@ public sealed class AcademyShell : MonoBehaviour
             var art = new VisualElement();
             art.AddToClassList("mode-art");
             art.pickingMode = PickingMode.Ignore;
-            var sprite = AcademyUi.Sprite(CourtArt[i]);
-            if (sprite != null) art.style.backgroundImage = new StyleBackground(sprite);
-            var emblem = new VisualElement { pickingMode = PickingMode.Ignore };
-            emblem.AddToClassList("mode-emblem");
-            string figure = i == 0 ? "potion_1" : i == 1 ? "mage_battle_1" : "jump_3";
-            emblem.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(figure));
-            art.Add(emblem);
+            var painting = new VisualElement { pickingMode = PickingMode.Ignore };
+            painting.AddToClassList("trial-illustration");
+            painting.style.backgroundImage = new StyleBackground(
+                AcademyUi.Illustration("trial_paintings", 512 * i + 3, i == 2 ? 26 : 112, 506, 653));
+            art.Add(painting);
             card.Add(art);
             card.Add(Word(ModeTitle(i), "mode-name"));
             card.Add(Word(i == 0 ? "Ловите ноты в такт музыке и сварите волшебное зелье."
@@ -1481,6 +1490,12 @@ public sealed class AcademyShell : MonoBehaviour
     {
         FitSafe();
         if (page != "menu" || menuTitle == null) return;
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            float t = Mathf.Repeat(Time.unscaledTime * (0.18f + i % 4 * 0.04f) + i * 0.618f, 1f);
+            sparks[i].style.translate = new Translate(Mathf.Sin(i + 6f * t) * 18f, -300f * t);
+            sparks[i].style.opacity = Mathf.Sin(t * Mathf.PI);
+        }
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.1f);
         menuTitle.style.unityTextOutlineWidth = 0.45f + 0.55f * pulse;
         menuTitle.style.unityTextOutlineColor = new Color(1f, 0.9f, 0.58f, 0.4f + 0.45f * pulse);

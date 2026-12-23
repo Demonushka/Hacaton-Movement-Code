@@ -1343,11 +1343,17 @@
 .is-hidden .mode-card { translate: 0 24px; opacity: 0; }
 .mode-card-arena { transition-delay: 0.04s; }
 .mode-card-agility { transition-delay: 0.08s; }
-.mode-art { height: 275px; overflow: hidden; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
-.mode-emblem { width: 70%; height: 88%; -unity-background-scale-mode: scale-to-fit; }
-.mode-card-alchemy .mode-emblem { height: 70%; margin-bottom: 22px; }
+.mode-art { height: 388px; flex-shrink: 0; overflow: hidden; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
+.trial-illustration {
+    width: 100%; height: 100%;
+    -unity-background-scale-mode: scale-and-crop;
+    transition-property: scale;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out;
+}
+.mode-card:hover .trial-illustration { scale: 1.055 1.055; }
 .mode-name { font-size: 32px; }
-.mode-text { font-size: 24px; min-height: 99px; padding: 4px 8px; }
+.mode-text { font-size: 24px; min-height: 84px; padding: 4px 8px; }
 .mode-card-alchemy .mode-name { color: #E7BAFF; }
 .mode-card-arena .mode-name { color: #FFB59D; }
 .mode-card-agility .mode-name { color: #A7EBD1; }
@@ -1382,3 +1388,33 @@
 .touch .touch-guide { display: flex; }
 .handbook-column { background-color: rgba(25, 20, 35, 0.97); }
 .handbook-aspect { background-color: #302638; }
+
+#stargazer {
+    position: absolute;
+    right: 1%;
+    bottom: -5px;
+    width: 975px;
+    max-width: 49%;
+    height: 978px;
+    background-size: contain;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    transition-property: translate, opacity;
+    transition-duration: 0.48s;
+    transition-timing-function: ease-out;
+}
+.is-hidden #stargazer { translate: 38px 0; opacity: 0; }
+.star-mote { position: absolute; bottom: 48%; rotate: 45deg; background-color: #FFE6A5; }
+#menu-card .shell-button { border-color: rgba(209, 157, 90, 0.43); background-color: rgba(74, 52, 73, 0.59); }
+#menu-card .shell-button:hover, #menu-card .shell-button:focus { background-color: #64415B; border-color: #FFD986; }
+#menu-card .shell-button:active { background-color: #2A1929; }
+#menu-card #new-game { background-color: #F7CA78; border-color: #FFE8BD; border-width: 3px; }
+#menu-card #new-game:hover { background-color: #FFE0A6; }
+#menu-card #new-game:active { background-color: #DFA154; }
+#menu-card .corner { width: 38px; height: 38px; }
+#court-card .mode-art { border-width: 2px; border-color: rgba(255, 215, 136, 0.68); }
+#court-card .mode-card { padding: 8px 8px 12px 8px; }
+#court-card .mode-card-alchemy .shell-button { background-color: #54315F; }
+#court-card .mode-card-arena .shell-button { background-color: #703B37; }
+#court-card .mode-card-agility .shell-button { background-color: #22504F; }
+#court-card .mode-card .shell-button:hover { border-color: #FFE7AA; }

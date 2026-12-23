@@ -284,7 +284,7 @@ public sealed class MagicArena : AcademyTrial
         owned = AcademyUi.Rect(Root, "Magic Arena", Vector2.zero, new Vector2(1600, 900));
         owned.SetSiblingIndex(1);
         Image(owned, "Backdrop", Vector2.zero, new Vector2(1600, 900), new Color(0.035f, 0.03f, 0.09f));
-        var backdrop = AcademyUi.Background(owned, local ? "corridor" : "star_hall", 0.64f);
+        var backdrop = AcademyUi.Background(owned, local ? "corridor" : "star_hall", 0.36f);
         backdrop.raycastTarget = false;
         world = AcademyUi.Rect(owned, "Arena world", Vector2.zero, new Vector2(1600, 900));
         var centre = new Vector2(0, -10);
@@ -293,24 +293,10 @@ public sealed class MagicArena : AcademyTrial
             Image(world, "Brass edge", centre + Vector2.right * 717 * side, new Vector2(4, 558), AcademyUi.Gold);
             Image(world, "Brass edge", centre + Vector2.up * 277 * side, new Vector2(1430, 4), AcademyUi.Gold);
         }
-        Image(world, "Arena floor", centre, new Vector2(1430, 550), new Color(0.09f, 0.07f, 0.16f, 0.80f));
-        var engraving = new Color(0.96f, 0.73f, 0.47f, 0.23f);
-        AcademyUi.Ring(world, centre, 526, new Color(0.89f, 0.69f, 1, 0.31f));
-        AcademyUi.Ring(world, centre, 310, new Color(1, 0.78f, 0.5f, 0.35f));
-        for (int i = 0; i < 16; i++)
-        {
-            float angle = i * Mathf.PI / 8;
-            var point = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 193;
-            AcademyUi.Diamond(world, point, i % 4 == 0 ? 17 : 8, engraving);
-        }
+        Image(world, "Celestial court", centre, new Vector2(1430, 550), Color.white,
+            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
         foreach (int side in new[] { -1, 1 })
-        {
-            var crest = centre + Vector2.right * side * 475;
-            AcademyUi.Ring(world, crest, 205, new Color(0.89f, 0.69f, 1, 0.34f));
-            Image(world, "Inlaid line", crest, new Vector2(425, 2), engraving);
-            AcademyUi.Diamond(world, crest, 23, engraving);
             Image(world, "Clock detail", new Vector2(side * 84, 351), new Vector2(28, 2), AcademyUi.Gold);
-        }
         Circle(owned, "Clock well", new Vector2(0, 351), 89, AcademyUi.Ink);
         AcademyUi.Ring(owned, new Vector2(0, 351), 99, AcademyUi.Gold);
         AddPillar(new Vector2(0, 15), 42);
@@ -750,6 +736,7 @@ public sealed class MagicArena : AcademyTrial
         Vector2 position = f.Position + direction * (BodyRadius + radius + 5);
         var view = AcademyUi.Rect(projectileLayer, spell.Key + " projectile", position, Vector2.one * radius * 2);
         AcademyUi.Ring(view, Vector2.zero, radius * 3, new Color(1, 0.93f, 0.75f, 0.75f));
+        Image(view, "Spell aura", Vector2.zero, Vector2.one * radius * 6, spell.Color, AcademyUi.Halo);
         var core = Circle(view, "Visible hit radius", Vector2.zero, radius * 2, spell.Color);
         var art = Image(view, "Animated spell", Vector2.zero, Vector2.one * radius * 6, Color.white, Sprite(spell.FxPrefix + "_1"));
         art.preserveAspect = true;
