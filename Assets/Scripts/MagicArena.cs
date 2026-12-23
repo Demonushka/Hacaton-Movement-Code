@@ -399,7 +399,9 @@ public sealed class MagicArena : AcademyTrial
         Vector2 move = Vector2.ClampMagnitude(Input.Vector("Move", player), 1);
         Vector2 stick = Input.Vector("Aim", player);
         Vector2 aim = f.Aim;
-        if (player == 1)
+        if (AetherTouch.Active && (Input.Held("Primary", player) || Input.Pressed("Primary", player) || !Input.HasTouchAim(player)))
+            aim = stick.sqrMagnitude > 0.06f ? stick.normalized : Direction(f.Position, fighters[1 - player].Position, aim);
+        else if (player == 1)
             aim = stick.sqrMagnitude > 0.04f ? stick.normalized : Direction(f.Position, fighters[0].Position, aim);
         else
         {

@@ -136,9 +136,15 @@ public sealed class AetherInput : IDisposable
         if (Rebinding || suppressedFrame == Time.frameCount) down = false;
         var slot = Slot(name, player);
         if (slot.Held == down) return;
-        if (down) slot.Pressed = true;
+        if (down) slot.Pressed = name != "Primary";
         else slot.Released = true;
         slot.Held = down;
+    }
+
+    // Touch attacks fire on lift, once the thumb has chosen a direction.
+    public void CommitAttack(int player)
+    {
+        if (!Rebinding && suppressedFrame != Time.frameCount) Slot("Primary", player).Pressed = true;
     }
 
     public void PulseTouch(string name, int player)

@@ -652,12 +652,15 @@ public sealed class AcademyPlayChecks : MonoBehaviour
                 Require(game.Controls.Vector("Move").x < -0.9f, "Duellist one stick died when touching " + when);
                 Require(game.Controls.Vector("Move", 1).x > 0.9f, "Duellist two stick died when touching " + when);
                 var rune = rig.PadRect("RuneIce", 1).center;
+                rig.FeedTouch(72, rig.PadRect("Primary", 0).center + Vector2.up * 100f);
                 rig.FeedTouch(75, rune);
                 yield return null;
                 Require(game.Controls.Pressed("RuneIce", 1), "Duellist two runes never fired while duellist one was busy");
                 Require(game.Controls.Held("Primary", 0) && game.Controls.Vector("Move").x < -0.9f, "Duellist one was dropped while duellist two acted");
+                Require(game.Controls.Vector("Aim").y > 0.5f && !game.Controls.Pressed("Primary"), "Attack fired before aiming");
                 rig.ClearFedTouches();
                 yield return null;
+                Require(game.Controls.Pressed("Primary") && game.Controls.Vector("Aim").y > 0.5f, "Attack lost its direction on release");
                 Require(Mathf.Abs(game.Controls.Vector("Move").x) < 0.05f && Mathf.Abs(game.Controls.Vector("Move", 1).x) < 0.05f,
                     "A duellist stick stayed pushed after every finger lifted");
                 Require(!game.Controls.Held("Primary", 0) && !game.Controls.Held("Guard", 1), "A duellist button stayed held after lifting");

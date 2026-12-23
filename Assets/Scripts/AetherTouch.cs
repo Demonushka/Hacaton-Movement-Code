@@ -398,6 +398,8 @@ public sealed class AetherTouchRig : MonoBehaviour
         }
         Collect();
         input.BeginTouchFrame();
+        if (Mode == 1)
+            for (int i = 0; i < Players; i++) input.SetTouchAxis("Aim", i, Vector2.zero);
         Bind();
         WriteAxes();
         for (int i = 0; i < pads.Count; i++) Write(pads[i]);
@@ -432,6 +434,11 @@ public sealed class AetherTouchRig : MonoBehaviour
             if (pad.touchId == int.MinValue) continue;
             if (!alive.TryGetValue(pad.touchId, out var finger))
             {
+                if (pad.action == "Primary")
+                {
+                    input.SetTouchAxis("Aim", pad.player, pad.knob.anchoredPosition / pad.throwRadius);
+                    input.CommitAttack(pad.player);
+                }
                 Release(pad);
                 continue;
             }
@@ -509,6 +516,12 @@ public sealed class AetherTouchRig : MonoBehaviour
         switch (pad.kind)
         {
             case Kind.Button:
+                if (pad.action == "Primary" && pad.down)
+                {
+                    Vector2 drag = (pad.screen - pad.origin) / Mathf.Max(0.01f, canvas.scaleFactor);
+                    pad.knob.anchoredPosition = Vector2.ClampMagnitude(drag, pad.throwRadius);
+                    input.SetTouchAxis("Aim", pad.player, pad.knob.anchoredPosition / pad.throwRadius);
+                }
                 input.SetTouch(pad.action, pad.player, pad.down);
                 break;
             case Kind.Stick:
@@ -529,7 +542,7 @@ public sealed class AetherTouchRig : MonoBehaviour
         Vector2 axis = delta / pad.throwRadius;
         if (axis.sqrMagnitude > 1f) axis /= axis.magnitude;
         input.SetTouchAxis("Move", pad.player, axis);
-        if (pad.knob != null) pad.knob.anchoredPosition = delta;
+        if (pad.knob != null) pad.knob.anchoredPosition = axis * pad.head * 0.26f;
     }
 
     private void WriteSurface(Pad pad)
@@ -560,7 +573,7 @@ public sealed class AetherTouchRig : MonoBehaviour
     private void Animate(Pad pad)
     {
         if (pad.rim == null) return;
-        float target = pad.down || pad.weight > 0f ? 1f : 0f;
+        float target = pad.down ? 1f : 0f;
         pad.weight = Mathf.MoveTowards(pad.weight, target, Time.unscaledDeltaTime * 6f);
         if (pad.plate != null && pad.scales) pad.plate.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, pad.weight);
         pad.rim.color = Color.Lerp(pad.idle, pad.live, pad.weight);
@@ -629,15 +642,15 @@ public sealed class AetherTouchRig : MonoBehaviour
             return;
         }
         Stick(0, Corner.BottomLeft, new Vector2(20, 20), new Vector2(420, 330), 280f, 130f);
-        Button("Primary", "sword", "АТАКА", 0, Corner.BottomRight, new Vector2(120, 120), 200, AcademyUi.Gold, null);
-        Button("Dodge", "dash", "РЫВОК", 0, Corner.BottomRight, new Vector2(300, 58), 150, AcademyUi.Cyan, null);
-        Button("Guard", "shield", "ЩИТ", 0, Corner.BottomRight, new Vector2(58, 300), 150, AcademyUi.Cyan, null);
-        Button("Secondary", "bolt", "ЗАРЯД", 0, Corner.BottomRight, new Vector2(272, 250), 150, AcademyUi.Violet, null);
+        Button("Primary", "sword", "АТАКА", 0, Corner.BottomRight, new Vector2(30, 48), 230, AcademyUi.Gold, null);
+        Button("Dodge", "dash", "РЫВОК", 0, Corner.BottomRight, new Vector2(286, 48), 150, AcademyUi.Cyan, null);
+        Button("Guard", "shield", "ЩИТ", 0, Corner.BottomRight, new Vector2(58, 324), 150, AcademyUi.Cyan, null);
+        Button("Secondary", "bolt", "ЗАРЯД", 0, Corner.BottomRight, new Vector2(286, 244), 150, AcademyUi.Violet, null);
         Rune("RuneFire", "flame", "F", "up", 0, -160f, 26f, new Color(1f, 0.62f, 0.3f));
         Rune("RuneIce", "snow", "I", "down", 0, 0f, 26f, new Color(0.55f, 0.82f, 1f));
         Rune("RuneArcane", "arcane", "A", "right", 0, 160f, 26f, new Color(0.78f, 0.6f, 1f));
         Surface(0, 0);
-        Hint("СВАЙП ПО АРЕНЕ: ВВЕРХ = ОГОНЬ · ВНИЗ = ЛЁД · В СТОРОНУ = АРКАНА · КАСАНИЕ — ПРИЦЕЛ", new Vector2(0, -250f));
+        Hint("АТАКА: КОСНИТЕСЬ ДЛЯ АВТОПРИЦЕЛА ИЛИ ПОТЯНИТЕ И ОТПУСТИТЕ", new Vector2(0, -250f));
         Hint("FFF ОГНЕННЫЙ ЗАЛП · IIF ЛЕДЯНОЙ ЩИТ · FIA МИСТИЧЕСКИЙ УДАР · АТАКА ЗАВЕРШАЕТ КОМБО", new Vector2(0, -205f));
     }
 
@@ -708,6 +721,11 @@ public sealed class AetherTouchRig : MonoBehaviour
         float artScale = marker != null ? 0.42f : 0.5f;
         var art = AcademyUi.Image(pad.zone, "Glyph", Vector2.zero, pad.size * artScale, tint, AetherTouch.Glyph(glyph));
         art.preserveAspect = true;
+        if (action == "Primary")
+        {
+            pad.knob = art.rectTransform;
+            pad.throwRadius = size * 0.28f;
+        }
         if (marker != null)
         {
             var mark = AcademyUi.Image(pad.zone, "Mark", new Vector2(0, pad.size.y * 0.33f), Vector2.one * pad.size * 0.24f,
@@ -776,7 +794,7 @@ public sealed class AetherTouchRig : MonoBehaviour
             idle = side < 0 ? new Color(0.62f, 0.44f, 1f, 0.07f) : new Color(0.49f, 0.69f, 0.8f, 0.07f),
             live = side < 0 ? new Color(0.85f, 0.7f, 1f, 0.3f) : new Color(0.7f, 0.9f, 1f, 0.3f)
         };
-        pad.zone = AcademyUi.Rect(transform.parent, "Lane zone " + side, Vector2.zero, Vector2.zero);
+        pad.zone = AcademyUi.Rect(layer, "Lane zone " + side, Vector2.zero, Vector2.zero);
         pad.rim = AcademyUi.Image(pad.zone, "Lane glow " + side, Vector2.zero, Vector2.zero, pad.idle);
         UiKit.Stretch(pad.rim.rectTransform);
         pad.plate = pad.zone;
@@ -818,10 +836,11 @@ public sealed class AetherTouchRig : MonoBehaviour
                 pad.zone.offsetMax = Vector2.zero;
                 return;
             case Fit.Split:
+                float divider = -220f + (AetherTouch.Inset.z - AetherTouch.Inset.x) * 0.5f;
                 pad.zone.anchorMin = new Vector2(pad.split < 0 ? 0f : 0.5f, 0f);
                 pad.zone.anchorMax = new Vector2(pad.split < 0 ? 0.5f : 1f, 1f);
-                pad.zone.offsetMin = new Vector2(pad.split < 0 ? 0f : -220f, AetherTouch.Inset.y);
-                pad.zone.offsetMax = new Vector2(pad.split < 0 ? -220f : 0f, -AetherTouch.Inset.w);
+                pad.zone.offsetMin = new Vector2(pad.split < 0 ? 0f : divider, 0f);
+                pad.zone.offsetMax = new Vector2(pad.split < 0 ? divider : 0f, 0f);
                 return;
             case Fit.BottomRow:
                 pad.zone.anchorMin = pad.zone.anchorMax = new Vector2(0.5f, 0f);
