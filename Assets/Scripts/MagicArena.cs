@@ -87,6 +87,7 @@ public sealed class MagicArena : AcademyTrial
         public RectTransform View;
         public Image Body;
         public Image Ground;
+        public Image Wake;
         public Image Shield;
         public Image BarrierImage;
         public Image AimMarker;
@@ -281,17 +282,37 @@ public sealed class MagicArena : AcademyTrial
     private void BuildArena()
     {
         owned = AcademyUi.Rect(Root, "Magic Arena", Vector2.zero, new Vector2(1600, 900));
-        owned.SetAsFirstSibling();
+        owned.SetSiblingIndex(1);
         Image(owned, "Backdrop", Vector2.zero, new Vector2(1600, 900), new Color(0.035f, 0.03f, 0.09f));
-        var backdrop = AcademyUi.Background(owned, local ? "corridor" : "star_hall", 0.45f);
+        var backdrop = AcademyUi.Background(owned, local ? "corridor" : "star_hall", 0.64f);
         backdrop.raycastTarget = false;
         world = AcademyUi.Rect(owned, "Arena world", Vector2.zero, new Vector2(1600, 900));
-        Image(world, "Arena rim", new Vector2(0, -10), new Vector2(1438, 558), new Color(0.51f, 0.39f, 0.69f, 0.95f));
-        Image(world, "Arena floor", new Vector2(0, -10), new Vector2(1430, 550), new Color(0.07f, 0.06f, 0.16f, 0.93f));
-        for (int x = -600; x <= 600; x += 100)
-            Image(world, "Floor grid", new Vector2(x, -10), new Vector2(1, 550), new Color(0.42f, 0.35f, 0.62f, 0.16f));
-        for (int y = -210; y <= 190; y += 100)
-            Image(world, "Floor grid", new Vector2(0, y), new Vector2(1430, 1), new Color(0.42f, 0.35f, 0.62f, 0.16f));
+        var centre = new Vector2(0, -10);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Image(world, "Brass edge", centre + Vector2.right * 717 * side, new Vector2(4, 558), AcademyUi.Gold);
+            Image(world, "Brass edge", centre + Vector2.up * 277 * side, new Vector2(1430, 4), AcademyUi.Gold);
+        }
+        Image(world, "Arena floor", centre, new Vector2(1430, 550), new Color(0.09f, 0.07f, 0.16f, 0.80f));
+        var engraving = new Color(0.96f, 0.73f, 0.47f, 0.23f);
+        AcademyUi.Ring(world, centre, 526, new Color(0.89f, 0.69f, 1, 0.31f));
+        AcademyUi.Ring(world, centre, 310, new Color(1, 0.78f, 0.5f, 0.35f));
+        for (int i = 0; i < 16; i++)
+        {
+            float angle = i * Mathf.PI / 8;
+            var point = centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 193;
+            AcademyUi.Diamond(world, point, i % 4 == 0 ? 17 : 8, engraving);
+        }
+        foreach (int side in new[] { -1, 1 })
+        {
+            var crest = centre + Vector2.right * side * 475;
+            AcademyUi.Ring(world, crest, 205, new Color(0.89f, 0.69f, 1, 0.34f));
+            Image(world, "Inlaid line", crest, new Vector2(425, 2), engraving);
+            AcademyUi.Diamond(world, crest, 23, engraving);
+            Image(world, "Clock detail", new Vector2(side * 84, 351), new Vector2(28, 2), AcademyUi.Gold);
+        }
+        Circle(owned, "Clock well", new Vector2(0, 351), 89, AcademyUi.Ink);
+        AcademyUi.Ring(owned, new Vector2(0, 351), 99, AcademyUi.Gold);
         AddPillar(new Vector2(0, 15), 42);
         AddPillar(new Vector2(-250, -135), 31);
         AddPillar(new Vector2(250, 135), 31);
@@ -302,10 +323,11 @@ public sealed class MagicArena : AcademyTrial
         AcademyUi.Text(owned, local ? "МАГИЧЕСКАЯ АРЕНА — НА ДВОИХ" : "МАГИЧЕСКАЯ АРЕНА — ДУЭЛЬ С ИИ",
             AetherTouch.Active ? new Vector2(120, 420) : new Vector2(-440, 418), new Vector2(650, 42), 30, AcademyUi.Gold);
         clock = AcademyUi.Text(owned, "", new Vector2(0, 351), new Vector2(175, 65), 37, AcademyUi.Gold);
-        announcement = AcademyUi.Text(owned, "ПРИГОТОВЬТЕСЬ", new Vector2(0, AetherTouch.Active ? 250 : 285), new Vector2(590, 42), 26, AcademyUi.Gold);
+        announcement = AcademyUi.Text(owned, "ПРИГОТОВЬТЕСЬ", new Vector2(0, 228), new Vector2(590, 42), 26, AcademyUi.Gold);
         if (AetherTouch.Active) return;
+        Image(owned, "Instruction band", new Vector2(0, -367), new Vector2(1600, 166), new Color(0.08f, 0.05f, 0.12f, 0.66f)).transform.SetSiblingIndex(world.GetSiblingIndex() + 1);
         AcademyUi.Text(owned, "FFF — Огненный залп · IIF — Ледяной щит · FIA — Мистический удар · Атака завершает комбо · Между рунами: 1 с", new Vector2(0, -438), new Vector2(1510, 24), 19, AcademyUi.Gold);
-        AcademyUi.Text(owned, "Двигайтесь свободно · Укрытия гасят чары · Блокируйте лицом к атаке · Короткий блок отражает чары · Рывок спасает", new Vector2(0, -299), new Vector2(1480, 35), 20, AcademyUi.Cream);
+        AcademyUi.Text(owned, "Двигайтесь свободно · Укрытия гасят чары · Блокируйте лицом к атаке · Короткий блок отражает чары · Рывок спасает", new Vector2(0, -296), new Vector2(1480, 28), 19, AcademyUi.Cream);
     }
 
     private void AddPillar(Vector2 position, float radius)
@@ -313,7 +335,8 @@ public sealed class MagicArena : AcademyTrial
         pillars.Add(new Pillar { Position = position, Radius = radius });
         Circle(world, "Cover rim", position, radius * 2 + 8, new Color(0.53f, 0.43f, 0.72f));
         Circle(world, "Solid cover", position, radius * 2, new Color(0.18f, 0.13f, 0.29f));
-        Circle(world, "Cover crest", position, 17, AcademyUi.Gold);
+        AcademyUi.Ring(world, position, radius * 1.8f, new Color(1, 0.83f, 0.53f, 0.65f));
+        AcademyUi.Diamond(world, position, radius * 0.57f, AcademyUi.Gold);
     }
 
     private Fighter CreateFighter(int index, Vector2 position, Color color)
@@ -321,11 +344,18 @@ public sealed class MagicArena : AcademyTrial
         var f = new Fighter { Index = index, Position = position, Aim = index == 0 ? Vector2.right : Vector2.left, Health = Mathf.Max(1, MaximumHealth) };
         foreach (string key in spells.Keys) f.Cooldowns.Add(key, 0);
         f.View = AcademyUi.Rect(world, "Fighter " + (index + 1), position, new Vector2(140, 160));
+        Image(f.View, "Foot shadow", new Vector2(0, -8), new Vector2(88, 27), new Color(0, 0, 0, 0.52f), UiKit.Circle);
+        f.Wake = Image(f.View, "Dash trail", Vector2.zero, new Vector2(180, 62), Color.white, Sprite(index == 0 ? "frost" : "fire"));
         f.Ground = Circle(f.View, "Collision body", Vector2.zero, BodyRadius * 2, new Color(color.r, color.g, color.b, 0.48f));
         f.BarrierImage = Circle(f.View, "Ice barrier", Vector2.zero, 90, new Color(0.3f, 0.8f, 1, 0.25f));
         f.Shield = Circle(f.View, "Directional shield", Vector2.zero, 63, new Color(0.4f, 0.9f, 1, 0.5f));
+        AcademyUi.Ring(f.Shield.transform, Vector2.zero, 75, new Color(0.72f, 1, 1, 0.95f));
+        AcademyUi.Ring(f.BarrierImage.transform, Vector2.zero, 100, AcademyUi.Cyan);
         f.Body = Image(f.View, "Mage", new Vector2(0, 36), new Vector2(132, 145), Color.white, Sprite(index == 0 ? "mage_battle_1" : "foe_idle"));
         f.Body.preserveAspect = true;
+        var edge = f.Body.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(0.055f, 0.03f, 0.1f, 0.83f);
+        edge.effectDistance = new Vector2(2, -2);
         f.AimMarker = Circle(f.View, "Aim", f.Aim * 46, 11, color);
         f.Telegraph = Image(f.View, "Attack warning", Vector2.zero, new Vector2(330, 4), new Color(1, 0.56f, 0.24f, 0.7f));
         f.Telegraph.rectTransform.pivot = new Vector2(0, 0.5f);
@@ -334,7 +364,7 @@ public sealed class MagicArena : AcademyTrial
         if (AetherTouch.Active)
         {
             float tx = index == 0 ? -400 : 400;
-            Image(owned, "Health panel", new Vector2(tx, 372), new Vector2(540, 60), AcademyUi.Ink);
+            Image(owned, "Health panel", new Vector2(tx, 334), new Vector2(536, 137), AcademyUi.Ink);
             f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(tx, 384), new Vector2(500, 28), 20, color);
             f.HealthFill = AcademyUi.Bar(owned, new Vector2(tx, 362), new Vector2(480, 14), color);
             f.GuardFill = AcademyUi.Bar(owned, new Vector2(tx, 344), new Vector2(480, 7), AcademyUi.Cyan);
@@ -719,6 +749,7 @@ public sealed class MagicArena : AcademyTrial
         float radius = Mathf.Clamp(spell.Radius, 2, 100) * Mathf.Lerp(1, 1.25f, charge);
         Vector2 position = f.Position + direction * (BodyRadius + radius + 5);
         var view = AcademyUi.Rect(projectileLayer, spell.Key + " projectile", position, Vector2.one * radius * 2);
+        AcademyUi.Ring(view, Vector2.zero, radius * 3, new Color(1, 0.93f, 0.75f, 0.75f));
         var core = Circle(view, "Visible hit radius", Vector2.zero, radius * 2, spell.Color);
         var art = Image(view, "Animated spell", Vector2.zero, Vector2.one * radius * 6, Color.white, Sprite(spell.FxPrefix + "_1"));
         art.preserveAspect = true;
@@ -928,12 +959,12 @@ public sealed class MagicArena : AcademyTrial
                 continue;
             }
             Color color = fx.Color;
-            color.a *= 1 - progress;
+            color.a *= 1 - progress * progress;
             if (fx.Image != null)
             {
                 fx.Image.sprite = Sprite(fx.Prefix + "_" + (1 + Mathf.Min(3, (int)(progress * 4)))) ?? UiKit.Circle;
                 fx.Image.color = color;
-                fx.Image.rectTransform.sizeDelta = Vector2.one * fx.Size * Mathf.Lerp(0.65f, 1.35f, progress);
+                fx.Image.rectTransform.sizeDelta = Vector2.one * fx.Size * Mathf.Lerp(0.42f, 1.48f, Mathf.Sqrt(progress));
             }
             else
             {
@@ -952,6 +983,13 @@ public sealed class MagicArena : AcademyTrial
         foreach (var f in fighters)
         {
             f.View.anchoredPosition = f.Position;
+            f.Wake.enabled = f.DashTime > 0;
+            if (f.Wake.enabled)
+            {
+                f.Wake.rectTransform.anchoredPosition = Vector2.up * 31 - f.DashDirection * 66;
+                f.Wake.rectTransform.localRotation = Quaternion.FromToRotation(Vector3.left, f.DashDirection);
+                f.Wake.color = new Color(1, 1, 1, Mathf.Clamp01(f.DashTime * 9));
+            }
             f.AimMarker.rectTransform.anchoredPosition = f.Aim * (f.Pending != null ? 62f : 46f);
             f.Ground.color = f.Index == 0 ? new Color(0.32f, 0.88f, 1, 0.5f) : new Color(1, 0.48f, 0.55f, 0.5f);
             f.Body.sprite = BodySprite(f);

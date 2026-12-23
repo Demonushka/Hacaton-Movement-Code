@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 public static class AcademyUi
 {
-    public static readonly Color Ink = new Color(0.16f, 0.08f, 0.04f, 0.94f);
+    public static readonly Color Ink = new Color(0.105f, 0.078f, 0.155f, 0.94f);
     public static readonly Color Gold = new Color(0.95f, 0.84f, 0.58f);
     public static readonly Color Cream = new Color(0.97f, 0.92f, 0.82f);
-    public static readonly Color Violet = new Color(0.86f, 0.68f, 0.34f);
-    public static readonly Color Cyan = new Color(0.494f, 0.686f, 0.796f);
+    public static readonly Color Violet = new Color(0.79f, 0.61f, 1f);
+    public static readonly Color Cyan = new Color(0.44f, 0.87f, 0.91f);
     private static readonly Dictionary<string, Sprite> Art = new Dictionary<string, Sprite>();
 
     public static RectTransform Rect(Transform parent, string name, Vector2 position, Vector2 size)
@@ -61,10 +61,10 @@ public static class AcademyUi
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         var colors = button.colors;
-        colors.normalColor = new Color(0.24f, 0.14f, 0.07f);
-        colors.highlightedColor = new Color(0.45f, 0.28f, 0.14f);
+        colors.normalColor = new Color(0.23f, 0.18f, 0.28f);
+        colors.highlightedColor = new Color(0.41f, 0.28f, 0.38f);
         colors.selectedColor = colors.highlightedColor;
-        colors.pressedColor = new Color(0.16f, 0.08f, 0.04f);
+        colors.pressedColor = new Color(0.14f, 0.1f, 0.19f);
         colors.fadeDuration = 0.12f;
         button.colors = colors;
         button.onClick.AddListener(() =>
@@ -113,6 +113,21 @@ public static class AcademyUi
         }
         Art[key] = best;
         return best;
+    }
+
+    // Decorative rings share the same small texture as the touch controls.
+    public static RectTransform Ring(Transform parent, Vector2 centre, float diameter, Color tint)
+    {
+        var rim = Image(parent, "Sigil", centre, Vector2.one * diameter, tint, AetherTouch.Glyph(diameter >= 180 ? "inlay" : "ring"));
+        rim.raycastTarget = false;
+        return rim.rectTransform;
+    }
+
+    public static void Diamond(Transform parent, Vector2 centre, float size, Color tint)
+    {
+        var gem = Image(parent, "Inlay", centre, Vector2.one * size, tint);
+        gem.raycastTarget = false;
+        gem.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
     }
 
     public static Image Background(Transform parent, string key, float alpha = 0.48f)

@@ -81,13 +81,13 @@ public static class AetherTouch
 
         internal Shape Disc(float cx, float cy, float radius)
         {
-            Parts.Add(new[] { cx, cy, radius, 0f, 1f, 0f });
+            Parts.Add(new[] { cx, cy, radius, 0f, 0f, 1f });
             return this;
         }
 
         internal Shape Ring(float cx, float cy, float radius, float width)
         {
-            Parts.Add(new[] { cx, cy, radius, width, 2f, 0f });
+            Parts.Add(new[] { cx, cy, radius, width, 0f, 2f });
             return this;
         }
     }
@@ -121,6 +121,7 @@ public static class AetherTouch
             case "home": return shape.Line(0.24f, 0.24f, 0.24f, 0.6f, 0.11f).Line(0.24f, 0.6f, 0.5f, 0.85f, 0.11f)
                 .Line(0.5f, 0.85f, 0.76f, 0.6f, 0.11f).Line(0.76f, 0.6f, 0.76f, 0.24f, 0.11f)
                 .Line(0.24f, 0.24f, 0.76f, 0.24f, 0.11f);
+            case "inlay": return shape.Ring(0.5f, 0.5f, 0.45f, 0.009f);
             case "ring": return shape.Ring(0.5f, 0.5f, 0.44f, 0.045f);
             case "knob": return shape.Disc(0.5f, 0.5f, 0.38f);
             case "tap": return shape.Disc(0.5f, 0.5f, 0.18f).Ring(0.5f, 0.5f, 0.34f, 0.055f);
@@ -653,8 +654,8 @@ public sealed class AetherTouchRig : MonoBehaviour
         Rune("RuneIce", "snow", "I", "down", 0, 0f, 26f, new Color(0.55f, 0.82f, 1f));
         Rune("RuneArcane", "arcane", "A", "right", 0, 160f, 26f, new Color(0.78f, 0.6f, 1f));
         Surface(0, 0);
-        Hint("АТАКА: КОСНИТЕСЬ ДЛЯ АВТОПРИЦЕЛА ИЛИ ПОТЯНИТЕ И ОТПУСТИТЕ", new Vector2(0, -250f));
-        Hint("FFF ОГНЕННЫЙ ЗАЛП · IIF ЛЕДЯНОЙ ЩИТ · FIA МИСТИЧЕСКИЙ УДАР · АТАКА ЗАВЕРШАЕТ КОМБО", new Vector2(0, -205f));
+        Hint("Коснитесь для атаки или потяните для прицела", new Vector2(0, -249f));
+        Hint("FFF  Залп    ·    IIF  Щит    ·    FIA  Удар", new Vector2(0, -212f));
     }
 
     private void BuildLocalArena()
@@ -697,7 +698,7 @@ public sealed class AetherTouchRig : MonoBehaviour
         pad.zone = Zone(pad);
         pad.plate = AcademyUi.Image(pad.zone, "Touch " + glyph, Vector2.zero, size, Color.white).rectTransform;
         pad.rim = pad.plate.GetComponent<Image>();
-        var face = AcademyUi.Image(pad.zone, "Face", Vector2.zero, size - new Vector2(16, 16), new Color(0.11f, 0.06f, 0.035f, 0.72f));
+        var face = AcademyUi.Image(pad.zone, "Face", Vector2.zero, size - new Vector2(16, 16), new Color(0.12f, 0.08f, 0.16f, 0.78f));
         var art = AcademyUi.Image(pad.zone, "Glyph", Vector2.zero, size * 0.58f, AcademyUi.Gold, AetherTouch.Glyph(glyph));
         art.preserveAspect = true;
         Label(pad.zone, caption, new Vector2(0, -size.y * 0.5f - 16), size.x + 60f);
@@ -720,7 +721,7 @@ public sealed class AetherTouchRig : MonoBehaviour
         pad.zone = Zone(pad);
         pad.plate = AcademyUi.Image(pad.zone, "Touch " + action, Vector2.zero, pad.size, Color.white, UiKit.Circle).rectTransform;
         pad.rim = pad.plate.GetComponent<Image>();
-        AcademyUi.Image(pad.zone, "Face", Vector2.zero, pad.size * 0.87f, new Color(0.1f, 0.055f, 0.03f, 0.78f), UiKit.Circle);
+        AcademyUi.Image(pad.zone, "Face", Vector2.zero, pad.size * 0.87f, new Color(0.12f, 0.08f, 0.16f, 0.84f), UiKit.Circle);
         float artScale = marker != null ? 0.42f : 0.5f;
         var art = AcademyUi.Image(pad.zone, "Glyph", Vector2.zero, pad.size * artScale, tint, AetherTouch.Glyph(glyph));
         art.preserveAspect = true;
@@ -770,6 +771,7 @@ public sealed class AetherTouchRig : MonoBehaviour
         pad.knob = AcademyUi.Image(pad.plate, "Stick knob", Vector2.zero, Vector2.one * (pad.head * 0.54f),
             new Color(0.95f, 0.84f, 0.58f, 0.6f), AetherTouch.Glyph("knob")).rectTransform;
         pad.knob.gameObject.SetActive(false);
+        AcademyUi.Ring(pad.zone, Vector2.zero, pad.head * 0.83f, new Color(1f, 0.84f, 0.48f, 0.48f));
         AcademyUi.Image(pad.zone, "Stick rest", Vector2.zero, Vector2.one * Mathf.Min(120f, pad.head * 0.43f), new Color(1f, 0.84f, 0.48f, 0.14f),
             AetherTouch.Glyph("knob"));
         Label(pad.zone, "ХОД", new Vector2(size.x * 0.5f - 60f, size.y * 0.5f - 40f), 160f);
@@ -794,7 +796,7 @@ public sealed class AetherTouchRig : MonoBehaviour
             fit = Fit.Split,
             split = side,
             scales = false,
-            idle = side < 0 ? new Color(0.62f, 0.44f, 1f, 0.07f) : new Color(0.49f, 0.69f, 0.8f, 0.07f),
+            idle = side < 0 ? new Color(0.62f, 0.44f, 1f, 0.015f) : new Color(0.49f, 0.69f, 0.8f, 0.015f),
             live = side < 0 ? new Color(0.85f, 0.7f, 1f, 0.3f) : new Color(0.7f, 0.9f, 1f, 0.3f)
         };
         pad.zone = AcademyUi.Rect(layer, "Lane zone " + side, Vector2.zero, Vector2.zero);
@@ -807,7 +809,14 @@ public sealed class AetherTouchRig : MonoBehaviour
 
     private void Hint(string value, Vector2 position)
     {
-        AcademyUi.Text(layer, value, position, new Vector2(1400, 40), 22, new Color(0.95f, 0.84f, 0.58f, 0.9f));
+        float width = Players > 1 ? 1220 : 606;
+        var ribbon = AcademyUi.Image(layer, "Hint ribbon", position, new Vector2(width, 37), AcademyUi.Ink);
+        var label = AcademyUi.Text(ribbon.transform, value, Vector2.zero, new Vector2(width - 14, 36), 21, AcademyUi.Gold);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 16;
+        label.fontSizeMax = 21;
+        ribbon.CrossFadeAlpha(0f, 6f, true);
+        label.CrossFadeAlpha(0f, 6f, true);
     }
 
     private void Label(RectTransform parent, string value, Vector2 position, float width)

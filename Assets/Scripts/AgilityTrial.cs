@@ -96,12 +96,14 @@ public sealed class AgilityTrial : AcademyTrial
     {
         bool touch = AetherTouch.Active;
         view = AcademyUi.Rect(Root, "Agility trial", Vector2.zero, new Vector2(1600f, 900f));
+        AcademyUi.Image(view, "Course header", new Vector2(0, 366), new Vector2(1600, 168), AcademyUi.Ink);
+        AcademyUi.Image(view, "Course footer", new Vector2(0, -385), new Vector2(1600, 130), AcademyUi.Ink);
         AcademyUi.Text(view, (level + 1) + ". " + AgilityRun.CourseName(level), touch ? new Vector2(60f, 399f) : new Vector2(-260f, 399f), new Vector2(940f, 54f), 34, AcademyUi.Gold);
         AcademyUi.Text(view, AgilityRun.CourseNote(level), new Vector2(0f, 354f), new Vector2(touch ? 1180f : 1480f, 42f), 24);
-        progress = AcademyUi.Bar(view, new Vector2(0f, 332f), new Vector2(1480f, 10f), AcademyUi.Violet);
+        progress = AcademyUi.Bar(view, new Vector2(0f, 332f), new Vector2(1480f, 12f), AcademyUi.Gold);
         statistics = AcademyUi.Text(view, "", new Vector2(-360f, 307f), new Vector2(760f, 40f), 23);
         checkpoint = AcademyUi.Text(view, "", new Vector2(400f, 307f), new Vector2(680f, 40f), 23, AcademyUi.Cyan);
-        Image world = AcademyUi.Image(view, "Agility picture", new Vector2(0f, touch ? 10f : -20f), new Vector2(1480f, 600f), Color.white, AcademyUi.Sprite("agility_canyon"));
+        Image world = AcademyUi.Image(view, "Agility picture", new Vector2(0f, -20f), new Vector2(1480f, 600f), Color.white, AcademyUi.Sprite("agility_canyon"));
         picture = world.rectTransform;
         picture.gameObject.AddComponent<RectMask2D>();
         var border = picture.gameObject.AddComponent<Outline>();
@@ -109,12 +111,16 @@ public sealed class AgilityTrial : AcademyTrial
         border.effectDistance = new Vector2(2f, -2f);
         actor = AcademyUi.Image(picture, "Agility mage", Vector2.zero, new Vector2(100f, 150f), Color.white);
         actor.raycastTarget = false;
+        var contour = actor.gameObject.AddComponent<Outline>();
+        contour.effectColor = new Color(0.14f, 0.06f, 0.16f, 0.78f);
+        contour.effectDistance = new Vector2(2, -2);
         actor.preserveAspect = false;
         controls = touch ? null : AcademyUi.Text(view, "", new Vector2(-130f, -356f), new Vector2(1200f, 54f), 23);
         retry = touch
             ? AcademyUi.Button(view, "К маяку", new Vector2(660f, 376f), new Vector2(250f, 84f), Retry)
             : AcademyUi.Button(view, "К маяку", new Vector2(630f, -359f), new Vector2(210f, 48f), Retry);
-        hint = AcademyUi.Text(view, "", new Vector2(0f, -412f), new Vector2(touch ? 860f : 1480f, 64f), 23, AcademyUi.Gold);
+        hint = AcademyUi.Text(view, "", touch ? new Vector2(85, -382) : new Vector2(0, -412),
+            touch ? new Vector2(640, 104) : new Vector2(1480, 64), touch ? 21 : 23, AcademyUi.Gold);
     }
 
     private void Update()

@@ -1287,7 +1287,7 @@
 
 
 /* Warm brass on plum vellum. Keep the centre of the video unobstructed. */
-.screen-bg { opacity: 1; }
+.screen-bg { opacity: 1; scale: 1.09 1.09; }
 .screen-veil {
     background-color: rgba(18, 12, 31, 0.48);
     transition-property: background-color;
@@ -1368,3 +1368,17 @@
 #arena-root .parchment-row, #agility-root .level-grid { margin-top: 14px; margin-bottom: 14px; }
 #agility-root .level-grid { justify-content: center; }
 #agility-root .level-grid .chip { width: 30%; min-height: 74px; }
+
+.reward-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.reward-root .reward-stack { width: 790px; max-width: 90%; }
+.reward-veil { background-color: rgba(15, 11, 23, 0.88); }
+.reward-root .reward-art { flex-shrink: 0; }
+#result-root .card-stack { max-height: 98%; }
+#help-root .card-stack, #support-root .card-stack { width: 900px; }
+#help-root .help-body, #support-root .help-body { font-size: 25px; }
+#support-root .support-link { white-space: normal; font-size: 23px; }
+#arena-root .help-body, #agility-root .help-body { -unity-text-align: middle-center; margin-top: 12px; }
+.touch .desktop-guide, .touch-guide { display: none; }
+.touch .touch-guide { display: flex; }
+.handbook-column { background-color: rgba(25, 20, 35, 0.97); }
+.handbook-aspect { background-color: #302638; }

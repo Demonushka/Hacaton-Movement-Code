@@ -420,6 +420,8 @@ public sealed class AgilityRun
         {
             bool exists = i < pads.Length;
             items[i].enabled = exists && i > 0 && !taken[i];
+            if (items[i].gameObject.activeSelf != items[i].enabled)
+                items[i].gameObject.SetActive(items[i].enabled);
             traps[i].enabled = exists && hazards[i];
             checkpointPosts[i].enabled = checkpointLights[i].enabled = exists && checkpoints[i];
             if (!exists) continue;
@@ -494,10 +496,29 @@ public sealed class AgilityRun
         Sprite platform = AcademyUi.Sprite("platform");
         haze = Make(root, far.Length, platform, "Far island", new Color(0.65f, 0.63f, 0.86f, 0.34f));
         stones = Make(root, 12, platform, "Island", Color.white);
+        foreach (var island in stones)
+        {
+            var shadow = island.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0.19f, 0.06f, 0.19f, 0.38f);
+            shadow.effectDistance = new Vector2(0, -8);
+        }
         checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
-        checkpointLights = Make(root, 12, AcademyUi.Sprite("glint_1") ?? UiKit.Circle, "Checkpoint beacon", AcademyUi.Cyan);
+        checkpointLights = Make(root, 12, AetherTouch.Glyph("ring"), "Checkpoint beacon", AcademyUi.Cyan);
         traps = Make(root, 12, AcademyUi.Sprite("fire_1") ?? UiKit.Circle, "Red edge trap", new Color(1f, 0.22f, 0.12f));
-        items = Make(root, 12, AcademyUi.Sprite("mote_1") ?? UiKit.Circle, "Magic mote", AcademyUi.Violet);
+        items = Make(root, 12, UiKit.Circle, "Magic mote", AcademyUi.Gold);
+        foreach (var mote in items)
+        {
+            var edge = mote.gameObject.AddComponent<Outline>();
+            edge.effectColor = new Color(0.42f, 0.21f, 0.08f, 1f);
+            edge.effectDistance = new Vector2(2, -2);
+            AcademyUi.Diamond(mote.transform, Vector2.zero, 18, new Color(0.92f, 0.48f, 0.11f));
+        }
+        foreach (var trap in traps)
+        {
+            var rim = trap.gameObject.AddComponent<Outline>();
+            rim.effectColor = new Color(0.59f, 0.04f, 0.03f, 0.98f);
+            rim.effectDistance = new Vector2(3, -3);
+        }
         goal = Make(root, 1, AcademyUi.Sprite("glint_1") ?? UiKit.Circle, "Goal", AcademyUi.Gold)[0];
     }
 

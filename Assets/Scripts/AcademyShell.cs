@@ -388,13 +388,20 @@ public sealed class AcademyShell : MonoBehaviour
         var row = Row(well);
         TextButton(row, "Дуэль с наставником", () => Brief(1, 0, "Дуэль с наставником"));
         TextButton(row, "Локальный PvP", () => Brief(1, 1, "Дуэль двух учеников"));
-        well.Add(Note("WASD — движение, мышь — прицел. " + input.Binding("Primary") + " — основная атака, " + input.Binding("Secondary") +
-            " — усиленный удар, " + input.Binding("RuneFire") + " / " + input.Binding("RuneIce") + " / " + input.Binding("RuneArcane") +
-            " — руны, " + input.Binding("Guard") + " — щит, " + input.Binding("Dodge") + " — уклонение."));
-        well.Add(Note("Второй игрок: стрелки, Num0 и Num., Right Ctrl, Right Shift, Num1 / Num2 / Num3. Можно играть геймпадом."));
+        AddGuide(well, 1, Controls(1) + "\nВторой игрок: стрелки, Num0 и Num., Right Ctrl, Right Shift, Num1 / Num2 / Num3. Можно играть геймпадом.");
         var foot = Row(well);
         TextButton(foot, "Информация о режиме", () => OpenHandbook(2, "arena", true));
         TextButton(foot, "Назад", () => Show("court"));
+    }
+
+    private static void AddGuide(VisualElement parent, int mode, string keys)
+    {
+        var desktop = Note(keys);
+        desktop.AddToClassList("desktop-guide");
+        parent.Add(desktop);
+        var touch = Note(TouchControls(mode));
+        touch.AddToClassList("touch-guide");
+        parent.Add(touch);
     }
 
     private void BuildAgilityTrack()
@@ -406,7 +413,7 @@ public sealed class AcademyShell : MonoBehaviour
         for (int i = 0; i < 10; i++)
             Chip(grid, (i + 1) + ". " + AgilityRun.CourseName(i), () => Brief(2, i, AgilityRun.CourseName(i)));
         well.Add(grid);
-        well.Add(Note("A / D или стрелки — бег, " + input.Binding("Jump") + " — прыжок и двойной прыжок. Удерживайте прыжок для высоты."));
+        AddGuide(well, 2, Controls(2) + " Удерживайте прыжок для высоты.");
         var foot = Row(well);
         TextButton(foot, "Информация о режиме", () => OpenHandbook(3, "agility", true));
         TextButton(foot, "Назад", () => Show("court"));
@@ -876,7 +883,7 @@ public sealed class AcademyShell : MonoBehaviour
                 "Порог точности: " + Mathf.RoundToInt((d < difficulties.Length ? difficulties[d].PassAccuracy : 0.6f) * 100f) + "%.";
         }
         if (mode == 1)
-            return (variant == 1 ? "Дуэль двух учеников на одной клавиатуре." : "Дуэль с наставником академии.") +
+            return (variant == 1 ? "Дуэль двух учеников на одном устройстве." : "Дуэль с наставником академии.") +
                 "\nСведите здоровье соперника к нулю или ведите его к концу раунда. Щит тратит запас, уклонение уходит в откат.";
         return "Пройдите курс «" + AgilityRun.CourseName(variant) + "» до колокола.\n" + AgilityRun.CourseNote(variant) +
             "\nСобирайте кристаллы и активируйте контрольные точки: падение откатывает на последнюю точку.";
@@ -901,7 +908,7 @@ public sealed class AcademyShell : MonoBehaviour
         if (mode == 0)
             return "Касание левой или правой половины экрана — ноты двух дорожек, длинную ноту удерживайте. Пауза — кнопка вверху слева.";
         if (mode == 1)
-            return "Шаг — левый нижний угол, атака, рывок, щит и заряд — правый. Свайп по арене: вверх — огонь, вниз — лёд, в сторону — аркана. Три руны затем атака завершают комбо.";
+            return "Левый стик — движение. Коснитесь меча для атаки или потяните и отпустите для прицела. Удерживайте щит для блока. Свайп вверх — огонь, вниз — лёд, в сторону — аркана. После трёх рун нажмите атаку.";
         return "Бег — стрелки в левом углу, прыжок — большая кнопка в правом. Удерживайте для высоты, второе нажатие — двойной прыжок.";
     }
 
@@ -1137,10 +1144,10 @@ public sealed class AcademyShell : MonoBehaviour
         if (trialRoot != null) trialRoot.gameObject.SetActive(false);
         if (resultTitle != null) resultTitle.text = result.Title;
         var seal = root.Q<VisualElement>("result-seal");
-        if (seal != null) seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(
+        seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(
             !result.Success ? "book_icon" : resultMode == 0 ? "potion_" + (resultVariant / Math.Max(1, Difficulties().Length) + 1)
             : resultMode == 1 ? "mage_battle_1" : "hero_joy"));
-        if (seal != null) seal.parent.EnableInClassList("retry-result", !result.Success);
+        seal.parent.EnableInClassList("retry-result", !result.Success);
         if (resultBody != null)
         {
             resultBody.text = (result.Success ? "Испытание пройдено\n\n" : "Испытание завершено\n\n") + result.Statistics;

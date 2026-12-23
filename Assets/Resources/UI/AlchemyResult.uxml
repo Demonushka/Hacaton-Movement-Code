@@ -20,7 +20,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="reward-root" class="screen" picking-mode="Ignore" style="display: none;">
+    <ui:VisualElement name="reward-root" class="screen reward-root" picking-mode="Ignore" style="display: none;">
         <ui:VisualElement class="reward-veil" picking-mode="Position" />
         <ui:VisualElement class="card-stack reward-stack">
             <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
