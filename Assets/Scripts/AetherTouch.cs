@@ -840,6 +840,8 @@ public sealed class AetherTouchRig : MonoBehaviour
                 return;
             case Fit.Split:
                 float divider = -220f + (AetherTouch.Inset.z - AetherTouch.Inset.x) * 0.5f;
+                // Both inner edges use the same origin even at fractional canvas scales.
+                pad.zone.pivot = new Vector2(pad.split < 0 ? 1f : 0f, 0.5f);
                 pad.zone.anchorMin = new Vector2(pad.split < 0 ? 0f : 0.5f, 0f);
                 pad.zone.anchorMax = new Vector2(pad.split < 0 ? 0.5f : 1f, 1f);
                 pad.zone.offsetMin = new Vector2(pad.split < 0 ? 0f : divider, 0f);
