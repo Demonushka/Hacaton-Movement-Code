@@ -38,7 +38,7 @@ public static class BuildScript
         if (Application.isBatchMode) EditorApplication.Exit(success ? 0 : 1);
     }
 
-    public const string ApkPath = @"C:\Users\danii\Hacaton\Builds\Android\TriTropy.apk";
+    public static string ApkPath => Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Android/Aetheria-Polish.apk"));
 
     public static void BuildAndroid()
     {

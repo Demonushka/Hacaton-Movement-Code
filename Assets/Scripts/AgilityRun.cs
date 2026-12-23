@@ -17,7 +17,7 @@ public sealed class AgilityRun
     public const float JumpSpeed = 10.5f;
     public const float Gravity = 18f;
     private const float CoyoteDuration = 0.12f;
-    private const float BufferDuration = 0.14f;
+    private const float BufferDuration = 0.16f;
     private const float ViewWidth = 16f;
     private const float BodyHalfWidth = 0.2f;
     private const float BodyHeight = 1.35f;
@@ -197,7 +197,8 @@ public sealed class AgilityRun
         }
         else coyote = Mathf.Max(0f, coyote - dt);
         TryJump(jumpHeld);
-        float acceleration = grounded ? (horizontal == 0f ? 54f : 42f) : (horizontal == 0f ? 18f : 26f);
+        bool reversing = horizontal * vx < 0f;
+        float acceleration = reversing ? (grounded ? 62f : 34f) : grounded ? (horizontal == 0f ? 54f : 42f) : (horizontal == 0f ? 18f : 26f);
         vx = Mathf.MoveTowards(vx, horizontal * MaxSpeed, acceleration * dt);
         if (horizontal != 0f) Facing = horizontal > 0f ? 1 : -1;
         float previousX = x;
@@ -425,7 +426,11 @@ public sealed class AgilityRun
             Pad platform = pads[i];
             float center = platform.X + platform.W * 0.5f;
             if (items[i].enabled) PlaceObject(items[i], center, ItemY(i), 0.48f, 0.48f);
-            if (traps[i].enabled) PlaceObject(traps[i], HazardX(i), platform.Y + HazardHeight * 0.5f, HazardHalfWidth * 2f, HazardHeight);
+            if (traps[i].enabled)
+            {
+                traps[i].color = new Color(1f, 0.36f + 0.14f * Mathf.Sin(Elapsed * 6f + i), 0.12f);
+                PlaceObject(traps[i], HazardX(i), platform.Y + HazardHeight * 0.5f, HazardHalfWidth * 2f, HazardHeight);
+            }
             if (checkpoints[i])
             {
                 Color color = lit[i] ? AcademyUi.Gold : AcademyUi.Cyan;
@@ -487,7 +492,7 @@ public sealed class AgilityRun
         root.anchorMax = Vector2.one;
         root.offsetMin = root.offsetMax = Vector2.zero;
         Sprite platform = AcademyUi.Sprite("platform");
-        haze = Make(root, far.Length, platform, "Far island", new Color(0.65f, 0.63f, 0.86f, 0.5f));
+        haze = Make(root, far.Length, platform, "Far island", new Color(0.65f, 0.63f, 0.86f, 0.34f));
         stones = Make(root, 12, platform, "Island", Color.white);
         checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
         checkpointLights = Make(root, 12, AcademyUi.Sprite("glint_1") ?? UiKit.Circle, "Checkpoint beacon", AcademyUi.Cyan);

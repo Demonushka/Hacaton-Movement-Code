@@ -601,6 +601,23 @@ public sealed class AcademyPlayChecks : MonoBehaviour
             game.MainMenu();
             yield return null;
 
+            game.StartTrial(1, 0);
+            yield return null;
+            yield return null;
+            rig = game.Shell.TouchRig;
+            LivePads(rig, 0);
+            yield return TouchShot("arena_touch");
+            rig.FeedTouch(65, rig.PadRect("Primary").center);
+            yield return null;
+            rig.LiftTouch(65);
+            yield return null;
+            Require(game.Controls.Pressed("Primary") && game.Controls.Vector("Aim").sqrMagnitude < 0.01f,
+                "A stationary tap should trigger one auto-aimed attack");
+            yield return null;
+            Require(!game.Controls.Pressed("Primary"), "Attack repeated after release");
+            game.MainMenu();
+            yield return null;
+
             game.StartTrial(1, 1);
             yield return null;
             yield return null;
@@ -676,7 +693,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         }
         Require(!AetherTouch.Active, "On-screen controls stayed forced after the touch checks");
         int leftover = 0;
-        foreach (var rect in UnityEngine.Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
+        foreach (var rect in UnityEngine.Object.FindObjectsByType<RectTransform>())
             if (rect.name == "Touch layer") leftover++;
         Require(leftover == 0, "The on-screen control overlay survived its trial: " + leftover + " leftover touch layers in the HUD");
         Debug.Log("Aetheria: on-screen controls drove movement with a jump, both alchemy lanes, held and released buttons, and four simultaneous fingers in the local duel.");
@@ -769,10 +786,10 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         var game = UnityEngine.Object.FindAnyObjectByType<TrailGame>();
         Require(game != null && game.Controls != null, "Main scene did not initialize");
         Require(typeof(TrailGame).Assembly.GetType("EmgRig") == null && typeof(TrailGame).Assembly.GetType("ChannelAccess") == null, "Legacy sensor code is still compiled");
-        Require(UnityEngine.Object.FindObjectsByType<TrailGame>(FindObjectsSortMode.None).Length == 1, "Duplicate bootstrap");
+        Require(UnityEngine.Object.FindObjectsByType<TrailGame>().Length == 1, "Duplicate bootstrap");
         Require(game.Shell != null && game.Shell.Ready && game.Shell.Root != null, "The restored shell did not build");
         Require(game.Shell.CurrentPage == "Main menu", "Main menu missing");
-        Require(UnityEngine.Object.FindObjectsByType<AcademyShell>(FindObjectsSortMode.None).Length == 1, "More than one shell drives the menus");
+        Require(UnityEngine.Object.FindObjectsByType<AcademyShell>().Length == 1, "More than one shell drives the menus");
         Require(UiKit.Circle.texture.GetPixel(32, 32).a > 0.95f && UiKit.Circle.texture.GetPixel(0, 0).a < 0.05f, "Circular UI markers have incorrect opacity");
         foreach (string key in new[] { "courtyard", "alchemy_workshop", "star_hall", "agility_canyon", "run_1", "potion_shelf", "book_icon" })
         {
@@ -1038,7 +1055,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
                 game.MainMenu();
                 yield return null;
                 Require(game.ActiveTrial == null && game.Shell.CurrentPage == "Main menu", "Return to menu failed");
-                Require(UnityEngine.Object.FindObjectsByType<AcademyTrial>(FindObjectsSortMode.None).Length == 0, "Trial controller leaked");
+                Require(UnityEngine.Object.FindObjectsByType<AcademyTrial>().Length == 0, "Trial controller leaked");
             }
         }
         game.StartTrial(2, 0);

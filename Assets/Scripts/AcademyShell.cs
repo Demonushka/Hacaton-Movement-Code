@@ -119,6 +119,7 @@ public sealed class AcademyShell : MonoBehaviour
     private UnityEngine.UI.AspectRatioFitter videoFitter;
     private Sprite stillSprite;
     private string currentLoop;
+    private Rect lastSafeArea;
     private int lastSafeWidth;
     private int lastSafeHeight;
 
@@ -1369,10 +1370,11 @@ public sealed class AcademyShell : MonoBehaviour
         int width = Screen.width;
         int height = Screen.height;
         if (width < 2 || height < 2) return;
-        if (width == lastSafeWidth && height == lastSafeHeight) return;
+        var area = Screen.safeArea;
+        if (width == lastSafeWidth && height == lastSafeHeight && area == lastSafeArea) return;
+        lastSafeArea = area;
         lastSafeWidth = width;
         lastSafeHeight = height;
-        var area = Screen.safeArea;
         float scale = height / 1080f;
         root.style.paddingLeft = Mathf.Max(0f, area.xMin / scale);
         root.style.paddingRight = Mathf.Max(0f, (width - area.xMax) / scale);

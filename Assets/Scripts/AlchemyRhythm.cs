@@ -206,7 +206,7 @@ public sealed class AlchemyRhythm : AcademyTrial
         {
             foreach (var note in notes)
             {
-                if (note.State != NoteState.Waiting || judgeTime <= note.Start + difficulty.GoodWindow + 0.000001) continue;
+                if (note.State != NoteState.Waiting || judgeTime - Input.LaneDelay[note.Lane] <= note.Start + difficulty.GoodWindow + 0.000001) continue;
                 Judge(RhythmJudgement.Miss, note.Lane, false);
                 if (note.Hold) Judge(RhythmJudgement.Miss, note.Lane, true);
                 Resolve(note);
@@ -222,7 +222,7 @@ public sealed class AlchemyRhythm : AcademyTrial
                     else if (judgeTime > hold.End + difficulty.GoodWindow + 0.000001)
                         Release(hold, RhythmJudgement.Miss);
                 }
-                if (Input.Pressed(action)) Press(lane, judgeTime);
+                if (Input.Pressed(action)) Press(lane, judgeTime - Input.LaneDelay[lane]);
                 hold = holds[lane];
                 if (hold != null && !Input.Held(action))
                     Release(hold, difficulty.Grade(judgeTime - hold.End));
@@ -382,6 +382,7 @@ public sealed class AlchemyRhythm : AcademyTrial
                 new Color(tint.r * 0.16f, tint.g * 0.16f, tint.b * 0.16f, 0.9f));
             AcademyUi.Image(view, "Lane guide", new Vector2(x, 20), new Vector2(2, 512),
                 new Color(tint.r, tint.g, tint.b, 0.2f));
+            AcademyUi.Image(view, "Beat line", new Vector2(x, TargetY), new Vector2(220, 5), tint);
             AcademyUi.Image(view, "Target rim", new Vector2(x, TargetY), new Vector2(120, 120), AcademyUi.Gold, UiKit.Circle);
             AcademyUi.Image(view, "Target well", new Vector2(x, TargetY), new Vector2(110, 110), AcademyUi.Ink, UiKit.Circle);
             pads[lane] = AcademyUi.Image(view, "Target", new Vector2(x, TargetY), new Vector2(92, 92), tint, UiKit.Circle);
@@ -465,10 +466,16 @@ public sealed class AlchemyRhythm : AcademyTrial
         }
         for (int lane = 0; lane < 2; lane++)
         {
+            float flash = songTime < 0 ? 0 : Mathf.Clamp01((float)(padFlashUntil[lane] - songTime) / 0.16f);
+            pads[lane].rectTransform.localScale = Vector3.one * (1f + 0.18f * flash);
             if (songTime >= padFlashUntil[lane]) pads[lane].color = holds[lane] == null ? LaneColor(lane) : AcademyUi.Gold;
         }
         countdownText.text = songTime < 0 ? "ГОТОВЬТЕСЬ\n" + Math.Ceiling(-songTime).ToString("0") : "";
         if (songTime >= feedbackUntil) feedbackText.text = "";
+        float remaining = Mathf.Clamp01((float)(feedbackUntil - songTime) / 0.65f);
+        feedbackText.alpha = Mathf.Clamp01(remaining * 3f);
+        feedbackText.rectTransform.localScale = Vector3.one * (1f + 0.12f * remaining * remaining);
+        potion.rectTransform.anchoredPosition = new Vector2(435, -30 + 6f * Mathf.Sin((float)songTime * 2.4f));
         float progress = Mathf.Clamp01((float)(Math.Max(0, songTime) / track.Clip.length));
         AcademyUi.Fill(progressFill, progress);
         progressText.text = "Готовность зелья " + Mathf.RoundToInt(progress * 100) + "%";

@@ -518,7 +518,8 @@ public sealed class MagicArena : AcademyTrial
         if (aiDecision <= 0 && f.Pending == null && f.Recovery <= 0 && f.DashTime <= 0 && f.Stun <= 0)
         {
             aiDecision = UnityEngine.Random.Range(0.58f, 1.05f);
-            aiAimError = UnityEngine.Random.Range(-7f, 7f);
+            float spread = Mathf.Lerp(4f, 8f, Mathf.InverseLerp(250f, 700f, distance));
+            aiAimError = UnityEngine.Random.Range(-spread, spread);
             c.Aim = Rotate(toward, aiAimError);
             float choice = UnityEngine.Random.value;
             string combo = f.Health < MaximumHealth * 0.45f && f.Barrier <= 0 && Ready(f, "IceShield") ? "IIF"
@@ -702,6 +703,7 @@ public sealed class MagicArena : AcademyTrial
             Impact(f.Position, spell.FxPrefix, spell.Color, 125, 0.45f);
             return;
         }
+        AetheriaAudio.Instance?.PlaySfx("dash", 1.35f, 0.32f);
         int count = Mathf.Clamp(spell.ProjectileCount, 1, 9);
         float spread = Mathf.Clamp(spell.SpreadDegrees, 0, 120);
         for (int i = 0; i < count; i++)
@@ -950,7 +952,7 @@ public sealed class MagicArena : AcademyTrial
         foreach (var f in fighters)
         {
             f.View.anchoredPosition = f.Position;
-            f.AimMarker.rectTransform.anchoredPosition = f.Aim * 46;
+            f.AimMarker.rectTransform.anchoredPosition = f.Aim * (f.Pending != null ? 62f : 46f);
             f.Ground.color = f.Index == 0 ? new Color(0.32f, 0.88f, 1, 0.5f) : new Color(1, 0.48f, 0.55f, 0.5f);
             f.Body.sprite = BodySprite(f);
             f.Body.rectTransform.localScale = new Vector3((f.Index == 0 ? f.Aim.x < 0 : f.Aim.x > 0) ? -1 : 1, 1, 1);
@@ -958,6 +960,7 @@ public sealed class MagicArena : AcademyTrial
             f.Body.color = f.HitTime > 0 ? new Color(1, 0.48f, 0.48f) : f.Invulnerable > 0 ? new Color(0.65f, 0.8f, 1, 0.65f) : Color.white;
             f.Shield.gameObject.SetActive(f.Guarding);
             f.Shield.rectTransform.anchoredPosition = f.Aim * 24;
+            f.Shield.rectTransform.localScale = Vector3.one * (1f + 0.16f * Mathf.Clamp01(1f - f.GuardAge / 0.2f));
             f.Shield.color = f.ParryReady && f.GuardAge <= 0.16f ? new Color(1, 0.85f, 0.35f, 0.78f) : new Color(0.35f, 0.85f, 1, 0.45f);
             f.BarrierImage.gameObject.SetActive(f.Barrier > 0);
             f.BarrierImage.color = new Color(0.3f, 0.85f, 1, 0.15f + 0.08f * Mathf.Sin(elapsed * 8));

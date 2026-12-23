@@ -272,6 +272,7 @@ public sealed class AetherTouchRig : MonoBehaviour
     {
         public int id;
         public Vector2 screen;
+        public double started;
     }
 
     public static AetherTouchRig Instance { get; private set; }
@@ -414,15 +415,15 @@ public sealed class AetherTouchRig : MonoBehaviour
             for (int i = 0; i < screen.touches.Count; i++)
             {
                 var touch = screen.touches[i];
-                if (!touch.isInProgress) continue;
-                Add(touch.touchId.ReadValue(), touch.position.ReadValue());
+                if (!touch.isInProgress && !touch.press.wasPressedThisFrame) continue;
+                Add(touch.touchId.ReadValue(), touch.position.ReadValue(), touch.startTime.ReadValue());
             }
         foreach (var pair in synthetic) Add(pair.Key, pair.Value);
     }
 
-    private void Add(int id, Vector2 position)
+    private void Add(int id, Vector2 position, double started = 0)
     {
-        fingers.Add(new Finger { id = id, screen = position });
+        fingers.Add(new Finger { id = id, screen = position, started = started });
         alive[id] = new Finger { id = id, screen = position };
     }
 
@@ -455,6 +456,8 @@ public sealed class AetherTouchRig : MonoBehaviour
             pad.origin = finger.screen;
             pad.anchor = finger.screen;
             pad.down = true;
+            if (pad.fit == Fit.Split && finger.started > 0)
+                input.LaneDelay[pad.split < 0 ? 0 : 1] = Math.Clamp(Time.realtimeSinceStartupAsDouble - finger.started, 0, 0.05);
             pad.anchorTime = Time.unscaledTimeAsDouble;
             if (pad.kind == Kind.Stick && pad.plate != null) pad.plate.anchoredPosition = StickHome(pad, finger.screen);
         }

@@ -309,8 +309,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     -unity-text-align: upper-left;
-    text-decoration-line: underline;
-    cursor: pointer;
+
+    cursor: link;
 }
 
 .support-link:hover {
@@ -1029,8 +1029,8 @@
 }
 
 .mode-text {
-    font-size: 22px;
-    color: #BDAE91;
+    font-size: 23px;
+    color: #E2D6BE;
     -unity-text-align: upper-center;
     white-space: normal;
     flex-grow: 1;
@@ -1371,4 +1371,26 @@
 
 .touch .unity-scroller--vertical {
     width: 44px;
+}
+
+#menu-title {
+    color: #FFE3A0;
+    text-shadow: 0 3px 4px rgba(17, 8, 3, 0.85);
+}
+
+#menu-card .subtitle {
+    color: #ECD9B9;
+}
+
+.mode-card-alchemy .mode-name { color: #E3B7FF; }
+.mode-card-arena .mode-name { color: #FFADA0; }
+.mode-card-agility .mode-name { color: #A7EBD1; }
+
+.mode-card {
+    transition-property: background-color;
+    transition-duration: 0.16s;
+}
+
+.mode-card:hover {
+    background-color: rgba(67, 49, 37, 0.98);
 }

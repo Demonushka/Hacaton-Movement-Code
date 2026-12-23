@@ -115,8 +115,12 @@ public sealed class AetherInput : IDisposable
 
     public void SuppressGameplayForFrame() => suppressedFrame = Time.frameCount;
 
+    // Input System touch timestamps use the realtime clock. Ignore stale events after a stall.
+    public readonly double[] LaneDelay = new double[2];
+
     public void BeginTouchFrame()
     {
+        LaneDelay[0] = LaneDelay[1] = 0;
         foreach (var pair in touch)
         {
             pair.Value.Pressed = false;
