@@ -298,7 +298,7 @@ public sealed class AcademyShell : MonoBehaviour
             var painting = new VisualElement { pickingMode = PickingMode.Ignore };
             painting.AddToClassList("trial-illustration");
             painting.style.backgroundImage = new StyleBackground(
-                AcademyUi.Illustration("trial_paintings", 512 * i + 3, i == 2 ? 26 : 112, 506, 653));
+                AcademyUi.Illustration("academy_covers", 512 * i + 5, i == 2 ? 144 : 227, 502, 536));
             art.Add(painting);
             var mist = new VisualElement { pickingMode = PickingMode.Ignore };
             mist.AddToClassList("art-mist");
@@ -1307,7 +1307,7 @@ public sealed class AcademyShell : MonoBehaviour
             backdropVeil.schedule.Execute(() => backdropVeil.RemoveFromClassList("changing")).StartingIn(40);
         }
         backdropVeil.EnableInClassList("home-light", key == "menu");
-        if (key != "pause") PlayLoop(Loop(key == "result" ? ModeScreen(resultMode) : key));
+        if (key != "pause") ShowScenery(key);
         FocusFirst(screen);
     }
 
@@ -1355,21 +1355,36 @@ public sealed class AcademyShell : MonoBehaviour
         }
     }
 
-    private static string Loop(string key)
+    private void ShowScenery(string key)
     {
+        if (key == "menu" || key == "alchemy" || key == "brief" || key == "result")
+        {
+            int mode = key == "brief" ? briefMode : resultMode;
+            PlayLoop(key == "menu" ? "hearth" : key == "alchemy" || mode == 0 ? "alchemy"
+                : mode == 1 ? "bridge" : "ruins");
+            return;
+        }
+
+        if (currentLoop != null && player != null)
+        {
+            player.sendFrameReadyEvents = false;
+            player.Stop();
+        }
+        currentLoop = null;
         switch (key)
         {
-            case "menu":
-            case "settings":
-            case "support":
-            case "handbook":
-            case "help": return "hearth";
-            case "alchemy":
-            case "vault":
-            case "result": return "alchemy";
             case "arena":
-            case "brief": return "bridge";
-            default: return "ruins";
+            case "agility":
+                // Leave a small gutter between the two panoramas to avoid texture bleed.
+                backdrop.style.backgroundImage = new StyleBackground(
+                    AcademyUi.Illustration("academy_vistas", 3, key == "arena" ? 631 : 4, 1248, 619));
+                break;
+            case "vault": SetBackdropArt("alchemy_room"); break;
+            case "handbook": SetBackdropArt("library"); break;
+            case "help": SetBackdropArt("forest"); break;
+            case "settings": SetBackdropArt("star_hall"); break;
+            case "support": SetBackdropArt("corridor"); break;
+            default: SetBackdropArt("courtyard"); break;
         }
     }
 
@@ -1455,7 +1470,7 @@ public sealed class AcademyShell : MonoBehaviour
             player.renderMode = VideoRenderMode.RenderTexture;
             player.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
             player.frameReady += OnBackdropFrame;
-            player.errorReceived += (_, error) => SetBackdropArt(StillKey(currentLoop));
+            player.errorReceived += (_, error) => { if (currentLoop != null) SetBackdropArt(StillKey(currentLoop)); };
         }
         // Keep the illustration until the decoder has actually delivered a frame.
         int width = (int)clip.width, height = (int)clip.height;
@@ -1479,6 +1494,7 @@ public sealed class AcademyShell : MonoBehaviour
 
     private void OnBackdropFrame(VideoPlayer source, long frame)
     {
+        if (currentLoop == null) return;
         source.sendFrameReadyEvents = false;
         backdrop.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(loopTexture));
         if (!backdropVisible) source.Pause();
