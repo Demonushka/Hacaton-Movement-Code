@@ -436,7 +436,7 @@ public sealed class AcademyShell : MonoBehaviour
         {
             int course = i;
             Chip(grid, (course + 1) + ". " + AgilityRun.CourseName(course),
-                () => Brief(2, course, AgilityRun.CourseName(course)));
+                () => OnStart?.Invoke(2, course));
         }
         well.Add(grid);
         ModeLinks(well, 3, "agility");

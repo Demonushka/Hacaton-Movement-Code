@@ -58,7 +58,7 @@ public sealed class AgilityTrial : AcademyTrial
     private Image progress;
     private TMP_Text statistics;
     private TMP_Text checkpoint;
-    private TMP_Text controls;
+    internal const string IntroKey = "aetheria_agility_intro_seen";
     private TMP_Text hint;
     private Button retry;
     private Sprite[] idleFrames;
@@ -86,9 +86,20 @@ public sealed class AgilityTrial : AcademyTrial
         BuildView(level);
         landing = 0;
         Run = new AgilityRun();
-        Run.Begin(picture, level);
+        bool showIntro = PlayerPrefs.GetInt(IntroKey, 0) == 0;
+        string intro = "";
+        if (showIntro)
+            intro = AetherTouch.Active
+                ? "Стрелки — бег. Нажмите прыжок дважды, чтобы прыгнуть в воздухе."
+                : "Бег — " + Input.Binding("Move") + "   ·   Прыжок — " + Input.Binding("Jump") +
+                  "   ·   Нажмите ещё раз в воздухе для двойного прыжка.";
+        Run.Begin(picture, level, intro);
         Running = true;
-        RefreshControls();
+        if (showIntro)
+        {
+            PlayerPrefs.SetInt(IntroKey, 1);
+            PlayerPrefs.Save();
+        }
         Draw();
     }
 
@@ -98,8 +109,7 @@ public sealed class AgilityTrial : AcademyTrial
         view = AcademyUi.Rect(Root, "Agility trial", Vector2.zero, new Vector2(1600f, 900f));
         AcademyUi.Image(view, "Course header", new Vector2(0, 366), new Vector2(1600, 168), AcademyUi.Ink);
         AcademyUi.Image(view, "Course footer", new Vector2(0, -385), new Vector2(1600, 130), AcademyUi.Ink);
-        AcademyUi.Text(view, (level + 1) + ". " + AgilityRun.CourseName(level), touch ? new Vector2(60f, 399f) : new Vector2(-260f, 399f), new Vector2(940f, 54f), 34, AcademyUi.Gold);
-        AcademyUi.Text(view, AgilityRun.CourseNote(level), new Vector2(0f, 354f), new Vector2(touch ? 1180f : 1480f, 42f), 24);
+        AcademyUi.Text(view, (level + 1) + ". " + AgilityRun.CourseName(level), touch ? new Vector2(60f, 382f) : new Vector2(-260f, 382f), new Vector2(940f, 54f), 34, AcademyUi.Gold);
         progress = AcademyUi.Bar(view, new Vector2(0f, 332f), new Vector2(1480f, 12f), AcademyUi.Gold);
         statistics = AcademyUi.Text(view, "", new Vector2(-360f, 307f), new Vector2(760f, 40f), 23);
         checkpoint = AcademyUi.Text(view, "", new Vector2(400f, 307f), new Vector2(680f, 40f), 23, AcademyUi.Cyan);
@@ -115,12 +125,11 @@ public sealed class AgilityTrial : AcademyTrial
         contour.effectColor = new Color(0.14f, 0.06f, 0.16f, 0.78f);
         contour.effectDistance = new Vector2(2, -2);
         actor.preserveAspect = false;
-        controls = touch ? null : AcademyUi.Text(view, "", new Vector2(-130f, -356f), new Vector2(1200f, 54f), 23);
         retry = touch
             ? AcademyUi.Button(view, "К маяку", new Vector2(660f, 376f), new Vector2(250f, 84f), Retry)
             : AcademyUi.Button(view, "К маяку", new Vector2(630f, -359f), new Vector2(210f, 48f), Retry);
-        hint = AcademyUi.Text(view, "", touch ? new Vector2(85, -382) : new Vector2(0, -412),
-            touch ? new Vector2(640, 104) : new Vector2(1480, 64), touch ? 21 : 23, AcademyUi.Gold);
+        hint = AcademyUi.Text(view, "", touch ? new Vector2(85, -382) : new Vector2(-130, -382),
+            touch ? new Vector2(640, 104) : new Vector2(1200, 84), touch ? 25 : 26, AcademyUi.Gold);
     }
 
     private void Update()
@@ -190,18 +199,6 @@ public sealed class AgilityTrial : AcademyTrial
         actor.transform.SetAsLastSibling();
     }
 
-    private void RefreshControls()
-    {
-        if (controls == null || Input == null) return;
-        if (AetherTouch.Active)
-        {
-            controls.text = "Стрелки слева и кнопка прыжка справа · удерживайте прыжок для высоты · второе нажатие: двойной прыжок";
-            return;
-        }
-        controls.text = "Движение: " + Input.Binding("Move") + " · прыжок: " + Input.Binding("Jump")
-            + " · удерживайте для высоты · второе нажатие: двойной прыжок";
-    }
-
     private void Retry()
     {
         if (!Running || Paused || Run == null) return;
@@ -213,7 +210,6 @@ public sealed class AgilityTrial : AcademyTrial
     {
         base.SetPaused(paused);
         if (retry != null) retry.interactable = Running && !paused;
-        if (!paused) RefreshControls();
     }
 
     public override void End()
@@ -229,7 +225,7 @@ public sealed class AgilityTrial : AcademyTrial
         }
         view = picture = null;
         actor = progress = null;
-        statistics = checkpoint = controls = hint = null;
+        statistics = checkpoint = hint = null;
         retry = null;
     }
 

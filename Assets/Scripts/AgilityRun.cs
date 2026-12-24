@@ -116,7 +116,7 @@ public sealed class AgilityRun
         return result;
     }
 
-    public void Begin(Transform picture, int level)
+    public void Begin(Transform picture, int level, string intro = "")
     {
         if (picture == null) return;
         Level = Mathf.Clamp(level, 0, 9);
@@ -152,8 +152,8 @@ public sealed class AgilityRun
         Facing = 1;
         ResetBody(pads[0].X + 1.55f, pads[0].Y);
         if (picture is RectTransform rect) Layout(rect);
-        Hint = "Собирайте огоньки. Голубые маяки сохраняют точку возврата; красные ловушки нужно перепрыгнуть.";
-        messageTime = 4f;
+        Hint = intro;
+        messageTime = string.IsNullOrEmpty(intro) ? 0f : 6f;
     }
 
     public void Hide()
@@ -181,10 +181,7 @@ public sealed class AgilityRun
         UpdatePose(dt);
         UpdateCamera(dt);
         if (finished) Hint = "Уровень пройден";
-        else if (messageTime <= 0f)
-            Hint = grounded ? "Держите прыжок для высоты; короткое нажатие — низкий прыжок. Ещё одно нажатие в воздухе — двойной."
-                : doubleAvailable ? "Можно прыгнуть ещё раз в воздухе. Меняйте направление, чтобы попасть на остров."
-                : "Управляйте направлением в воздухе. Приземление восстановит оба прыжка.";
+        else if (messageTime <= 0f) Hint = "";
     }
 
     private bool Step(float dt, float horizontal, bool jumpHeld)
@@ -241,7 +238,7 @@ public sealed class AgilityRun
                 && y < platform.Y + HazardHeight && y + BodyHeight > platform.Y)
             {
                 HazardHits++;
-                Restart("Ловушка! Возврат к сохранённому маяку. Прыгайте до красного края острова.");
+                Restart("Ловушка! Возврат к маяку.");
                 return false;
             }
         }
@@ -250,7 +247,7 @@ public sealed class AgilityRun
         if (y < floor - 4.2f)
         {
             Falls++;
-            Restart("Падение: возврат к маяку. Собранные огоньки сохранены; используйте двойной прыжок над дальними пропастями.");
+            Restart("Возврат к маяку. Огоньки сохранены.");
             return false;
         }
         if (grounded && pads[pad].Goal && Mathf.Abs(x - GoalX) < 0.45f)
@@ -330,7 +327,7 @@ public sealed class AgilityRun
             lit[pad] = true;
             CheckpointsReached++;
         }
-        Hint = "Маяк сохранён: остров " + (pad + 1) + ". Падения и ловушки вернут сюда, не завершая испытание.";
+        Hint = "Маяк сохранён · остров " + (pad + 1);
         messageTime = 2.5f;
     }
 

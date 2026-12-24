@@ -43,13 +43,19 @@ public sealed class AcademyPlayChecks : MonoBehaviour
 #endif
     }
 
+    private int originalIntro;
+
     private void OnEnable()
     {
+        originalIntro = PlayerPrefs.GetInt(AgilityTrial.IntroKey, -1);
         Application.logMessageReceived += Log;
     }
 
     private void OnDisable()
     {
+        if (originalIntro < 0) PlayerPrefs.DeleteKey(AgilityTrial.IntroKey);
+        else PlayerPrefs.SetInt(AgilityTrial.IntroKey, originalIntro);
+        PlayerPrefs.Save();
         Application.logMessageReceived -= Log;
         if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
         if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
@@ -524,6 +530,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
 
+            PlayerPrefs.DeleteKey(AgilityTrial.IntroKey);
             game.StartTrial(2, 0);
             yield return null;
             yield return null;
@@ -536,6 +543,8 @@ public sealed class AcademyPlayChecks : MonoBehaviour
             Require(!Overlaps(left, jump) && !Overlaps(right, jump) && !Overlaps(left, right), "Agility controls overlap");
             var agility = game.ActiveTrial as AgilityTrial;
             Require(agility != null && agility.Running, "The course never started with on-screen controls");
+            Require(!string.IsNullOrEmpty(agility.Run.Hint) && PlayerPrefs.GetInt(AgilityTrial.IntroKey) == 1,
+                "Missing first-run agility hint");
             rig.FeedTouch(51, left.center);
             rig.FeedTouch(52, jump.center);
             yield return null;
@@ -893,16 +902,20 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         Require(game.Shell.CurrentPage == "Agility track", "Course list missing");
         int courses = Count<Button>(game, button => (button.text ?? "").Contains(". "));
         Require(courses == 10, "Agility offers " + courses + " of 10 real courses");
-        var first = null as Button;
-        foreach (var button in Visible<Button>(game))
-            if ((button.text ?? "").Contains(". ")) { first = button; break; }
-        yield return Tap(first, "First course");
-        Require(game.Shell.Root.Q<Label>("brief-title").text == AgilityRun.CourseName(0), "Wrong first course");
-        Require(game.Shell.CurrentPage == "Brief", "Course briefing missing");
-        yield return Press(game, "brief-start", null, "Course briefing start");
+        var lastCourse = ShellButton(game, null, "10. " + AgilityRun.CourseName(9));
+        yield return Tap(lastCourse, "Last course");
+        yield return null;
+        Require(game.ActiveTrial is AgilityTrial last && last.Running && last.Run.Level == 9,
+            "Choosing the last course must immediately launch it");
+        game.OpenTrials();
         yield return null;
         yield return null;
-        Require(game.ActiveTrial is AgilityTrial && game.ActiveTrial.Running, "The briefing never launched the course");
+        yield return Press(game, null, "Выбрать курс", "Return to courses");
+        yield return Press(game, null, "1. " + AgilityRun.CourseName(0), "First course");
+        yield return null;
+        Require(game.ActiveTrial is AgilityTrial first && first.Running && first.Run.Level == 0,
+            "Choosing the first course must immediately launch it");
+        Require(string.IsNullOrEmpty(((AgilityTrial)game.ActiveTrial).Run.Hint), "Agility tutorial repeated");
         game.MainMenu();
         yield return null;
 
