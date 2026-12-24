@@ -1379,11 +1379,11 @@ public sealed class AcademyShell : MonoBehaviour
                 backdrop.style.backgroundImage = new StyleBackground(
                     AcademyUi.Illustration("academy_vistas", 3, key == "arena" ? 631 : 4, 1248, 619));
                 break;
-            case "vault": SetBackdropArt("alchemy_room"); break;
+            case "vault": SetBackdropArt("academy_apothecary"); break;
             case "handbook": SetBackdropArt("library"); break;
             case "help": SetBackdropArt("forest"); break;
-            case "settings": SetBackdropArt("star_hall"); break;
-            case "support": SetBackdropArt("corridor"); break;
+            case "settings": SetBackdropArt("academy_observatory"); break;
+            case "support": SetBackdropArt("academy_post"); break;
             default: SetBackdropArt("courtyard"); break;
         }
     }
