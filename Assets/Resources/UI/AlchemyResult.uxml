@@ -2,20 +2,17 @@
     <Style src="GameShell.uss" />
     <ui:VisualElement name="result-root" class="screen" picking-mode="Ignore">
         <ui:VisualElement class="card-stack">
-            <ui:VisualElement class="card-shadow" picking-mode="Ignore" />
             <ui:VisualElement class="menu-card">
-                <ui:VisualElement class="corner corner-tl" picking-mode="Ignore" />
-                <ui:VisualElement class="corner corner-tr" picking-mode="Ignore" />
-                <ui:VisualElement class="corner corner-bl" picking-mode="Ignore" />
-                <ui:VisualElement class="corner corner-br" picking-mode="Ignore" />
-                <ui:VisualElement class="card-well">
-                    <ui:VisualElement name="result-seal" picking-mode="Ignore" />
-                    <ui:Label name="result-title" text="" class="title alchemy-title" />
-                    <ui:Label name="result-body" text="" class="subtitle" />
-                    <ui:VisualElement class="rule" picking-mode="Ignore" />
-                    <ui:Button name="result-next" text="Следующий уровень" class="shell-button shell-button-primary" />
-                    <ui:Button name="result-retry" text="Ещё раз" class="shell-button" />
-                    <ui:Button name="result-back" text="К уровням" class="shell-button" />
+                <ui:VisualElement name="result-seal" picking-mode="Ignore" />
+                <ui:Label name="result-title" class="title" />
+                <ui:Label name="result-highlight" />
+                <ui:ScrollView name="result-details" horizontal-scroller-visibility="Hidden">
+                    <ui:Label name="result-body" class="subtitle" />
+                </ui:ScrollView>
+                <ui:Button name="result-retry" text="Повторить попытку" class="shell-button shell-button-primary" />
+                <ui:VisualElement class="result-actions">
+                    <ui:Button name="result-next" text="Следующий уровень" class="shell-button" />
+                    <ui:Button name="result-back" text="Главное меню" class="shell-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

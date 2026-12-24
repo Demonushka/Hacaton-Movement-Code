@@ -1418,3 +1418,44 @@
 #court-card .mode-card-arena .shell-button { background-color: #703B37; }
 #court-card .mode-card-agility .shell-button { background-color: #22504F; }
 #court-card .mode-card .shell-button:hover { border-color: #FFE7AA; }
+
+/* Academy portals */
+#court-root { background-color: rgba(15,9,26,0.64); }
+#court-root .corner, #court-root .card-shadow { display: none; }
+#court-root #court-card, #court-card .card-well { background-color: transparent; background-image: none; border-width: 0; padding: 6px 20px; }
+#court-card .mode-card {
+    padding: 0 0 12px 0; background-color: #181024;
+    border-radius: 230px 230px 24px 24px; overflow: hidden;
+    border-width: 3px 2px 4px 2px;
+    transition-property: translate, opacity, border-color, scale;
+}
+#court-card .mode-card-alchemy { border-color: #b992dd; }
+#court-card .mode-card-arena { border-color: #ea956e; }
+#court-card .mode-card-agility { border-color: #78ccbd; }
+#court-card .mode-card:hover { translate: 0 -10px; border-color: #ffe3a2; }
+#court-card .mode-card:active { scale: 0.98 0.98; }
+#court-card .mode-art { height: 443px; border-width: 0; border-radius: 0; margin-bottom: -24px; }
+.art-mist { position: absolute; bottom: 0; width: 100%; height: 50%; background-image: url("../Art/orn_fade.png"); }
+#court-card .mode-text { padding: 5px 22px; }
+#court-card .mode-card .shell-button { margin: 0 18px; }
+#court-root #court-card .shell-button, #result-root .shell-button {
+    background-image: url("../Art/orn_choice.png"); background-color: transparent; border-width: 0;
+    border-radius: 0; color: #ffe4ab; -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: #e6d8ff;
+}
+#court-root #court-card .shell-button:hover, #result-root .shell-button:hover { -unity-background-image-tint-color: white; color: white; }
+/* Trial awards */
+#result-root .menu-card { background-image: url("../Art/orn_panel.png"); background-color: transparent; border-width: 0; padding: 42px 62px; }
+#result-seal { width: 370px; height: 175px; }
+#result-title { font-size: 55px; white-space: normal; color: #ffda83; }
+#result-root .retry-result #result-title { color: #ffa191; }
+#result-highlight { font-size: 33px; color: #fff1d2; white-space: normal; -unity-text-align: middle-center; margin: 8px 0; }
+#result-details { max-height: 235px; margin-bottom: 15px; }
+#result-body { font-size: 26px; white-space: normal; color: #dccfe6; -unity-text-align: middle-center; }
+#result-root #result-retry { background-image: url("../Art/orn_action.png"); color: #331a25; width: 78%; align-self: center; -unity-background-image-tint-color: white; }
+.result-actions { flex-direction: row; justify-content: center; }
+.result-actions .shell-button { width: 49%; font-size: 25px; margin: 5px 2px; }
+
+#court-root .parchment-row .shell-button { padding-left: 46px; padding-right: 46px; }
+#result-body { -unity-paragraph-spacing: 7px; }
+#result-highlight { letter-spacing: 2px; font-size: 28px; color: #dec2ef; }

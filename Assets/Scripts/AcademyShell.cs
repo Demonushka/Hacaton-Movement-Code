@@ -300,6 +300,9 @@ public sealed class AcademyShell : MonoBehaviour
             painting.style.backgroundImage = new StyleBackground(
                 AcademyUi.Illustration("trial_paintings", 512 * i + 3, i == 2 ? 26 : 112, 506, 653));
             art.Add(painting);
+            var mist = new VisualElement { pickingMode = PickingMode.Ignore };
+            mist.AddToClassList("art-mist");
+            art.Add(mist);
             card.Add(art);
             card.Add(Word(ModeTitle(i), "mode-name"));
             card.Add(Word(i == 0 ? "Ловите ноты в такт музыке и сварите волшебное зелье."
@@ -1154,15 +1157,11 @@ public sealed class AcademyShell : MonoBehaviour
         if (resultTitle != null) resultTitle.text = result.Title;
         var seal = root.Q<VisualElement>("result-seal");
         seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(
-            !result.Success ? "book_icon" : resultMode == 0 ? "potion_" + (resultVariant / Math.Max(1, Difficulties().Length) + 1)
-            : resultMode == 1 ? "mage_battle_1" : "hero_joy"));
+            result.Success ? "orn_victory" : "orn_fracture"));
         seal.parent.EnableInClassList("retry-result", !result.Success);
-        if (resultBody != null)
-        {
-            resultBody.text = (result.Success ? "Испытание пройдено\n\n" : "Испытание завершено\n\n") + result.Statistics;
-            resultBody.style.whiteSpace = WhiteSpace.Normal;
-        }
-        if (resultRetry != null) resultRetry.text = result.Success ? "Ещё раз" : "Повторить попытку";
+        root.Q<Label>("result-highlight").text = ModeTitle(resultMode);
+        resultBody.text = result.Statistics;
+        root.Q<ScrollView>("result-details").scrollOffset = Vector2.zero;
         var next = root.Q<Button>("result-next");
         if (next != null)
         {
