@@ -18,7 +18,8 @@ public sealed class AgilityRun
     public const float Gravity = 18f;
     private const float CoyoteDuration = 0.12f;
     private const float BufferDuration = 0.16f;
-    private const float ViewWidth = 16f;
+    public float FieldWidth { get; private set; } = 16f;
+    private float GroundLine => AetherTouch.Active ? 0.32f : 0.21f;
     private const float BodyHalfWidth = 0.2f;
     private const float BodyHeight = 1.35f;
     private const float HazardHalfWidth = 0.18f;
@@ -396,22 +397,23 @@ public sealed class AgilityRun
         float start = pads[0].X - 0.35f;
         float end = pads[pads.Length - 1].X + pads[pads.Length - 1].W + 0.6f;
         float lead = Facing > 0 ? 0.28f : 0.65f;
-        return Mathf.Clamp(x - lead * ViewWidth, start, Mathf.Max(start, end - ViewWidth));
+        return Mathf.Clamp(x - lead * FieldWidth, start, Mathf.Max(start, end - FieldWidth));
     }
 
     private void UpdateCamera(float dt)
     {
         camX = Mathf.Lerp(camX, CameraTargetX(), 1f - Mathf.Exp(-dt * 5f));
-        float targetY = Mathf.Max(0f, y - viewHeight * 0.38f);
+        float targetY = Mathf.Max(0f, y - viewHeight * (0.54f - GroundLine));
         camY = Mathf.Lerp(camY, targetY, 1f - Mathf.Exp(-dt * 7f));
     }
 
     public void Layout(RectTransform picture)
     {
         if (!Active || picture == null || root == null || picture.rect.width < 8f || picture.rect.height < 8f) return;
-        viewHeight = ViewWidth * picture.rect.height / picture.rect.width;
-        ScreenX = (x - camX) / ViewWidth;
-        ScreenY = 0.16f + (y - camY) / viewHeight;
+        FieldWidth = Mathf.Max(16f, 8f * picture.rect.width / picture.rect.height);
+        viewHeight = FieldWidth * picture.rect.height / picture.rect.width;
+        ScreenX = (x - camX) / FieldWidth;
+        ScreenY = GroundLine + (y - camY) / viewHeight;
         PlaceRow(haze, far, 0.9f);
         PlaceRow(stones, pads, 1.15f);
         for (int i = 0; i < items.Length; i++)
@@ -459,11 +461,11 @@ public sealed class AgilityRun
 
     private void PlaceObject(Image image, float worldX, float worldY, float width, float height)
     {
-        float sx = (worldX - camX) / ViewWidth;
-        float sy = 0.16f + (worldY - camY) / viewHeight;
+        float sx = (worldX - camX) / FieldWidth;
+        float sy = GroundLine + (worldY - camY) / viewHeight;
         RectTransform rect = image.rectTransform;
-        rect.anchorMin = new Vector2(sx - width * 0.5f / ViewWidth, sy - height * 0.5f / viewHeight);
-        rect.anchorMax = new Vector2(sx + width * 0.5f / ViewWidth, sy + height * 0.5f / viewHeight);
+        rect.anchorMin = new Vector2(sx - width * 0.5f / FieldWidth, sy - height * 0.5f / viewHeight);
+        rect.anchorMax = new Vector2(sx + width * 0.5f / FieldWidth, sy + height * 0.5f / viewHeight);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
@@ -475,9 +477,9 @@ public sealed class AgilityRun
             if (i >= row.Length) continue;
             Pad platform = row[i];
             float drift = platform.Decor ? platform.Drift : 1f;
-            float left = (platform.X - camX * drift) / ViewWidth;
-            float right = (platform.X + platform.W - camX * drift) / ViewWidth;
-            float top = 0.16f + (platform.Y - camY * drift + 0.325f * depth) / viewHeight;
+            float left = (platform.X - camX * drift) / FieldWidth;
+            float right = (platform.X + platform.W - camX * drift) / FieldWidth;
+            float top = GroundLine + (platform.Y - camY * drift + 0.325f * depth) / viewHeight;
             RectTransform rect = images[i].rectTransform;
             rect.anchorMin = new Vector2(left, top - depth / viewHeight);
             rect.anchorMax = new Vector2(right, top);

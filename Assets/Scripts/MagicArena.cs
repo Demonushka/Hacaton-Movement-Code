@@ -99,8 +99,6 @@ public sealed class MagicArena : AcademyTrial
         public Image GuardFill;
         public Image DashFill;
         public TMP_Text HealthLabel;
-        public TMP_Text Status;
-        public TMP_Text CooldownLabel;
         public TMP_Text RuneLabel;
         public int Casts;
         public int Projectiles;
@@ -285,20 +283,11 @@ public sealed class MagicArena : AcademyTrial
     {
         owned = AcademyUi.Rect(Root, "Magic Arena", Vector2.zero, new Vector2(1600, 900));
         owned.SetSiblingIndex(1);
-        Image(owned, "Backdrop", Vector2.zero, new Vector2(1600, 900), new Color(0.035f, 0.03f, 0.09f));
-        var backdrop = AcademyUi.Background(owned, "star_hall", 0.36f);
-        backdrop.raycastTarget = false;
-        world = AcademyUi.Rect(owned, "Arena world", Vector2.zero, new Vector2(1600, 900));
-        var centre = new Vector2(0, -10);
-        foreach (int side in new[] { -1, 1 })
-        {
-            Image(world, "Brass edge", centre + Vector2.right * 717 * side, new Vector2(4, 558), AcademyUi.Gold);
-            Image(world, "Brass edge", centre + Vector2.up * 277 * side, new Vector2(1430, 4), AcademyUi.Gold);
-        }
-        Image(world, "Celestial court", centre, new Vector2(1430, 550), Color.white,
-            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
-        foreach (int side in new[] { -1, 1 })
-            Image(world, "Clock detail", new Vector2(side * 84, 351), new Vector2(28, 2), AcademyUi.Gold);
+        UiKit.Stretch(owned);
+        AcademyUi.Cover(Image(owned, "Celestial court", Vector2.zero, Vector2.zero, Color.white,
+            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369)));
+        world = AcademyUi.Rect(owned, "Arena world", new Vector2(0, AetherTouch.Active ? 0 : -44), new Vector2(1600, 900));
+        world.localScale = Vector3.one * (AetherTouch.Active ? 1f : 1.1f);
         Image(owned, "Clock well", new Vector2(0, 351), Vector2.one * 105, Color.white, AcademyUi.Sprite("orn_rune"));
         AddPillar(new Vector2(0, 15), 42);
         AddPillar(new Vector2(-250, -135), 31);
@@ -307,14 +296,8 @@ public sealed class MagicArena : AcademyTrial
         fighters[1] = CreateFighter(1, new Vector2(470, -35), new Color(1, 0.48f, 0.55f));
         projectileLayer = AcademyUi.Rect(world, "Projectiles", Vector2.zero, new Vector2(1600, 900));
         effectLayer = AcademyUi.Rect(world, "Impact effects", Vector2.zero, new Vector2(1600, 900));
-        AcademyUi.Text(owned, "НАСТАВНИК · " + Rank(Difficulty).ToUpperInvariant(),
-            AetherTouch.Active ? new Vector2(120, 420) : new Vector2(-440, 418), new Vector2(650, 42), 30, AcademyUi.Gold);
         clock = AcademyUi.Text(owned, "", new Vector2(0, 351), new Vector2(175, 65), 37, AcademyUi.Gold);
         announcement = AcademyUi.Text(owned, "ПРИГОТОВЬТЕСЬ", new Vector2(0, 228), new Vector2(590, 42), 26, AcademyUi.Gold);
-        if (AetherTouch.Active) return;
-        Image(owned, "Instruction band", new Vector2(0, -367), new Vector2(1600, 166), new Color(0.08f, 0.05f, 0.12f, 0.66f)).transform.SetSiblingIndex(world.GetSiblingIndex() + 1);
-        AcademyUi.Text(owned, "FFF — Огненный залп · IIF — Ледяной щит · FIA — Мистический удар · Атака завершает комбо · Между рунами: 1 с", new Vector2(0, -438), new Vector2(1510, 24), 19, AcademyUi.Gold);
-        AcademyUi.Text(owned, "Двигайтесь свободно · Укрытия гасят чары · Блокируйте лицом к атаке · Короткий блок отражает чары · Рывок спасает", new Vector2(0, -296), new Vector2(1480, 28), 19, AcademyUi.Cream);
     }
 
     private void AddPillar(Vector2 position, float radius)
@@ -346,34 +329,13 @@ public sealed class MagicArena : AcademyTrial
         f.Telegraph.rectTransform.pivot = new Vector2(0, 0.5f);
         f.ChargeFill = AcademyUi.Bar(f.View, new Vector2(0, -40), new Vector2(74, 6), AcademyUi.Gold);
         AcademyUi.Text(f.View, index == 0 ? "Игрок" : Rank(Difficulty), new Vector2(0, 110), new Vector2(100, 25), 19, color);
-        if (AetherTouch.Active)
-        {
-            float tx = index == 0 ? -400 : 400;
-            Image(owned, "Health panel", new Vector2(tx, 334), new Vector2(536, 137), AcademyUi.Ink);
-            f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(tx, 384), new Vector2(500, 28), 20, color);
-            f.HealthFill = AcademyUi.Bar(owned, new Vector2(tx, 362), new Vector2(480, 14), color);
-            f.GuardFill = AcademyUi.Bar(owned, new Vector2(tx, 344), new Vector2(480, 7), AcademyUi.Cyan);
-            f.CooldownLabel = AcademyUi.Text(owned, "", new Vector2(tx, 320), new Vector2(520, 24), 15, AcademyUi.Cream);
-            f.RuneLabel = AcademyUi.Text(owned, "", new Vector2(tx, 292), new Vector2(520, 30), 20, color);
-            f.DashFill = AcademyUi.Bar(owned, new Vector2(tx, 272), new Vector2(480, 6), AcademyUi.Gold);
-            return f;
-        }
-        float x = index == 0 ? -430 : 430;
-        Image(owned, "Health panel", new Vector2(x, 351), new Vector2(620, 89), AcademyUi.Ink);
-        f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(x, 369), new Vector2(570, 32), 24, color);
-        f.HealthFill = AcademyUi.Bar(owned, new Vector2(x, 337), new Vector2(560, 17), color);
-        f.GuardFill = AcademyUi.Bar(owned, new Vector2(x, 315), new Vector2(560, 7), AcademyUi.Cyan);
-        Image(owned, "Spell panel", new Vector2(index == 0 ? -385 : 385, -366), new Vector2(745, 119), AcademyUi.Ink);
-        float hx = index == 0 ? -385 : 385;
-        f.CooldownLabel = AcademyUi.Text(owned, "", new Vector2(hx, -327), new Vector2(715, 28), 18, AcademyUi.Cream);
-        f.RuneLabel = AcademyUi.Text(owned, "", new Vector2(hx, -357), new Vector2(715, 28), 22, color);
-        string controls = index == 0
-            ? "Ход: " + Input.Binding("Move") + " · Прицел: мышь · Атака: " + Input.Binding("Primary") + "/ЛКМ · Заряд: " + Input.Binding("Secondary") + "/ПКМ\n"
-                + "F: " + Input.Binding("RuneFire") + " · I: " + Input.Binding("RuneIce") + " · A: " + Input.Binding("RuneArcane")
-                + " · Блок: " + Input.Binding("Guard") + " · Рывок: " + Input.Binding("Dodge")
-                : "ИИ: те же заклинания и здоровье\nБлок, отражение и рывок — как у игрока";
-        f.Status = AcademyUi.Text(owned, controls, new Vector2(hx, -395), new Vector2(715, 46), 18, AcademyUi.Cream);
-        f.DashFill = AcademyUi.Bar(owned, new Vector2(hx, -422), new Vector2(700, 4), AcademyUi.Gold);
+        float x = index == 0 ? -352 : 352;
+        Image(owned, "Health panel", new Vector2(x, 365), new Vector2(448, 120), AcademyUi.Ink);
+        f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(x, 402), new Vector2(420, 32), 24, color);
+        f.HealthFill = AcademyUi.Bar(owned, new Vector2(x, 377), new Vector2(404, 13), color);
+        f.GuardFill = AcademyUi.Bar(owned, new Vector2(x, 362), new Vector2(404, 6), AcademyUi.Cyan);
+        f.DashFill = AcademyUi.Bar(owned, new Vector2(x, 351), new Vector2(404, 5), AcademyUi.Gold);
+        f.RuneLabel = AcademyUi.Text(owned, "", new Vector2(x, 327), new Vector2(430, 36), 19, color);
         return f;
     }
 
@@ -420,6 +382,7 @@ public sealed class MagicArena : AcademyTrial
         else
         {
             Vector2 pointer = Input.HasTouchAim(player) ? Input.TouchAim(player) : Input.PointerLocal(Root);
+            pointer = (pointer - world.anchoredPosition) / world.localScale.x;
             bool pointerMoved = f.PointerKnown && (pointer - f.LastPointer).sqrMagnitude > 4;
             f.LastPointer = pointer;
             f.PointerKnown = true;
@@ -1000,16 +963,15 @@ public sealed class MagicArena : AcademyTrial
             AcademyUi.Fill(f.GuardFill, f.GuardEnergy / GuardMaximum);
             AcademyUi.Fill(f.DashFill, 1 - f.DashCooldown / DodgeCooldown);
             string name = f.Index == 0 ? "Игрок" : Rank(Difficulty);
-            f.HealthLabel.text = name + "   Здоровье " + Mathf.CeilToInt(f.Health) + " / " + Mathf.CeilToInt(MaximumHealth) + "   Блок " + Mathf.CeilToInt(f.GuardEnergy);
-            f.CooldownLabel.text = "Атака: " + Cooldown(f, "Fireball") + "   Заряд: " + Cooldown(f, "ChargedFireball") + "   FFF: " + Cooldown(f, "FireBurst") + "   IIF: " + Cooldown(f, "IceShield") + "   FIA: " + Cooldown(f, "ArcaneStrike");
+            f.HealthLabel.text = name + "     " + Mathf.CeilToInt(f.Health) + " / " + Mathf.CeilToInt(MaximumHealth);
             if (f.Runes.Length > 0)
             {
-                f.RuneLabel.text = "Руны  " + f.Runes + new string('·', 3 - f.Runes.Length) + "   " + Mathf.Max(0, 1 - elapsed + f.RuneTime).ToString("0.0") + " с — " + (f.NoticeTime > 0 ? f.Notice : "нажмите атаку");
+                f.RuneLabel.text = "Руны  " + f.Runes + new string('·', 3 - f.Runes.Length) + "   " + Mathf.Max(0, 1 - elapsed + f.RuneTime).ToString("0.0") + " с";
                 f.RuneLabel.color = AcademyUi.Gold;
             }
             else if (f.NoticeTime > 0) f.RuneLabel.text = f.Notice;
-            else if (f.Charging) f.RuneLabel.text = "Заряд " + Mathf.RoundToInt(100 * f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime)) + "% — отпустите кнопку заряда";
-            else f.RuneLabel.text = "Рывок " + (f.DashCooldown <= 0 ? "готов" : f.DashCooldown.ToString("0.0") + " с") + (f.Barrier > 0 ? "   Ледяной щит " + Mathf.CeilToInt(f.Barrier) : "   Блок на 0,16 с: отражение");
+            else if (f.Charging) f.RuneLabel.text = "Заряд " + Mathf.RoundToInt(100 * f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime)) + "%";
+            else f.RuneLabel.text = f.Barrier > 0 ? "Щит " + Mathf.CeilToInt(f.Barrier) : "";
         }
     }
 
@@ -1026,12 +988,6 @@ public sealed class MagicArena : AcademyTrial
         if (f.Recovery > 0) return Sprite(prefix + "_" + (6 + Mathf.Clamp((int)((0.3f - f.Recovery) * 10), 0, 2)));
         if (f.Index == 0 && f.Velocity.sqrMagnitude > 100) return Sprite("mage_" + (1 + (int)(elapsed * 9) % 4)) ?? Sprite("mage_right");
         return Sprite(f.Index == 0 ? "mage_battle_1" : "foe_idle") ?? UiKit.Circle;
-    }
-
-    private static string Cooldown(Fighter f, string key)
-    {
-        float value = f.Cooldowns[key];
-        return value <= 0 ? "готово" : value.ToString("0.0");
     }
 
     private void CheckResult()

@@ -365,12 +365,11 @@ public sealed class AlchemyRhythm : AcademyTrial
     {
         view = AcademyUi.Rect(Root, "Alchemy rhythm", Vector2.zero, new Vector2(1600, 900));
         view.SetSiblingIndex(1);
-        AcademyUi.Image(view, "Moonlit laboratory", Vector2.zero, new Vector2(1600, 900), Color.white,
-            AcademyUi.Illustration("academy_worlds", 180, 1, 892, 414));
-        AcademyUi.Image(view, "Rhythm veil", Vector2.zero, new Vector2(1600, 900),
-            track.Theme == null ? new Color(0.035f, 0.02f, 0.08f, 0.39f) : track.Theme.Veil * new Color(1, 1, 1, 0.65f));
-        AcademyUi.Image(view, "Title shade", new Vector2(0, 381), new Vector2(1600, 138), new Color(0.06f, 0.035f, 0.13f, 0.8f));
-        AcademyUi.Image(view, "Instructions shade", new Vector2(-290, -378), new Vector2(848, 110), new Color(0.06f, 0.035f, 0.13f, 0.84f));
+        UiKit.Stretch(view);
+        AcademyUi.Cover(AcademyUi.Image(view, "Moonlit laboratory", Vector2.zero, Vector2.zero, Color.white,
+            AcademyUi.Illustration("academy_worlds", 180, 1, 892, 414)));
+        UiKit.Stretch(AcademyUi.Image(view, "Rhythm veil", Vector2.zero, Vector2.zero,
+            track.Theme == null ? new Color(0.035f, 0.02f, 0.08f, 0.39f) : track.Theme.Veil * new Color(1, 1, 1, 0.65f)).rectTransform);
         AcademyUi.Image(view, "Recipe card", new Vector2(430, -56), new Vector2(530, 721), Color.white, AcademyUi.Sprite("orn_panel"));
         AcademyUi.Ring(view, new Vector2(435, -30), 351, new Color(0.89f, 0.68f, 1, 0.38f));
         AcademyUi.Ring(view, new Vector2(435, -30), 375, new Color(0.94f, 0.72f, 0.5f, 0.58f));
@@ -418,11 +417,6 @@ public sealed class AlchemyRhythm : AcademyTrial
         progressFill = AcademyUi.Bar(view, new Vector2(430, -342), new Vector2(430, 15), AcademyUi.Violet);
         progressText = AcademyUi.Text(view, "", new Vector2(430, -377), new Vector2(470, 40), 22);
         countdownText = AcademyUi.Text(view, "", new Vector2(-220, 30), new Vector2(580, 180), 68, AcademyUi.Gold);
-        AcademyUi.Text(view, AetherTouch.Active
-            ? "Касание левой половины — левая дорожка, правой — правая.\nНажимайте у круга. Длинные ноты удерживайте до конца.\nПарные ноты — два одновременных касания."
-            : "Слева: " + Input.Binding("RhythmLeft") + " / ЛКМ / LB · Справа: " +
-            Input.Binding("RhythmRight") + " / ПКМ / RB\nНажимайте у круга. Длинные ноты удерживайте до конца.\nПарные ноты — два одновременных нажатия.",
-            new Vector2(-290, -377), new Vector2(830, 95), 21);
         ApplyTheme(view);
     }
 

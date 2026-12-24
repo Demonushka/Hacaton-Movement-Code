@@ -1111,6 +1111,7 @@ public sealed class AcademyShell : MonoBehaviour
         CurrentPage = name;
         page = "trial";
         trialRoot = AcademyUi.Rect(hudRoot, name, Vector2.zero, new Vector2(1600, 900));
+        UiKit.Stretch(trialRoot);
         trialRoot.gameObject.AddComponent<CanvasGroup>();
         var surround = AcademyUi.Background(trialRoot, "library", 1f);
         surround.color = new Color(0.23f, 0.18f, 0.31f);
@@ -1156,14 +1157,7 @@ public sealed class AcademyShell : MonoBehaviour
     {
         if (trialRoot == null) return;
         if (AetherTouch.Active) return;
-        if (mode == 1)
-        {
-            AcademyUi.Button(trialRoot, "Пауза", new Vector2(60, 424), new Vector2(160, 46), () => OnPause?.Invoke());
-            AcademyUi.Button(trialRoot, "Меню", new Vector2(250, 424), new Vector2(200, 46), () => OnMain?.Invoke());
-            return;
-        }
-        AcademyUi.Button(trialRoot, "Пауза", new Vector2(445, 404), new Vector2(180, 53), () => OnPause?.Invoke());
-        AcademyUi.Button(trialRoot, "Главное меню", new Vector2(665, 404), new Vector2(220, 53), () => OnMain?.Invoke());
+        AcademyUi.Button(trialRoot, "Пауза", new Vector2(684, 396), new Vector2(184, 64), () => OnPause?.Invoke());
     }
 
     public void RemoveTrialRoot()

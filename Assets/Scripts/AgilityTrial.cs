@@ -57,7 +57,7 @@ public sealed class AgilityTrial : AcademyTrial
     private Image actor;
     private Image progress;
     private TMP_Text statistics;
-    private TMP_Text checkpoint;
+    private Image hintShade;
     internal const string IntroKey = "aetheria_agility_intro_seen";
     private TMP_Text hint;
     private Button retry;
@@ -107,30 +107,31 @@ public sealed class AgilityTrial : AcademyTrial
     private void BuildView(int level)
     {
         bool touch = AetherTouch.Active;
-        view = AcademyUi.Rect(Root, "Agility trial", Vector2.zero, new Vector2(1600f, 900f));
-        AcademyUi.Image(view, "Course header", new Vector2(0, 366), new Vector2(1600, 168), AcademyUi.Ink);
-        AcademyUi.Image(view, "Course footer", new Vector2(0, -385), new Vector2(1600, 130), AcademyUi.Ink);
-        AcademyUi.Text(view, (level + 1) + ". " + AgilityRun.CourseName(level), touch ? new Vector2(60f, 382f) : new Vector2(-260f, 382f), new Vector2(940f, 54f), 34, AcademyUi.Gold);
-        progress = AcademyUi.Bar(view, new Vector2(0f, 332f), new Vector2(1480f, 12f), AcademyUi.Gold);
-        statistics = AcademyUi.Text(view, "", new Vector2(-360f, 307f), new Vector2(760f, 40f), 23);
-        checkpoint = AcademyUi.Text(view, "", new Vector2(400f, 307f), new Vector2(680f, 40f), 23, AcademyUi.Cyan);
-        Image world = AcademyUi.Image(view, "Agility picture", new Vector2(0f, -20f), new Vector2(1480f, 600f), Color.white, AcademyUi.Illustration("academy_worlds", 1, 794, 1252, 459));
-        picture = world.rectTransform;
-        picture.gameObject.AddComponent<RectMask2D>();
-        var border = picture.gameObject.AddComponent<Outline>();
-        border.effectColor = new Color(0.94f, 0.77f, 0.43f, 0.65f);
-        border.effectDistance = new Vector2(2f, -2f);
+        view = AcademyUi.Rect(Root, "Agility trial", Vector2.zero, Vector2.zero);
+        UiKit.Stretch(view);
+        picture = AcademyUi.Rect(view, "Agility picture", Vector2.zero, Vector2.zero);
+        UiKit.Stretch(picture);
+        AcademyUi.Cover(AcademyUi.Image(view, "Sky islands", Vector2.zero, Vector2.zero, Color.white,
+            AcademyUi.Illustration("academy_worlds", 1, 794, 1252, 459)));
+        picture.SetAsLastSibling();
+        var hud = AcademyUi.Rect(view, "Course progress", Vector2.zero, new Vector2(720, 72));
+        hud.anchorMin = hud.anchorMax = new Vector2(0.5f, 1);
+        hud.anchoredPosition = new Vector2(0, -72);
+        AcademyUi.Image(hud, "Shade", Vector2.zero, hud.sizeDelta, new Color(0.09f, 0.055f, 0.16f, 0.84f));
+        AcademyUi.Text(hud, (level + 1) + ". " + AgilityRun.CourseName(level), new Vector2(-72, 6), new Vector2(534, 42), 26, AcademyUi.Gold);
+        AcademyUi.Image(hud, "Crystal", new Vector2(218, 6), Vector2.one * 35, Color.white, AcademyUi.Sprite("orn_crystal"));
+        statistics = AcademyUi.Text(hud, "", new Vector2(290, 6), new Vector2(100, 40), 25);
+        progress = AcademyUi.Bar(hud, new Vector2(0, -24), new Vector2(680, 7), AcademyUi.Gold);
         actor = AcademyUi.Image(picture, "Agility mage", Vector2.zero, new Vector2(100f, 150f), Color.white);
         actor.raycastTarget = false;
         var contour = actor.gameObject.AddComponent<Outline>();
         contour.effectColor = new Color(0.14f, 0.06f, 0.16f, 0.78f);
         contour.effectDistance = new Vector2(2, -2);
         actor.preserveAspect = false;
-        retry = touch
-            ? AcademyUi.Button(view, "К маяку", new Vector2(660f, 376f), new Vector2(250f, 84f), Retry)
-            : AcademyUi.Button(view, "К маяку", new Vector2(630f, -359f), new Vector2(210f, 48f), Retry);
-        hint = AcademyUi.Text(view, "", touch ? new Vector2(85, -382) : new Vector2(-130, -382),
-            touch ? new Vector2(640, 104) : new Vector2(1200, 84), touch ? 25 : 26, AcademyUi.Gold);
+        retry = AcademyUi.Button(view, "К маяку", touch ? new Vector2(510, 366) : new Vector2(-672, 396),
+            touch ? new Vector2(216, 84) : new Vector2(204, 64), Retry);
+        hintShade = AcademyUi.Image(hud, "Hint shade", new Vector2(0, -79), new Vector2(890, 72), AcademyUi.Ink);
+        hint = AcademyUi.Text(hud, "", new Vector2(0, -79), new Vector2(864, 70), 24, AcademyUi.Gold);
     }
 
     private void Update()
@@ -167,11 +168,9 @@ public sealed class AgilityTrial : AcademyTrial
     private void Draw()
     {
         AcademyUi.Fill(progress, Run.Progress);
-        statistics.text = "Путь: " + Mathf.RoundToInt(Run.Progress * 100f) + "% · " + Run.Elapsed.ToString("0.0")
-            + " с · прыжки: " + Run.Jumps + " · кристаллы: " + Run.Collected + "/" + Run.Total + " · возвраты: " + Run.Restarts;
-        checkpoint.text = "Маяки: " + Run.CheckpointsReached + "/" + Run.CheckpointTotal
-            + " · сохранён остров " + (Run.CheckpointPlatform + 1) + "/" + Run.PlatformCount;
+        statistics.text = Run.Collected + " / " + Run.Total;
         hint.text = Run.Hint;
+        hintShade.enabled = !string.IsNullOrEmpty(Run.Hint);
     }
 
     private void DrawWorld()
@@ -197,7 +196,7 @@ public sealed class AgilityTrial : AcademyTrial
         rect.anchorMin = rect.anchorMax = new Vector2(Run.ScreenX, Run.ScreenY);
         rect.pivot = soles[index];
         rect.anchoredPosition = Vector2.zero;
-        float height = picture.rect.width / 16f * 1.65f / heights[index];
+        float height = picture.rect.width / Run.FieldWidth * 1.65f / heights[index];
         rect.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
         // Animate around the soles so the contact point never drifts.
         float lift = Run.Rising ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(Run.AirTime / 0.24f)) : 0f;
@@ -235,7 +234,7 @@ public sealed class AgilityTrial : AcademyTrial
         }
         view = picture = null;
         actor = progress = null;
-        statistics = checkpoint = hint = null;
+        statistics = hint = null;
         retry = null;
     }
 

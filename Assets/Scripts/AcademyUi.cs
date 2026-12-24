@@ -191,6 +191,14 @@ public static class AcademyUi
         gem.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
     }
 
+    public static void Cover(Image image)
+    {
+        image.raycastTarget = false;
+        var fit = image.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+    }
+
     public static Image Background(Transform parent, string key, float alpha = 0.48f)
     {
         var image = UiKit.Image(parent, "Academy background", new Color(1, 1, 1, alpha));
