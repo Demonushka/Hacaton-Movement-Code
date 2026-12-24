@@ -696,9 +696,9 @@ public sealed class AetherTouchRig : MonoBehaviour
             live = new Color(1f, 0.93f, 0.68f, 0.9f)
         };
         pad.zone = Zone(pad);
-        pad.plate = AcademyUi.Image(pad.zone, "Touch " + glyph, Vector2.zero, size, Color.white).rectTransform;
+        pad.plate = AcademyUi.Image(pad.zone, "Touch " + glyph, Vector2.zero, size, Color.white, AcademyUi.Sprite("orn_rune")).rectTransform;
         pad.rim = pad.plate.GetComponent<Image>();
-        var face = AcademyUi.Image(pad.zone, "Face", Vector2.zero, size - new Vector2(16, 16), new Color(0.12f, 0.08f, 0.16f, 0.78f));
+        var face = AcademyUi.Image(pad.zone, "Face", Vector2.zero, size * 0.79f, new Color(0.12f, 0.08f, 0.16f, 0.78f), UiKit.Circle);
         var art = AcademyUi.Image(pad.zone, "Glyph", Vector2.zero, size * 0.58f, AcademyUi.Gold, AetherTouch.Glyph(glyph));
         art.preserveAspect = true;
         Label(pad.zone, caption, new Vector2(0, -size.y * 0.5f - 16), size.x + 60f);
@@ -719,9 +719,9 @@ public sealed class AetherTouchRig : MonoBehaviour
             live = new Color(Mathf.Min(1f, tint.r * 1.3f), Mathf.Min(1f, tint.g * 1.3f), Mathf.Min(1f, tint.b * 1.35f), 0.95f)
         };
         pad.zone = Zone(pad);
-        pad.plate = AcademyUi.Image(pad.zone, "Touch " + action, Vector2.zero, pad.size, Color.white, UiKit.Circle).rectTransform;
+        pad.plate = AcademyUi.Image(pad.zone, "Touch " + action, Vector2.zero, pad.size, Color.white, AcademyUi.Sprite("orn_rune")).rectTransform;
         pad.rim = pad.plate.GetComponent<Image>();
-        AcademyUi.Image(pad.zone, "Face", Vector2.zero, pad.size * 0.87f, new Color(0.12f, 0.08f, 0.16f, 0.84f), UiKit.Circle);
+        AcademyUi.Image(pad.zone, "Face", Vector2.zero, pad.size * 0.79f, new Color(0.12f, 0.08f, 0.16f, 0.84f), UiKit.Circle);
         float artScale = marker != null ? 0.42f : 0.5f;
         var art = AcademyUi.Image(pad.zone, "Glyph", Vector2.zero, pad.size * artScale, tint, AetherTouch.Glyph(glyph));
         art.preserveAspect = true;
@@ -769,11 +769,11 @@ public sealed class AetherTouchRig : MonoBehaviour
         pad.rim = pad.plate.GetComponent<Image>();
         pad.plate.anchoredPosition = Offstage;
         pad.knob = AcademyUi.Image(pad.plate, "Stick knob", Vector2.zero, Vector2.one * (pad.head * 0.54f),
-            new Color(0.95f, 0.84f, 0.58f, 0.6f), AetherTouch.Glyph("knob")).rectTransform;
+            new Color(0.95f, 0.84f, 0.58f, 0.6f), AcademyUi.Sprite("orn_rune")).rectTransform;
         pad.knob.gameObject.SetActive(false);
         AcademyUi.Ring(pad.zone, Vector2.zero, pad.head * 0.83f, new Color(1f, 0.84f, 0.48f, 0.48f));
         AcademyUi.Image(pad.zone, "Stick rest", Vector2.zero, Vector2.one * Mathf.Min(120f, pad.head * 0.43f), new Color(1f, 0.84f, 0.48f, 0.14f),
-            AetherTouch.Glyph("knob"));
+            AcademyUi.Sprite("orn_rune"));
         Label(pad.zone, "ХОД", new Vector2(size.x * 0.5f - 60f, size.y * 0.5f - 40f), 160f);
         pads.Add(pad);
     }

@@ -297,8 +297,7 @@ public sealed class MagicArena : AcademyTrial
             AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
         foreach (int side in new[] { -1, 1 })
             Image(world, "Clock detail", new Vector2(side * 84, 351), new Vector2(28, 2), AcademyUi.Gold);
-        Circle(owned, "Clock well", new Vector2(0, 351), 89, AcademyUi.Ink);
-        AcademyUi.Ring(owned, new Vector2(0, 351), 99, AcademyUi.Gold);
+        Image(owned, "Clock well", new Vector2(0, 351), Vector2.one * 105, Color.white, AcademyUi.Sprite("orn_rune"));
         AddPillar(new Vector2(0, 15), 42);
         AddPillar(new Vector2(-250, -135), 31);
         AddPillar(new Vector2(250, 135), 31);
@@ -319,10 +318,8 @@ public sealed class MagicArena : AcademyTrial
     private void AddPillar(Vector2 position, float radius)
     {
         pillars.Add(new Pillar { Position = position, Radius = radius });
-        Circle(world, "Cover rim", position, radius * 2 + 8, new Color(0.53f, 0.43f, 0.72f));
-        Circle(world, "Solid cover", position, radius * 2, new Color(0.18f, 0.13f, 0.29f));
-        AcademyUi.Ring(world, position, radius * 1.8f, new Color(1, 0.83f, 0.53f, 0.65f));
-        AcademyUi.Diamond(world, position, radius * 0.57f, AcademyUi.Gold);
+        Image(world, "Solid cover", position, Vector2.one * (radius * 2 + 8), Color.white, AcademyUi.Sprite("orn_rune"));
+        Image(world, "Keystone", position, Vector2.one * radius, AcademyUi.Cyan, AcademyUi.Sprite("orn_crystal"));
     }
 
     private Fighter CreateFighter(int index, Vector2 position, Color color)

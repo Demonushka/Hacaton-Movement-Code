@@ -371,8 +371,7 @@ public sealed class AlchemyRhythm : AcademyTrial
             track.Theme == null ? new Color(0.035f, 0.02f, 0.08f, 0.39f) : track.Theme.Veil * new Color(1, 1, 1, 0.65f));
         AcademyUi.Image(view, "Title shade", new Vector2(0, 381), new Vector2(1600, 138), new Color(0.06f, 0.035f, 0.13f, 0.8f));
         AcademyUi.Image(view, "Instructions shade", new Vector2(-290, -378), new Vector2(848, 110), new Color(0.06f, 0.035f, 0.13f, 0.84f));
-        AcademyUi.Image(view, "Recipe frame", new Vector2(430, -56), new Vector2(536, 727), new Color(0.94f, 0.75f, 0.48f, 0.8f));
-        AcademyUi.Image(view, "Recipe card", new Vector2(430, -56), new Vector2(530, 721), new Color(0.105f, 0.078f, 0.155f, 1));
+        AcademyUi.Image(view, "Recipe card", new Vector2(430, -56), new Vector2(530, 721), Color.white, AcademyUi.Sprite("orn_panel"));
         AcademyUi.Ring(view, new Vector2(435, -30), 351, new Color(0.89f, 0.68f, 1, 0.38f));
         AcademyUi.Ring(view, new Vector2(435, -30), 375, new Color(0.94f, 0.72f, 0.5f, 0.58f));
         for (int i = 0; i < 8; i++)
@@ -384,8 +383,7 @@ public sealed class AlchemyRhythm : AcademyTrial
         AcademyUi.Text(view, track.Title, new Vector2(touch ? 60 : -280, 390), new Vector2(920, 70), 44, AcademyUi.Gold);
         AcademyUi.Text(view, difficulty.DisplayName + "  /  " + track.Bpm.ToString("0") + " BPM",
             new Vector2(touch ? 60 : -280, 336), new Vector2(850, 45), 25);
-        AcademyUi.Image(view, "Lane border", new Vector2(-220, 0), new Vector2(634, 602), AcademyUi.Gold);
-        AcademyUi.Image(view, "Lane panel", new Vector2(-220, 0), new Vector2(628, 596), new Color(0.105f, 0.078f, 0.155f, 1));
+        AcademyUi.Image(view, "Lane panel", new Vector2(-220, 0), new Vector2(628, 596), Color.white, AcademyUi.Sprite("orn_panel"));
         for (int lane = 0; lane < 2; lane++)
         {
             float x = LaneX(lane);
@@ -402,9 +400,8 @@ public sealed class AlchemyRhythm : AcademyTrial
             AcademyUi.Image(view, "Lane guide", new Vector2(x, 20), new Vector2(2, 512),
                 new Color(tint.r, tint.g, tint.b, 0.2f));
             AcademyUi.Image(view, "Beat line", new Vector2(x, TargetY), new Vector2(220, 5), tint);
-            AcademyUi.Image(view, "Target rim", new Vector2(x, TargetY), new Vector2(120, 120), AcademyUi.Gold, UiKit.Circle);
-            AcademyUi.Image(view, "Target well", new Vector2(x, TargetY), new Vector2(110, 110), AcademyUi.Ink, UiKit.Circle);
-            pads[lane] = AcademyUi.Image(view, "Target", new Vector2(x, TargetY), new Vector2(92, 92), tint, UiKit.Circle);
+            AcademyUi.Image(view, "Target rim", new Vector2(x, TargetY), new Vector2(130, 130), Color.white, AcademyUi.Sprite("orn_rune"));
+            pads[lane] = AcademyUi.Image(view, "Target", new Vector2(x, TargetY), new Vector2(87, 87), tint, AcademyUi.Sprite("orn_crystal"));
             AcademyUi.Text(view, lane == 0 ? "L" : "R", new Vector2(x, TargetY), new Vector2(80, 70), 36, AcademyUi.Ink);
         }
         noteArea = AcademyUi.Rect(view, "Falling notes", new Vector2(-220, 0), new Vector2(624, 588));
@@ -461,7 +458,7 @@ public sealed class AlchemyRhythm : AcademyTrial
             release.rectTransform.anchorMin = release.rectTransform.anchorMax = new Vector2(0.5f, 1);
         }
         AcademyUi.Ring(note.Visual, Vector2.zero, 81, Fade(AcademyUi.Gold));
-        note.Head = AcademyUi.Image(note.Visual, "Approach note", Vector2.zero, new Vector2(62, 62), Fade(LaneColor(note.Lane)), UiKit.Circle);
+        note.Head = AcademyUi.Image(note.Visual, "Approach note", Vector2.zero, new Vector2(74, 74), Fade(LaneColor(note.Lane)), AcademyUi.Sprite("orn_crystal"));
         AcademyUi.Text(note.Visual, note.Hold ? "H" : note.Lane == 0 ? "L" : "R", Vector2.zero, new Vector2(60, 60), 26, AcademyUi.Ink);
         note.Visual.gameObject.SetActive(false);
     }

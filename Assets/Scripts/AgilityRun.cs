@@ -505,7 +505,7 @@ public sealed class AgilityRun
         checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
         checkpointLights = Make(root, 12, AetherTouch.Glyph("ring"), "Checkpoint beacon", AcademyUi.Cyan);
         traps = Make(root, 12, AcademyUi.Sprite("fire_1") ?? UiKit.Circle, "Red edge trap", new Color(1f, 0.22f, 0.12f));
-        items = Make(root, 12, UiKit.Circle, "Magic mote", AcademyUi.Gold);
+        items = Make(root, 12, AcademyUi.Sprite("orn_crystal"), "Magic mote", AcademyUi.Gold);
         foreach (var mote in items)
         {
             var edge = mote.gameObject.AddComponent<Outline>();

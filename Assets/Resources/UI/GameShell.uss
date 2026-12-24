@@ -1459,3 +1459,68 @@
 #court-root .parchment-row .shell-button { padding-left: 46px; padding-right: 46px; }
 #result-body { -unity-paragraph-spacing: 7px; }
 #result-highlight { letter-spacing: 2px; font-size: 28px; color: #dec2ef; }
+
+/* Gilded edges and carved controls */
+.screen .corner, .screen .card-shadow, .sigil-line, .sigil-star { display: none; }
+.screen .menu-card, .screen #menu-card, .screen .alchemy-card {
+    background-image: url("../Art/orn_panel.png"); background-color: transparent; border-width: 0;
+    border-radius: 0; -unity-slice-left: 84; -unity-slice-right: 84; -unity-slice-top: 84; -unity-slice-bottom: 84;
+}
+.screen .card-well, .screen #menu-card .card-well { border-width: 0; background-color: transparent; }
+.screen .sigil, .menu-card .kicker { background-image: url("../Art/orn_crest.png"); -unity-background-scale-mode: scale-to-fit; }
+.menu-card .kicker { color: transparent; height: 36px; }
+#court-card .kicker { background-image: none; color: #ffe3b2; }
+#menu-title { letter-spacing: 5px; color: #ffe4a3; }
+.screen .shell-button, .screen #menu-card .shell-button, .screen #menu-card #exit, .screen .chip, .screen .handbook-tab {
+    background-image: url("../Art/orn_choice.png"); background-color: transparent; border-width: 0; border-radius: 0;
+    -unity-background-scale-mode: stretch-to-fill; color: #ffe9c4; -unity-background-image-tint-color: #dbd3ed;
+    transition-property: scale, -unity-background-image-tint-color, color; transition-duration: 0.14s;
+}
+.screen .shell-button:hover, .screen .shell-button:focus, .screen #menu-card .shell-button:hover,
+.screen .chip:hover, .screen .handbook-tab:hover, .screen .chip:focus, .screen .handbook-tab:focus {
+    -unity-background-image-tint-color: white; color: white; scale: 1.02 1.02;
+}
+.screen .shell-button-primary, .screen #menu-card #new-game, .screen .recipe-start, .screen .handbook-tab.is-selected, .screen .hand-choice.is-selected {
+    background-image: url("../Art/orn_action.png"); color: #291629; background-color: transparent;
+    border-width: 0; -unity-background-image-tint-color: white;
+}
+.screen .shell-button-primary:hover, .screen .shell-button-primary:focus, .screen .recipe-start:hover { color: #381729; }
+.screen .shell-button:active, .screen .chip:active, .screen .handbook-tab:active, .screen #menu-card .shell-button:active {
+    scale: 0.965 0.965; -unity-background-image-tint-color: #cfbcd6;
+}
+.screen .shell-button:disabled, .screen .chip:disabled { opacity: 0.56; }
+.screen .parchment-button { padding-left: 36px; padding-right: 36px; }
+.screen .chip, .screen .handbook-tab { padding-left: 24px; padding-right: 24px; }
+.screen .recipe-levels .chip { padding-left: 13px; padding-right: 13px; }
+.recipe-card { border-radius: 48px 10px 10px 48px; background-color: #20172e; border-color: #6d4c68; }
+.recipe-card:hover { background-color: #37233d; border-color: #b69360; }
+.recipe-art { width: 82px; height: 110px; }
+#agility-root .level-grid .chip { color: #afeede; }
+#arena-root .title { color: #ffba97; }
+#agility-root .title { color: #b5f6db; }
+.duel-view { height: 180px; margin: 0 34px 14px 34px; border-radius: 90px 90px 12px 12px; -unity-background-scale-mode: scale-and-crop; }
+#arena-root .duel-options .shell-button { min-width: 38%; min-height: 84px; font-size: 27px; }
+.handbook-aspect { border-radius: 4px 26px 26px 4px; border-left-width: 4px; border-left-color: #bb8b56; }
+.screen .card-stack { transition-property: scale, translate; transition-duration: 0.24s; transition-timing-function: ease-out; scale: 1 1; translate: 0 0; }
+.screen.is-hidden .card-stack { scale: 0.97 0.97; translate: 0 14px; }
+
+/* Smaller inscriptions need a quiet edge. */
+.screen .chip, .screen .handbook-tab, .screen .parchment-row .parchment-button, .screen .setting-scroll .shell-button,
+.screen .result-actions .shell-button, #result-root .result-actions .shell-button {
+    background-image: url("../Art/orn_tab.png");
+}
+.screen .parchment-row .shell-button-primary, .screen .handbook-tab.is-selected, .screen .hand-choice.is-selected {
+    background-image: url("../Art/orn_action.png"); color: #28182b;
+}
+#settings-back, #support-back, #help-back, .handbook-column > .shell-button {
+    width: 440px; max-width: 90%; align-self: center;
+}
+.screen .handbook-column { background-image: url("../Art/orn_panel.png"); background-color: transparent; border-width: 0; padding: 32px 52px; }
+.screen .handbook-tab { padding: 4px 19px; }
+.screen .recipe-levels .chip { font-size: 19px; min-height: 44px; }
+.touch .recipe-levels .chip { min-height: 62px; font-size: 21px; }
+.screen .setting-slider .unity-base-slider__tracker { background-color: #9c769b; }
+.screen .setting-slider .unity-base-slider__dragger { background-image: url("../Art/orn_crystal.png"); background-color: transparent; -unity-background-image-tint-color: #ffcd80; border-width: 0; border-radius: 0; }
+.screen .setting-slider .unity-base-slider__dragger-border { background-color: transparent; border-width: 0; }
+#result-root .result-actions .shell-button { min-height: 76px; }
+#arena-root .duel-options .shell-button { background-image: url("../Art/orn_choice.png"); }

@@ -397,7 +397,13 @@ public sealed class AcademyShell : MonoBehaviour
     private void BuildArenaOptions()
     {
         var well = BuildScreen("arena", "wide-stack", "Магическая арена", ModeText[1]);
+        var panorama = new VisualElement { pickingMode = PickingMode.Ignore };
+        panorama.AddToClassList("duel-view");
+        panorama.style.backgroundImage = new StyleBackground(
+            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
+        well.Add(panorama);
         var row = Row(well);
+        row.AddToClassList("duel-options");
         TextButton(row, "Дуэль с наставником", () => Brief(1, 0, "Дуэль с наставником"));
         TextButton(row, "Локальный PvP", () => Brief(1, 1, "Дуэль двух учеников"));
         AddGuide(well, 1, Controls(1) + "\nВторой игрок: стрелки, Num0 и Num., Right Ctrl, Right Shift, Num1 / Num2 / Num3. Можно играть геймпадом.");

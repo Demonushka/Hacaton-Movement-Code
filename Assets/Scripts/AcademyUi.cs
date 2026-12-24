@@ -56,15 +56,15 @@ public static class AcademyUi
 
     public static Button Button(Transform parent, string value, Vector2 position, Vector2 size, UnityAction clicked)
     {
-        var image = Image(parent, value, position, size, Color.white);
+        var image = Image(parent, value, position, size, Color.white, Sprite("orn_tab"));
         image.raycastTarget = true;
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         var colors = button.colors;
-        colors.normalColor = new Color(0.23f, 0.18f, 0.28f);
-        colors.highlightedColor = new Color(0.41f, 0.28f, 0.38f);
+        colors.normalColor = new Color(0.87f, 0.83f, 0.94f);
+        colors.highlightedColor = Color.white;
         colors.selectedColor = colors.highlightedColor;
-        colors.pressedColor = new Color(0.14f, 0.1f, 0.19f);
+        colors.pressedColor = new Color(0.75f, 0.62f, 0.78f);
         colors.fadeDuration = 0.12f;
         button.colors = colors;
         button.onClick.AddListener(() =>
