@@ -314,128 +314,132 @@ public sealed class AcademyShell : MonoBehaviour
         }
     }
 
+    private Action refreshRecipe;
+
     private void BuildAlchemyBook()
     {
-        var well = BuildScreen("alchemy", "recipe-stack", "Алхимическая книга",
-            "Рецепты академии. «Начать» варит зелье сразу, кнопки сложности выбирают уровень.");
-        var plate = new VisualElement();
-        plate.AddToClassList("book-plate");
-        plate.pickingMode = PickingMode.Ignore;
-        var book = AcademyUi.Sprite("book_spread_2");
-        if (book != null) plate.style.backgroundImage = new StyleBackground(book);
-        well.Add(plate);
-        BuildRecipeCards(well);
-        var row = Row(well);
-        TextButton(row, "Хранилище зелий", () => Show("vault"));
-        TextButton(row, "Информация о режиме", () => OpenHandbook(1, "alchemy", true));
-        TextButton(row, "Назад", () => Show("court"));
-    }
-
-    private void BuildRecipeCards(VisualElement well)
-    {
-        var list = new VisualElement();
-        list.AddToClassList("recipe-list");
-        list.pickingMode = PickingMode.Ignore;
+        var well = BuildScreen("alchemy", "recipe-stack", "Выберите зелье", null);
         var tracks = Tracks();
         var difficulties = Difficulties();
-        for (int t = 0; t < tracks.Count; t++)
+        var shelf = Row(well);
+        shelf.AddToClassList("potion-grid");
+        var detail = Word("", "potion-summary");
+        well.Add(detail);
+        var levels = Row(well);
+        levels.AddToClassList("difficulty-row");
+        var tiles = new List<Button>();
+        int selected = -1;
+
+        void SelectRecipe(int index)
         {
-            RhythmTrack track = tracks[t];
-            int slot = SlotOf(track);
-            var card = new VisualElement();
-            card.AddToClassList("recipe-card");
-            var art = new VisualElement();
-            art.AddToClassList("recipe-art");
-            art.pickingMode = PickingMode.Ignore;
-            var sprite = AcademyUi.Sprite("potion_" + slot);
-            if (sprite != null) art.style.backgroundImage = new StyleBackground(sprite);
-            card.Add(art);
-            var info = new VisualElement();
-            info.AddToClassList("recipe-info");
-            info.Add(Word(track.Title, "recipe-name"));
-            info.Add(Word((int)Mathf.Round(track.Bpm) + " BPM · " + track.Notes.Length + " нот · зелье " + slot + " из " + tracks.Count, "recipe-sub"));
-            var record = BestRecord(track);
-            info.Add(Word(record.Score > 0
-                ? "Рекорд: " + record.Score + " · точность " + Mathf.RoundToInt(record.Accuracy * 100f) + "%" +
-                  (string.IsNullOrEmpty(record.Difficulty) ? "" : " · " + record.Difficulty)
-                : "Рекорда ещё нет.", "recipe-best"));
-            card.Add(info);
-            var actions = new VisualElement();
-            actions.AddToClassList("recipe-actions");
-            int firstPlayable = -1;
-            for (int d = 0; d < difficulties.Length; d++)
-                if (track.TryGetChart(difficulties[d].Index, out _, out _)) { firstPlayable = t * difficulties.Length + d; break; }
-            if (firstPlayable < 0)
-            {
-                actions.Add(Word("Партитура не найдена — проверьте трек в Resources/Rhythm/Tracks.", "recipe-sub"));
-                card.Add(actions);
-                list.Add(card);
-                continue;
-            }
-            int quickVariant = firstPlayable;
-            TextButton(actions, "Начать", () => Brief(0, quickVariant, track.Title), "recipe-start");
-            var chips = new VisualElement();
-            chips.AddToClassList("recipe-levels");
-            chips.pickingMode = PickingMode.Ignore;
+            if (selected >= 0) tiles[selected].RemoveFromClassList("chosen");
+            selected = index;
+            tiles[index].AddToClassList("chosen");
+            var track = tracks[index];
+            var parts = track.Title.Split('·');
+            var best = BestRecord(track);
+            detail.text = (parts.Length > 1 ? parts[1].Trim() + "   ·   " : "") +
+                Mathf.RoundToInt(track.Bpm) + " BPM   ·   " + track.Notes.Length + " нот";
+            if (best.Score > 0)
+                detail.text += "     Рекорд " + best.Score + "   ·   " +
+                    Mathf.RoundToInt(best.Accuracy * 100f) + "%   ·   " + best.Difficulty;
+
+            levels.Clear();
+            levels.Add(Word("Сложность", "difficulty-title"));
             for (int d = 0; d < difficulties.Length; d++)
             {
                 if (!track.TryGetChart(difficulties[d].Index, out _, out _)) continue;
-                int variant = t * difficulties.Length + d;
-                Chip(chips, difficulties[d].DisplayName, () => Brief(0, variant, track.Title));
+                int variant = index * difficulties.Length + d;
+                var level = TextButton(levels, difficulties[d].DisplayName,
+                    () => Brief(0, variant, track.Title), levels.childCount == 1 ? "shell-button-primary" : "");
+                level.iconImage = Background.FromSprite(AcademyUi.Icon(Emblem.Play));
             }
-            actions.Add(chips);
-            card.Add(actions);
-            list.Add(card);
+            if (levels.childCount == 1) levels.Add(Word("Нет доступных уровней", "potion-summary"));
         }
-        var scroll = new ScrollView(ScrollViewMode.Vertical);
-        scroll.AddToClassList("recipe-scroll");
-        scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-        scroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
-        scroll.contentContainer.Add(list);
-        well.Add(scroll);
+
+        for (int t = 0; t < tracks.Count; t++)
+        {
+            int index = t;
+            var track = tracks[t];
+            var tile = new Button { text = track.Title.Split('·')[0].Trim(), name = "potion-choice-" + t };
+            tile.AddToClassList("potion-choice");
+            tile.iconImage = Background.FromSprite(AcademyUi.Sprite("potion_" + SlotOf(track)));
+            var flask = tile.Q<VisualElement>(className: Button.imageUSSClassName);
+            if (flask != null)
+            {
+                flask.AddToClassList("flask");
+                flask.pickingMode = PickingMode.Ignore;
+            }
+            tile.clicked += () => { Click(); SelectRecipe(index); };
+            Hover(tile);
+            tiles.Add(tile);
+            shelf.Add(tile);
+        }
+        refreshRecipe = () => { if (tiles.Count > 0) SelectRecipe(Math.Max(0, selected)); };
+        var row = Row(well);
+        TextButton(row, "Назад", () => Show("court"));
+        TextButton(row, "Хранилище зелий", () => Show("vault"));
+        TextButton(row, "Как играть", () => OpenHandbook(1, "alchemy", true));
     }
 
     private void BuildArenaOptions()
     {
-        var well = BuildScreen("arena", "wide-stack", "Магическая арена", ModeText[1]);
-        var panorama = new VisualElement { pickingMode = PickingMode.Ignore };
-        panorama.AddToClassList("duel-view");
-        panorama.style.backgroundImage = new StyleBackground(
-            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
-        well.Add(panorama);
-        var row = Row(well);
-        row.AddToClassList("duel-options");
-        TextButton(row, "Дуэль с наставником", () => Brief(1, 0, "Дуэль с наставником"));
-        TextButton(row, "Локальный PvP", () => Brief(1, 1, "Дуэль двух учеников"));
-        AddGuide(well, 1, Controls(1) + "\nВторой игрок: стрелки, Num0 и Num., Right Ctrl, Right Shift, Num1 / Num2 / Num3. Можно играть геймпадом.");
-        var foot = Row(well);
-        TextButton(foot, "Информация о режиме", () => OpenHandbook(2, "arena", true));
-        TextButton(foot, "Назад", () => Show("court"));
+        var well = BuildScreen("arena", "wide-stack", "Магическая арена", null);
+        var choices = Row(well);
+        choices.AddToClassList("opponents");
+        for (int i = 0; i < 2; i++)
+        {
+            int duel = i;
+            var card = new Button { name = i == 0 ? "solo-duel" : "local-duel" };
+            card.AddToClassList("opponent");
+            var art = new VisualElement { pickingMode = PickingMode.Ignore };
+            art.AddToClassList("duel-art");
+            art.style.backgroundImage = new StyleBackground(
+                AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
+            if (i == 1) art.Add(Fighter("mage_1"));
+            art.Add(Fighter("foe_guard_1"));
+            card.Add(art);
+            var title = Word(i == 0 ? "С наставником" : "Вдвоём", "duel-name");
+            title.pickingMode = PickingMode.Ignore;
+            card.Add(title);
+            var hint = Word(i == 0 ? "Один игрок" : "На одном устройстве", "duel-hint");
+            hint.pickingMode = PickingMode.Ignore;
+            card.Add(hint);
+            card.clicked += () => { Click(); Brief(1, duel, duel == 0 ? "Дуэль с наставником" : "Дуэль вдвоём"); };
+            Hover(card);
+            choices.Add(card);
+        }
+        ModeLinks(well, 2, "arena");
     }
 
-    private static void AddGuide(VisualElement parent, int mode, string keys)
+    private static VisualElement Fighter(string key)
     {
-        var desktop = Note(keys);
-        desktop.AddToClassList("desktop-guide");
-        parent.Add(desktop);
-        var touch = Note(TouchControls(mode));
-        touch.AddToClassList("touch-guide");
-        parent.Add(touch);
+        var figure = new VisualElement { pickingMode = PickingMode.Ignore };
+        figure.AddToClassList("duel-figure");
+        figure.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(key));
+        return figure;
+    }
+
+    private void ModeLinks(VisualElement well, int section, string pageKey)
+    {
+        var foot = Row(well);
+        TextButton(foot, "Назад", () => Show("court"));
+        TextButton(foot, "Как играть", () => OpenHandbook(section, pageKey, true));
     }
 
     private void BuildAgilityTrack()
     {
-        var well = BuildScreen("agility", "wide-stack", "Испытание ловкости", ModeText[2]);
-        var grid = new VisualElement();
+        var well = BuildScreen("agility", "wide-stack", "Выберите курс", null);
+        var grid = new VisualElement { pickingMode = PickingMode.Ignore };
         grid.AddToClassList("level-grid");
-        grid.pickingMode = PickingMode.Ignore;
         for (int i = 0; i < 10; i++)
-            Chip(grid, (i + 1) + ". " + AgilityRun.CourseName(i), () => Brief(2, i, AgilityRun.CourseName(i)));
+        {
+            int course = i;
+            Chip(grid, (course + 1) + ". " + AgilityRun.CourseName(course),
+                () => Brief(2, course, AgilityRun.CourseName(course)));
+        }
         well.Add(grid);
-        AddGuide(well, 2, Controls(2) + " Удерживайте прыжок для высоты.");
-        var foot = Row(well);
-        TextButton(foot, "Информация о режиме", () => OpenHandbook(3, "agility", true));
-        TextButton(foot, "Назад", () => Show("court"));
+        ModeLinks(well, 3, "agility");
     }
 
     private void BuildSettingsScreen()
@@ -817,8 +821,7 @@ public sealed class AcademyShell : MonoBehaviour
             case "Выйти на арену": case "Арена": return Emblem.Swords;
             case "Выбрать курс": case "Ловкость": return Emblem.Wing;
             case "Хранилище зелий": return Emblem.Chest;
-            case "Дуэль с наставником": return Emblem.Shield;
-            case "Локальный PvP": return Emblem.Pair;
+            case "Новичок": case "Адепт": case "Мастер": return Emblem.Play;
             case "Справочник": case "Информация о режиме": case "Как играть": return Emblem.Book;
             case "Звук включён": return Emblem.Sound;
             case "Звук выключен": return Emblem.Muted;
@@ -930,9 +933,14 @@ public sealed class AcademyShell : MonoBehaviour
         briefVariant = variant;
         handbookReturn = mode == 0 ? "alchemy" : mode == 1 ? "arena" : "agility";
         if (briefTitle != null) briefTitle.text = title;
-        if (briefSituation != null) briefSituation.text = ModeText[mode];
+        if (briefSituation != null) briefSituation.style.display = DisplayStyle.None;
         if (briefTask != null) briefTask.text = Task(mode, variant);
-        if (briefControls != null) briefControls.text = Controls(mode);
+        if (briefControls != null)
+        {
+            briefControls.text = Controls(mode);
+            if (mode == 1 && variant == 1 && !AetherTouch.Active)
+                briefControls.text += "\nИгрок 2 — стрелки, Num 0 и Num ., правые Ctrl и Shift, Num 1–3.";
+        }
         Show("brief");
     }
 
@@ -947,15 +955,11 @@ public sealed class AcademyShell : MonoBehaviour
             int d = variant % count;
             if (t < 0 || t >= tracks.Count) return "Сварите зелье: держите точность выше порога сложности.";
             string name = d < difficulties.Length ? difficulties[d].DisplayName : "?";
-            return "Сварите «" + tracks[t].Title + "» — сложность «" + name + "».\n" +
-                "Perfect и Great дают очки, Miss рвёт комбо; длинную ноту удерживайте до конца полосы.\n" +
-                "Порог точности: " + Mathf.RoundToInt((d < difficulties.Length ? difficulties[d].PassAccuracy : 0.6f) * 100f) + "%.";
+            return name + "   ·   Точность от " +
+                Mathf.RoundToInt((d < difficulties.Length ? difficulties[d].PassAccuracy : 0.6f) * 100f) + "%";
         }
-        if (mode == 1)
-            return (variant == 1 ? "Дуэль двух учеников на одном устройстве." : "Дуэль с наставником академии.") +
-                "\nСведите здоровье соперника к нулю или ведите его к концу раунда. Щит тратит запас, уклонение уходит в откат.";
-        return "Пройдите курс «" + AgilityRun.CourseName(variant) + "» до колокола.\n" + AgilityRun.CourseNote(variant) +
-            "\nСобирайте кристаллы и активируйте контрольные точки: падение откатывает на последнюю точку.";
+        if (mode == 1) return "Победите соперника или сохраните больше здоровья до конца раунда.";
+        return "Доберитесь до колокола. " + AgilityRun.CourseNote(variant);
     }
 
     private string Controls(int mode)
@@ -1358,6 +1362,7 @@ public sealed class AcademyShell : MonoBehaviour
             backdropVeil.schedule.Execute(() => backdropVeil.RemoveFromClassList("changing")).StartingIn(40);
         }
         backdropVeil.EnableInClassList("home-light", key == "menu");
+        if (key == "alchemy") refreshRecipe?.Invoke();
         if (key != "pause") ShowScenery(key);
         FocusFirst(screen);
     }

@@ -1540,3 +1540,41 @@
 .screen .handbook-tab { padding-left: 15px; padding-right: 15px; }
 .screen .shell-button:hover .academy-icon, .screen .chip:hover .academy-icon { scale: 1.1 1.1; }
 .screen .shell-button:active .academy-icon { scale: 0.92 0.92; }
+
+/* One selected potion, one difficulty row. */
+#alchemy-root .potion-grid { margin: 0 0 6px; }
+#alchemy-root .potion-choice {
+    width: 23%; height: 222px; margin: 7px; padding: 8px 10px 12px;
+    flex-direction: column; justify-content: center; align-items: center;
+    background-image: none; background-color: #21172e; border-width: 2px;
+    border-radius: 42px 12px 42px 12px; border-color: #674d63;
+    color: #ffe8c8; font-size: 26px; white-space: normal; -unity-text-align: middle-center;
+    transition-property: background-color, border-color, scale; transition-duration: 0.14s;
+}
+#alchemy-root .potion-choice .flask { width: 110px; height: 126px; flex-shrink: 0; margin: 0 0 5px; }
+#alchemy-root .potion-choice:hover, #alchemy-root .potion-choice:focus { border-color: #ba8dd1; background-color: #392543; }
+#alchemy-root .potion-choice.chosen { background-color: #54335f; border-color: #ffcd78; border-width: 4px; color: #ffdc96; }
+#alchemy-root .potion-choice:active { scale: 0.96 0.96; }
+.potion-summary { color: #e5cfea; font-size: 23px; -unity-text-align: middle-center; margin: 4px 0; }
+#alchemy-root .difficulty-row { align-items: center; margin: 6px 0 12px; }
+.difficulty-title { font-size: 26px; color: #f7d99f; margin-right: 22px; }
+#alchemy-root .difficulty-row .shell-button { min-width: 240px; min-height: 84px; font-size: 27px; }
+#alchemy-root .difficulty-row .shell-button-primary { background-image: url("../Art/orn_action.png"); color: #301725; }
+#arena-root .opponents { margin: 12px 0 24px; }
+#arena-root .opponent {
+    width: 45%; margin: 0 14px; padding: 0 0 22px;
+    border-radius: 112px 112px 20px 20px; border-color: #be9662; border-width: 2px;
+    background-color: #1b1329; background-image: none; overflow: hidden;
+    flex-direction: column; align-items: center; justify-content: center;
+    transition-property: border-color, background-color, translate, scale; transition-duration: 0.16s;
+}
+#arena-root .opponent:hover, #arena-root .opponent:focus { background-color: #422946; border-color: #ffe0a2; translate: 0 -5px; }
+#arena-root .opponent:active { scale: 0.97 0.97; }
+.duel-art { width: 100%; height: 308px; flex-direction: row; align-items: center; justify-content: center; -unity-background-scale-mode: scale-and-crop; }
+.duel-figure { width: 49%; height: 88%; -unity-background-scale-mode: scale-to-fit; }
+.duel-name { font-size: 36px; -unity-font-style: bold; color: #ffdb9c; margin-top: 16px; }
+.duel-hint { font-size: 25px; color: #dfcfe7; margin-top: 3px; }
+#agility-root .level-grid { justify-content: center; margin: 0 0 18px; }
+#agility-root .level-grid .chip { width: 46%; min-height: 93px; margin: 7px; font-size: 27px; justify-content: flex-start; padding-left: 46px; }
+#agility-root .level-grid .academy-icon { width: 34px; height: 34px; margin-right: 15px; }
+

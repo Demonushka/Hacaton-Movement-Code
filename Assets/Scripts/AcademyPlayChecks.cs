@@ -829,7 +829,16 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         var levelNames = new HashSet<string>();
         foreach (var level in UnityEngine.Resources.LoadAll<RhythmDifficulty>("Rhythm/Difficulties"))
             levelNames.Add(level.DisplayName);
-        int chips = Count<Button>(game, button => levelNames.Contains(button.text ?? ""));
+        int chips = 0;
+        var potions = Visible<Button>(game).FindAll(button => button.ClassListContains("potion-choice"));
+        Require(potions.Count > 0, "Potion selection is missing");
+        foreach (var potion in potions)
+        {
+            yield return Tap(potion, "Select " + potion.text);
+            Require(potion.ClassListContains("chosen"), "Selected potion did not change");
+            chips += Count<Button>(game, button => levelNames.Contains(button.text ?? ""));
+        }
+        yield return Tap(potions[0], "Return to first potion");
         Require(chips == playable, "Recipe difficulty controls do not match the available charts: " + chips + " of " + playable);
 
         var recipe = null as Button;
@@ -868,9 +877,9 @@ public sealed class AcademyPlayChecks : MonoBehaviour
 
         yield return Press(game, null, "Выйти на арену", "Arena mode card");
         Require(game.Shell.CurrentPage == "Arena options", "Arena duel selection missing");
-        foreach (string duel in new[] { "Дуэль с наставником", "Локальный PvP" })
-            Require(ShellButton(game, null, duel) != null, "Arena mode is not selectable: " + duel);
-        yield return Press(game, null, "Локальный PvP", "Local duel");
+        foreach (string duel in new[] { "solo-duel", "local-duel" })
+            Require(ShellButton(game, duel, null) != null, "Arena mode is not selectable: " + duel);
+        yield return Press(game, "local-duel", null, "Local duel");
         Require(game.Shell.CurrentPage == "Brief", "Arena briefing missing");
         yield return Press(game, "brief-start", null, "Arena briefing start");
         yield return null;
@@ -888,6 +897,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         foreach (var button in Visible<Button>(game))
             if ((button.text ?? "").Contains(". ")) { first = button; break; }
         yield return Tap(first, "First course");
+        Require(game.Shell.Root.Q<Label>("brief-title").text == AgilityRun.CourseName(0), "Wrong first course");
         Require(game.Shell.CurrentPage == "Brief", "Course briefing missing");
         yield return Press(game, "brief-start", null, "Course briefing start");
         yield return null;
