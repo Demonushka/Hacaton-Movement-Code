@@ -757,8 +757,8 @@ public sealed class AetherTouchRig : MonoBehaviour
             fit = Fit.Split,
             split = side,
             scales = false,
-            idle = side < 0 ? new Color(0.62f, 0.44f, 1f, 0.015f) : new Color(0.49f, 0.69f, 0.8f, 0.015f),
-            live = side < 0 ? new Color(0.85f, 0.7f, 1f, 0.3f) : new Color(0.7f, 0.9f, 1f, 0.3f)
+            idle = side < 0 ? new Color(0.35f, 1f, 0.62f, 0.015f) : new Color(1f, 0.76f, 0.29f, 0.015f),
+            live = side < 0 ? new Color(0.35f, 1f, 0.62f, 0.09f) : new Color(1f, 0.76f, 0.29f, 0.09f)
         };
         pad.zone = AcademyUi.Rect(layer, "Lane zone " + side, Vector2.zero, Vector2.zero);
         pad.rim = AcademyUi.Image(pad.zone, "Lane glow " + side, Vector2.zero, Vector2.zero, pad.idle);
