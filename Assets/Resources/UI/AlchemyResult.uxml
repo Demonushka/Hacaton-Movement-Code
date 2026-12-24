@@ -9,10 +9,10 @@
                 <ui:ScrollView name="result-details" horizontal-scroller-visibility="Hidden">
                     <ui:Label name="result-body" class="subtitle" />
                 </ui:ScrollView>
-                <ui:Button name="result-retry" text="Повторить попытку" class="shell-button shell-button-primary" />
+                <ui:Button name="result-retry" text="Попробовать ещё раз" class="shell-button shell-button-primary" />
                 <ui:VisualElement class="result-actions">
                     <ui:Button name="result-next" text="Следующий уровень" class="shell-button" />
-                    <ui:Button name="result-back" text="Главное меню" class="shell-button" />
+                    <ui:Button name="result-back" text="Назад" class="shell-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

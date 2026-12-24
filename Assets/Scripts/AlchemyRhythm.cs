@@ -34,11 +34,9 @@ public sealed class AlchemyRhythm : AcademyTrial
     private AetheriaAudio audio;
     private RhythmTrack track;
     private RhythmDifficulty difficulty;
-    private TMP_Text scoreText;
     private TMP_Text comboText;
     private TMP_Text feedbackText;
     private TMP_Text countdownText;
-    private TMP_Text progressText;
     private Image progressFill;
     private Image glow;
     private Image potion;
@@ -321,11 +319,11 @@ public sealed class AlchemyRhythm : AcademyTrial
         completed = true;
         StopMusic();
         int score = Score;
-        bool newBest = score > bestScore;
+        bool newBest = score > bestScore || Accuracy > PlayerPrefs.GetFloat(scoreKey + "_accuracy", 0f);
         if (newBest)
         {
-            bestScore = score;
-            PlayerPrefs.SetInt(scoreKey, score);
+            bestScore = Math.Max(score, bestScore);
+            PlayerPrefs.SetInt(scoreKey, bestScore);
             PlayerPrefs.SetFloat(scoreKey + "_accuracy", (float)Accuracy);
         }
         if (MaximumCombo > PlayerPrefs.GetInt(scoreKey + "_combo", 0))
@@ -336,16 +334,10 @@ public sealed class AlchemyRhythm : AcademyTrial
         if (newBest) PlayerPrefs.Save();
         bool success = Accuracy >= difficulty.PassAccuracy;
         audio?.PlaySfx(success ? "potion" : "miss", 1f, 1f);
-        string grade = !success ? "F" : Accuracy >= 0.95 ? "S" : Accuracy >= 0.9 ? "A" :
-            Accuracy >= 0.8 ? "B" : Accuracy >= 0.7 ? "C" : "D";
-        string statistics = track.Title + " / " + difficulty.DisplayName + "\n" +
-            "Очки " + score.ToString("N0") + " / 1 000 000    Точность " + (Accuracy * 100).ToString("F2") + "%\n" +
-            "Макс. комбо " + MaximumCombo + "    Рекорд " + bestScore.ToString("N0") + "\n" +
-            "Perfect " + judgements[0] + "    Great " + judgements[1] + "    Good " + judgements[2] +
-            "    Miss " + judgements[3] + "\n" +
-            "Лишние нажатия " + wrongInputs + "    Ошибки отпускания " + missedReleases +
-            "    Ноты " + resolvedNotes + "/" + notes.Count;
-        Finish(success, (success ? "Зелье готово — оценка " : "Зелье не удалось — оценка ") + grade, statistics);
+        string grade = Accuracy >= 0.95 ? "S" : Accuracy >= 0.80 ? "A" : "B";
+        string percent = Math.Floor(Accuracy * 100 + 1e-6).ToString("0") + "%";
+        Finish(success, success ? "Зелье сварено" : "Зелье не удалось",
+            success ? grade + "    ·    " + percent : "Точность " + percent);
     }
 
     private void Fail(string reason)
@@ -379,7 +371,7 @@ public sealed class AlchemyRhythm : AcademyTrial
             AcademyUi.Diamond(view, new Vector2(435 + 169 * Mathf.Cos(angle), -30 + 169 * Mathf.Sin(angle)), 10, AcademyUi.Gold);
         }
         bool touch = AetherTouch.Active;
-        AcademyUi.Text(view, track.Title, new Vector2(touch ? 60 : -280, 390), new Vector2(920, 70), 44, AcademyUi.Gold);
+        AcademyUi.Text(view, track.Title.Split('·')[0].Trim(), new Vector2(touch ? 60 : -280, 390), new Vector2(920, 70), 44, AcademyUi.Gold);
         AcademyUi.Text(view, difficulty.DisplayName + "  /  " + track.Bpm.ToString("0") + " BPM",
             new Vector2(touch ? 60 : -280, 336), new Vector2(850, 45), 25);
         AcademyUi.Image(view, "Lane panel", new Vector2(-220, 0), new Vector2(628, 596), Color.white, AcademyUi.Sprite("orn_panel"));
@@ -411,11 +403,9 @@ public sealed class AlchemyRhythm : AcademyTrial
             AcademyUi.Sprite("potion_" + (track.Order % 10 + 1)));
         potion.preserveAspect = true;
         AcademyUi.Text(view, "ВАРКА ЗЕЛЬЯ", new Vector2(430, 260), new Vector2(490, 52), 30, AcademyUi.Gold);
-        scoreText = AcademyUi.Text(view, "", new Vector2(430, 202), new Vector2(480, 65), 25);
-        comboText = AcademyUi.Text(view, "", new Vector2(430, -239), new Vector2(480, 60), 30, AcademyUi.Gold);
+        comboText = AcademyUi.Text(view, "", new Vector2(430, -239), new Vector2(480, 60), 36, AcademyUi.Gold);
         feedbackText = AcademyUi.Text(view, "", new Vector2(430, -292), new Vector2(490, 55), 33);
         progressFill = AcademyUi.Bar(view, new Vector2(430, -342), new Vector2(430, 15), AcademyUi.Violet);
-        progressText = AcademyUi.Text(view, "", new Vector2(430, -377), new Vector2(470, 40), 22);
         countdownText = AcademyUi.Text(view, "", new Vector2(-220, 30), new Vector2(580, 180), 68, AcademyUi.Gold);
         ApplyTheme(view);
     }
@@ -489,7 +479,6 @@ public sealed class AlchemyRhythm : AcademyTrial
         potion.rectTransform.anchoredPosition = new Vector2(435, -30 + 6f * Mathf.Sin((float)songTime * 2.4f));
         float progress = Mathf.Clamp01((float)(Math.Max(0, songTime) / track.Clip.length));
         AcademyUi.Fill(progressFill, progress);
-        progressText.text = "Готовность зелья " + Mathf.RoundToInt(progress * 100) + "%";
         float pulse = (float)(0.5 + 0.5 * Math.Cos(Math.Max(0, songTime) * track.Bpm / 60 * Math.PI * 2));
         float quality = possibleWeight == 0 ? 0 : (float)(earnedWeight / possibleWeight);
         glow.color = new Color(glowColor.r, Mathf.Clamp01(glowColor.g + quality * 0.15f), glowColor.b,
@@ -508,9 +497,7 @@ public sealed class AlchemyRhythm : AcademyTrial
         potion.rectTransform.localRotation = Quaternion.Euler(0, 0, reaction * 4f);
         potion.color = Color.Lerp(new Color(0.65f, 0.6f, 0.75f), Color.white, Mathf.Clamp01(progress + quality));
         if (!hudDirty) return;
-        scoreText.text = "Очки " + Score.ToString("N0") + "    Рекорд " + bestScore.ToString("N0") +
-            "\nТочность " + (Accuracy * 100).ToString("F1") + "%";
-        comboText.text = "Комбо " + combo + "    Макс. " + MaximumCombo;
+        comboText.text = combo > 1 ? "Серия ×" + combo : "";
         hudDirty = false;
     }
 

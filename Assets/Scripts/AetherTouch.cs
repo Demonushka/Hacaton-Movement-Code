@@ -181,7 +181,6 @@ public static class AetherTouch
 [DefaultExecutionOrder(-300)]
 public sealed class AetherTouchRig : MonoBehaviour
 {
-    public const float SwipeThreshold = 118f;
 
     private enum Kind { Button, Axis, Stick, Surface }
 
@@ -209,9 +208,6 @@ public sealed class AetherTouchRig : MonoBehaviour
     private static readonly Slot[] LocalArenaPads =
     {
         new Slot { kind = SlotKind.Stick, x = 16f, y = 16f, w = 260f, h = 230f, head = 200f, throwRadius = 100f },
-        new Slot { kind = SlotKind.Button, action = "RuneFire", glyph = "flame", marker = "up", x = 290f, y = 16f, w = 120f, h = 120f, tint = new Color(1f, 0.62f, 0.3f) },
-        new Slot { kind = SlotKind.Button, action = "RuneIce", glyph = "snow", marker = "down", x = 415f, y = 16f, w = 120f, h = 120f, tint = new Color(0.55f, 0.82f, 1f) },
-        new Slot { kind = SlotKind.Button, action = "RuneArcane", glyph = "arcane", marker = "right", x = 540f, y = 16f, w = 120f, h = 120f, tint = new Color(0.78f, 0.6f, 1f) },
         new Slot { kind = SlotKind.Button, action = "Guard", glyph = "shield", x = 290f, y = 150f, w = 120f, h = 120f, tint = AcademyUi.Cyan },
         new Slot { kind = SlotKind.Button, action = "Secondary", glyph = "bolt", x = 420f, y = 150f, w = 120f, h = 120f, tint = AcademyUi.Violet },
         new Slot { kind = SlotKind.Button, action = "Primary", glyph = "sword", x = 290f, y = 280f, w = 150f, h = 150f, tint = AcademyUi.Gold },
@@ -262,11 +258,9 @@ public sealed class AetherTouchRig : MonoBehaviour
         public Color live = new Color(1f, 0.93f, 0.68f, 0.95f);
         public int touchId = int.MinValue;
         public bool down;
-        public double anchorTime;
         public float weight;
         public Vector2 screen;
         public Vector2 origin;
-        public Vector2 anchor;
     }
 
     private struct Finger
@@ -457,11 +451,9 @@ public sealed class AetherTouchRig : MonoBehaviour
                 AetheriaAudio.Instance.PlaySfx("click");
             pad.screen = finger.screen;
             pad.origin = finger.screen;
-            pad.anchor = finger.screen;
             pad.down = true;
             if (pad.fit == Fit.Split && finger.started > 0)
                 input.LaneDelay[pad.split < 0 ? 0 : 1] = Math.Clamp(Time.realtimeSinceStartupAsDouble - finger.started, 0, 0.05);
-            pad.anchorTime = Time.unscaledTimeAsDouble;
             if (pad.kind == Kind.Stick && pad.plate != null) pad.plate.anchoredPosition = StickHome(pad, finger.screen);
         }
     }
@@ -556,25 +548,8 @@ public sealed class AetherTouchRig : MonoBehaviour
         if (!pad.down || trialRoot == null) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(trialRoot, pad.screen, null, out var local);
         input.SetTouchAim(pad.player, local, true);
-        Vector2 delta = (pad.screen - pad.anchor) / Mathf.Max(0.01f, canvas.scaleFactor);
-        double now = Time.unscaledTimeAsDouble;
-        bool flick = delta.magnitude >= SwipeThreshold && now - pad.anchorTime <= 0.22;
-        if (delta.magnitude < SwipeThreshold) return;
-        pad.anchor = pad.screen;
-        pad.anchorTime = now;
-        if (!flick) return;
-        string rune = Mathf.Abs(delta.y) >= Mathf.Abs(delta.x)
-            ? (delta.y > 0 ? "RuneFire" : "RuneIce")
-            : "RuneArcane";
-        input.PulseTouch(rune, pad.player);
-        Flash(rune, pad.player);
     }
 
-    private void Flash(string action, int player)
-    {
-        for (int i = 0; i < pads.Count; i++)
-            if (pads[i].kind == Kind.Button && pads[i].action == action && pads[i].player == player) pads[i].weight = 1f;
-    }
 
     private void Animate(Pad pad)
     {
@@ -652,12 +627,7 @@ public sealed class AetherTouchRig : MonoBehaviour
         Button("Dodge", "dash", "РЫВОК", 0, Corner.BottomRight, new Vector2(286, 48), 150, AcademyUi.Cyan, null);
         Button("Guard", "shield", "ЩИТ", 0, Corner.BottomRight, new Vector2(58, 324), 150, AcademyUi.Cyan, null);
         Button("Secondary", "bolt", "ЗАРЯД", 0, Corner.BottomRight, new Vector2(286, 244), 150, AcademyUi.Violet, null);
-        Rune("RuneFire", "flame", "F", "up", 0, -160f, 26f, new Color(1f, 0.62f, 0.3f));
-        Rune("RuneIce", "snow", "I", "down", 0, 0f, 26f, new Color(0.55f, 0.82f, 1f));
-        Rune("RuneArcane", "arcane", "A", "right", 0, 160f, 26f, new Color(0.78f, 0.6f, 1f));
         Surface(0, 0);
-        Hint("Коснитесь для атаки или потяните для прицела", new Vector2(0, -249f));
-        Hint("FFF  Залп    ·    IIF  Щит    ·    FIA  Удар", new Vector2(0, -212f));
     }
 
     private void BuildLocalArena()
@@ -674,8 +644,6 @@ public sealed class AetherTouchRig : MonoBehaviour
             }
             Surface(player, player);
         }
-        Hint("СВОЙ КРАЙ ЭКРАНА — СВОЙ БОЕЦ: ХОД · АТАКА · РЫВОК · ЩИТ · ЗАРЯД · ОГОНЬ/ЛЁД/АРКАНА", new Vector2(0, 185f));
-        Hint("СВАЙП В СВОЕЙ ПОЛОВИНЕ: ВВЕРХ = ОГОНЬ · ВНИЗ = ЛЁД · В СТОРОНУ = АРКАНА", new Vector2(0, 145f));
     }
 
     private void BuildRhythm()
@@ -740,15 +708,6 @@ public sealed class AetherTouchRig : MonoBehaviour
         }
         if (caption != null) Label(pad.zone, caption, new Vector2(0, caption.Length > 2 ? -pad.size.y * 0.5f - 16 : -pad.size.y * 0.5f + 22), pad.size.x + 90f);
         pads.Add(pad);
-    }
-
-    private void Rune(string action, string glyph, string caption, string marker, int player, float x, float lift, Color tint)
-    {
-        Button(action, glyph, caption, player, Corner.BottomLeft, new Vector2(x, lift), 150, tint, marker);
-        var pad = pads[pads.Count - 1];
-        pad.fit = Fit.BottomRow;
-        pad.offset = new Vector2(x, lift);
-        Place(pad);
     }
 
     private void Stick(int player, Corner corner, Vector2 offset, Vector2 size, float head, float throwRadius)

@@ -14,6 +14,7 @@ public sealed class AcademyShell : MonoBehaviour
     public Action OnExit;
     public Action OnMain;
     public Action OnRetry;
+    public Action<int> OnResultBack;
     public Action OnPause;
     public Action OnResume;
     public Action<int, int> OnStart;
@@ -28,7 +29,7 @@ public sealed class AcademyShell : MonoBehaviour
     private static readonly string[] ModeText =
     {
         "Сотворите зелье под музыку: ловите руны на двух дорожках, удерживайте длинные ноты и держите комбо до конца трека.",
-        "Овладейте огнём, льдом и арканой. Комбинируйте заклинания, ставьте щит, парируйте и уклоняйтесь от соперника.",
+        "Выберите стихию и победите наставника.",
         "Пройдите парящие острова академии: двойной прыжок, кристаллы, ловушки и контрольные точки."
     };
     private static readonly string[] CourtCaption = { "Начать варку", "Выйти на арену", "Выбрать курс" };
@@ -58,12 +59,12 @@ public sealed class AcademyShell : MonoBehaviour
     };
     private static readonly string[] RebindActions =
     {
-        "RhythmLeft", "RhythmRight", "Jump", "Guard", "Dodge", "Primary", "Secondary", "RuneFire", "RuneIce", "RuneArcane", "Pause"
+        "RhythmLeft", "RhythmRight", "Jump", "Guard", "Dodge", "Primary", "Secondary", "Pause"
     };
     private static readonly string[] RebindCaptions =
     {
         "Ритм: левая нота", "Ритм: правая нота", "Прыжок", "Защита", "Уклонение", "Основная атака", "Усиленная атака",
-        "Руна огня", "Руна льда", "Руна арканы", "Пауза"
+        "Пауза"
     };
 
     private AetherInput input;
@@ -273,7 +274,7 @@ public sealed class AcademyShell : MonoBehaviour
         Wire(root.Q<Button>("support-back"), () => Show("menu"));
         Wire(root.Q<Button>("result-next"), AdvanceTarget);
         Wire(resultRetry, () => OnRetry?.Invoke());
-        Wire(root.Q<Button>("result-back"), () => OnMain?.Invoke());
+        Wire(root.Q<Button>("result-back"), () => OnResultBack?.Invoke(resultMode));
         Wire(root.Q<Button>("reward-continue"), BackToResult);
         var mail = root.Q<Label>("support-email");
         if (mail != null) mail.RegisterCallback<ClickEvent>(_ => Open("mailto:" + mail.text));
@@ -308,7 +309,7 @@ public sealed class AcademyShell : MonoBehaviour
             card.Add(art);
             card.Add(Word(ModeTitle(i), "mode-name"));
             card.Add(Word(i == 0 ? "Ловите ноты в такт музыке и сварите волшебное зелье."
-                : i == 1 ? "Сплетайте руны в заклинания и отражайте удары соперника."
+                : i == 1 ? "Выберите стихию и сразитесь с наставником."
                 : "Прыгайте по парящим островам и собирайте кристаллы.", "mode-text"));
             TextButton(card, CourtCaption[i], open[i]);
             holder.Add(card);
@@ -339,11 +340,9 @@ public sealed class AcademyShell : MonoBehaviour
             var track = tracks[index];
             var parts = track.Title.Split('·');
             var best = BestRecord(track);
-            detail.text = (parts.Length > 1 ? parts[1].Trim() + "   ·   " : "") +
-                Mathf.RoundToInt(track.Bpm) + " BPM   ·   " + track.Notes.Length + " нот";
+            detail.text = parts[0].Trim();
             if (best.Score > 0)
-                detail.text += "     Рекорд " + best.Score + "   ·   " +
-                    Mathf.RoundToInt(best.Accuracy * 100f) + "%   ·   " + best.Difficulty;
+                detail.text += "    ·    Лучшая точность " + Mathf.FloorToInt(best.Accuracy * 100f + 0.0001f) + "%";
 
             levels.Clear();
             levels.Add(Word("Сложность", "difficulty-title"));
@@ -383,9 +382,32 @@ public sealed class AcademyShell : MonoBehaviour
         TextButton(row, "Как играть", () => OpenHandbook(1, "alchemy", true));
     }
 
+    public int ArenaElement { get; private set; }
+
     private void BuildArenaOptions()
     {
         var well = BuildScreen("arena", "wide-stack", "Дуэль с наставником", null);
+        var elements = Row(well);
+        var options = new Button[3];
+        string[] names = { "Огонь", "Лёд", "Молния" };
+        void SelectElement(int index)
+        {
+            ArenaElement = index;
+            for (int j = 0; j < options.Length; j++)
+                options[j].EnableInClassList("selected-element", j == index);
+        }
+        for (int i = 0; i < options.Length; i++)
+        {
+            int index = i;
+            var option = new Button { name = "element-" + index, text = names[index] };
+            option.AddToClassList("element-choice");
+            option.iconImage = Background.FromSprite(AcademyUi.Sprite(MagicArena.ElementArt(i) + "_1"));
+            option.clicked += () => { Click(); SelectElement(index); };
+            Hover(option);
+            elements.Add(option);
+            options[i] = option;
+        }
+        SelectElement(ArenaElement);
         var choices = Row(well);
         choices.AddToClassList("opponents");
         for (int i = 0; i < 3; i++)
@@ -402,10 +424,10 @@ public sealed class AcademyShell : MonoBehaviour
             var title = Word(MagicArena.Rank(i), "duel-name");
             title.pickingMode = PickingMode.Ignore;
             card.Add(title);
-            var hint = Word(i == 0 ? "Медленные атаки" : i == 1 ? "Блоки и рывки" : "Точные комбо", "duel-hint");
+            var hint = Word(i == 0 ? "Медленные атаки" : i == 1 ? "Блоки и рывки" : "Меткие атаки", "duel-hint");
             hint.pickingMode = PickingMode.Ignore;
             card.Add(hint);
-            card.clicked += () => { Click(); Brief(1, duel, "Наставник · " + MagicArena.Rank(duel)); };
+            card.clicked += () => { Click(); OnStart?.Invoke(1, duel); };
             Hover(card);
             choices.Add(card);
         }
@@ -814,7 +836,7 @@ public sealed class AcademyShell : MonoBehaviour
             case "court-help": return Emblem.Keys;
             case "result-retry": return Emblem.Retry;
             case "result-next": case "reward-continue": return Emblem.Next;
-            case "result-back": return Emblem.Home;
+            case "result-back": return Emblem.Back;
         }
         switch (button.text)
         {
@@ -969,8 +991,7 @@ public sealed class AcademyShell : MonoBehaviour
                 " / ПКМ / RB — правая. " + input.Binding("Pause") + " — пауза.";
         if (mode == 1)
             return "WASD — движение, мышь — прицел. " + input.Binding("Primary") + " — атака, " + input.Binding("Secondary") +
-                " — усиленный удар, " + input.Binding("RuneFire") + " / " + input.Binding("RuneIce") + " / " + input.Binding("RuneArcane") +
-                " — руны, " + input.Binding("Guard") + " — щит, " + input.Binding("Dodge") + " — уклонение.";
+                " — усиленный удар, " + input.Binding("Guard") + " — щит, " + input.Binding("Dodge") + " — рывок.";
         return "A / D или стрелки — бег, " + input.Binding("Jump") + " — прыжок и двойной прыжок, " +
             input.Binding("Pause") + " — пауза.";
     }
@@ -980,7 +1001,7 @@ public sealed class AcademyShell : MonoBehaviour
         if (mode == 0)
             return "Касание левой или правой половины экрана — ноты двух дорожек, длинную ноту удерживайте. Пауза — кнопка вверху слева.";
         if (mode == 1)
-            return "Левый стик — движение. Коснитесь меча для атаки или потяните и отпустите для прицела. Удерживайте щит для блока. Свайп вверх — огонь, вниз — лёд, в сторону — аркана. После трёх рун нажмите атаку.";
+            return "Стик — движение. Потяните меч для прицела. Удерживайте щит для блока.";
         return "Бег — стрелки в левом углу, прыжок — большая кнопка в правом. Удерживайте для высоты, второе нажатие — двойной прыжок.";
     }
 
@@ -1218,14 +1239,16 @@ public sealed class AcademyShell : MonoBehaviour
         seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite(
             result.Success ? "orn_victory" : "orn_fracture"));
         seal.parent.EnableInClassList("retry-result", !result.Success);
-        root.Q<Label>("result-highlight").text = ModeTitle(resultMode);
+        if (resultMode == 0 && result.Success && resultTarget >= 0 && resultTarget < Tracks().Count)
+            seal.style.backgroundImage = new StyleBackground(AcademyUi.Sprite("potion_" + SlotOf(Tracks()[resultTarget])));
+        root.Q<Label>("result-highlight").text = resultMode == 0 ? "" : ModeTitle(resultMode);
         resultBody.text = result.Statistics;
         root.Q<ScrollView>("result-details").scrollOffset = Vector2.zero;
         var next = root.Q<Button>("result-next");
         if (next != null)
         {
             next.text = resultMode == 0 ? "Следующий рецепт" : "Следующий курс";
-            next.style.display = resultMode == 1 ? DisplayStyle.None : DisplayStyle.Flex;
+            next.style.display = resultMode == 2 && result.Success ? DisplayStyle.Flex : DisplayStyle.None;
         }
         Show("result");
     }
@@ -1241,7 +1264,7 @@ public sealed class AcademyShell : MonoBehaviour
         if (index < 0 || index >= tracks.Count) return false;
         int slot = SlotOf(tracks[index]);
         if (!AlchemyLab.Collect(slot)) return false;
-        ShowReward(slot, tracks[index]);
+        RefreshVault();
         return true;
     }
 
@@ -1290,8 +1313,7 @@ public sealed class AcademyShell : MonoBehaviour
         if (vaultDetailBody != null)
         {
             vaultDetailBody.text = owned
-                ? Purpose(track) + "\n" + Lore(track) + "\nРекорд: " + record.Score + " · точность " +
-                  Mathf.RoundToInt(record.Accuracy * 100f) + "% · комбо " + record.Combo
+                ? Purpose(track) + "\nЛучшая точность " + Mathf.FloorToInt(record.Accuracy * 100f + 0.0001f) + "%"
                 : "Сварите «" + track.Title + "» на любой сложности — зелье появится на полке.";
         }
     }
@@ -1460,7 +1482,7 @@ public sealed class AcademyShell : MonoBehaviour
             case "support": Show("menu"); return true;
             case "handbook": Show(handbookReturn); return true;
             case "vault": Show("alchemy"); return true;
-            case "result": Show(ModeScreen(resultMode)); return true;
+            case "result": OnResultBack?.Invoke(resultMode); return true;
             default: return false;
         }
     }
@@ -1648,7 +1670,7 @@ public sealed class AcademyShell : MonoBehaviour
         {
             string key = "aetheria_rhythm_best_" + Uri.EscapeDataString(track.PreferenceId) + "_" + Uri.EscapeDataString(difficulty.PreferenceId);
             int score = PlayerPrefs.GetInt(key, 0);
-            if (score <= best.Score) continue;
+            if (score <= 0 || (best.Score > 0 && PlayerPrefs.GetFloat(key + "_accuracy", 0f) <= best.Accuracy)) continue;
             best.Score = score;
             best.Difficulty = difficulty.DisplayName;
             best.Accuracy = PlayerPrefs.GetFloat(key + "_accuracy", 0f);

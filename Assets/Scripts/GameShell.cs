@@ -26,7 +26,7 @@ public sealed class GameShell : MonoBehaviour
     private readonly string[] descriptions =
     {
         "Сотворите зелье под музыку: ловите руны, удерживайте ноты и собирайте идеальные комбо.",
-        "Овладейте огнём, льдом и арканой. Комбинируйте заклинания, отражайте атаки и побеждайте соперника.",
+        "Выберите стихию и победите наставника.",
         "Пройдите парящие острова академии: двойной прыжок, магические кристаллы, ловушки и контрольные точки."
     };
 
@@ -151,7 +151,6 @@ public sealed class GameShell : MonoBehaviour
         }
         else if (mode == 1)
         {
-            AcademyUi.Text(root, "WASD — движение; мышь — прицел; ЛКМ — Fireball; ПКМ — усиленный удар.\n" + input.Binding("RuneFire") + " / " + input.Binding("RuneIce") + " / " + input.Binding("RuneArcane") + " — руны огня / льда / арканы, затем ЛКМ для комбо.\n" + input.Binding("Guard") + " — щит и парирование; " + input.Binding("Dodge") + " — уклонение.", new Vector2(0, 165), new Vector2(1330, 170), 27);
             for (int i = 0; i < 3; i++)
             {
                 int rank = i;
@@ -205,8 +204,8 @@ public sealed class GameShell : MonoBehaviour
         var offset = UiKit.HorizontalSlider(root, -200, 200, input.TimingOffset * 1000);
         AcademyUi.Place(offset.GetComponent<RectTransform>(), new Vector2(65, 116), new Vector2(780, 44));
         offset.onValueChanged.AddListener(value => { input.SetTimingOffset(value / 1000); offsetText.text = Mathf.RoundToInt(value) + " мс"; });
-        string[] actions = { "RhythmLeft", "RhythmRight", "Jump", "Guard", "Dodge", "Primary", "Secondary", "RuneFire", "RuneIce", "RuneArcane" };
-        string[] captions = { "Ритм: левая нота", "Ритм: правая нота", "Прыжок", "Защита", "Уклонение", "Основная атака", "Усиленная атака", "Руна огня", "Руна льда", "Руна арканы" };
+        string[] actions = { "RhythmLeft", "RhythmRight", "Jump", "Guard", "Dodge", "Primary", "Secondary" };
+        string[] captions = { "Ритм: левая нота", "Ритм: правая нота", "Прыжок", "Защита", "Уклонение", "Основная атака", "Усиленная атака" };
         for (int i = 0; i < actions.Length; i++)
         {
             string action = actions[i];

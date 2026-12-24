@@ -1451,14 +1451,14 @@
 #result-root .retry-result #result-title { color: #ffa191; }
 #result-highlight { font-size: 33px; color: #fff1d2; white-space: normal; -unity-text-align: middle-center; margin: 8px 0; }
 #result-details { max-height: 235px; margin-bottom: 15px; }
-#result-body { font-size: 26px; white-space: normal; color: #dccfe6; -unity-text-align: middle-center; }
+#result-body { font-size: 40px; -unity-font-style: bold; white-space: normal; color: #dccfe6; -unity-text-align: middle-center; }
 #result-root #result-retry { background-image: url("../Art/orn_action.png"); color: #331a25; width: 78%; align-self: center; -unity-background-image-tint-color: white; }
 .result-actions { flex-direction: row; justify-content: center; }
 .result-actions .shell-button { width: 49%; font-size: 25px; margin: 5px 2px; }
 
 #court-root .parchment-row .shell-button { padding-left: 46px; padding-right: 46px; }
 #result-body { -unity-paragraph-spacing: 7px; }
-#result-highlight { letter-spacing: 2px; font-size: 28px; color: #dec2ef; }
+#result-highlight { letter-spacing: 2px; font-size: 32px; color: #dec2ef; }
 
 /* Gilded edges and carved controls */
 .screen .corner, .screen .card-shadow, .sigil-line, .sigil-star { display: none; }
@@ -1555,7 +1555,7 @@
 #alchemy-root .potion-choice:hover, #alchemy-root .potion-choice:focus { border-color: #ba8dd1; background-color: #392543; }
 #alchemy-root .potion-choice.chosen { background-color: #54335f; border-color: #ffcd78; border-width: 4px; color: #ffdc96; }
 #alchemy-root .potion-choice:active { scale: 0.96 0.96; }
-.potion-summary { color: #e5cfea; font-size: 23px; -unity-text-align: middle-center; margin: 4px 0; }
+.potion-summary { color: #ffe5ad; font-size: 29px; -unity-text-align: middle-center; margin: 4px 0; }
 #alchemy-root .difficulty-row { align-items: center; margin: 6px 0 12px; }
 .difficulty-title { font-size: 26px; color: #f7d99f; margin-right: 22px; }
 #alchemy-root .difficulty-row .shell-button { min-width: 240px; min-height: 84px; font-size: 27px; }
@@ -1570,7 +1570,7 @@
 }
 #arena-root .opponent:hover, #arena-root .opponent:focus { background-color: #422946; border-color: #ffe0a2; translate: 0 -5px; }
 #arena-root .opponent:active { scale: 0.97 0.97; }
-.duel-art { width: 100%; height: 308px; flex-direction: row; align-items: center; justify-content: center; -unity-background-scale-mode: scale-and-crop; }
+.duel-art { width: 100%; height: 210px; flex-direction: row; align-items: center; justify-content: center; -unity-background-scale-mode: scale-and-crop; }
 .duel-figure { width: 94%; height: 88%; -unity-background-scale-mode: scale-to-fit; }
 .duel-name { font-size: 36px; -unity-font-style: bold; color: #ffdb9c; margin-top: 16px; }
 .duel-hint { font-size: 25px; color: #dfcfe7; margin-top: 3px; }
@@ -1580,3 +1580,17 @@
 
 
 .screen-bg.academy-home { scale: 1 1; overflow: hidden; }
+
+#arena-root .element-choice {
+    width: 29%; min-height: 82px; margin: 0 10px;
+    background-color: #211732; border-color: #956f58; border-width: 2px;
+    border-radius: 32px 8px; color: #f9eacf; font-size: 30px;
+    -unity-font-style: bold; flex-direction: row; justify-content: center;
+    transition-property: background-color, border-color; transition-duration: 0.15s;
+}
+#arena-root .element-choice:hover, #arena-root .element-choice:focus { border-color: #fff3bd; }
+#arena-root .element-choice.selected-element { background-color: #674361; border-color: #ffda84; border-width: 4px; color: #ffdf97; }
+#arena-root .element-choice .unity-image { width: 70px; height: 52px; margin-right: 10px; }
+#result-root #result-retry { font-size: 31px; min-height: 82px; }
+#result-root .result-actions .shell-button { font-size: 29px; }
+#vault-root .reward-lore { font-size: 27px; }

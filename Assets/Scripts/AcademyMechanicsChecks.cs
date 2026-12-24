@@ -170,10 +170,10 @@ public static class AcademyMechanicsChecks
             Fixture(game, "agility jump/support/recovery", () => AgilityMechanics(game));
             Fixture(game, "arena ordinary projectile", () => ArenaOrdinary(game));
             Fixture(game, "arena charge/cooldown", () => ArenaCharged(game));
-            foreach (string sequence in new[] { "FFF", "IIF", "FIA" })
+            for (int element = 0; element < 3; element++)
             {
-                string selected = sequence;
-                Fixture(game, "arena runes " + sequence, () => ArenaRunes(game, selected));
+                int selected = element;
+                Fixture(game, "arena element " + selected, () => CheckElement(game, selected));
             }
             Fixture(game, "arena guard", () => ArenaGuard(game));
             Fixture(game, "arena parry ownership", () => ArenaParry(game));
@@ -454,8 +454,7 @@ public static class AcademyMechanicsChecks
             Require(trial.Score == Mathf.RoundToInt((float)((double)judged / events.Count * 1000000)),
                 "Live score must accumulate independently of accuracy");
             Call(trial, "Render", note.Time);
-            string expected = "Точность " + 100.0.ToString("F1") + "%";
-            Require(Get<TMP_Text>(trial, "scoreText").text.Contains(expected), "Live accuracy HUD");
+            Require(Get<TMP_Text>(trial, "comboText").text.IndexOf("Очки") < 0, "Numeric score in live HUD");
         }
         Resolved(trial);
         Require(trial.Score == 1000000 && trial.MaximumCombo == events.Count && Get<int>(trial, "possibleWeight") == events.Count,
@@ -729,49 +728,15 @@ public static class AcademyMechanicsChecks
         fixture.Unfinished();
     }
 
-    private static void ArenaRunes(TrailGame game, string sequence)
+    private static void CheckElement(TrailGame game, int element)
     {
         var fixture = new ArenaFixture(game);
-        int player = sequence == "IIF" ? 1 : 0;
-        object caster = player == 0 ? fixture.First : fixture.Second;
-        string key = sequence == "FFF" ? "FireBurst" : sequence == "IIF" ? "IceShield" : "ArcaneStrike";
-        var spell = fixture.Spell(key);
-        Require(spell.RuneSequence == sequence, "Actual rune spell mismatch");
-        for (int i = 0; i < sequence.Length; i++)
-        {
-            string action = sequence[i] == 'F' ? "Fire" : sequence[i] == 'I' ? "Ice" : "Arcane";
-            fixture.Tick(player == 0 ? fixture.Controls(0, action) : null, player == 1 ? fixture.Controls(1, action) : null);
-            Require(Get<string>(caster, "Runes") == sequence.Substring(0, i + 1) && fixture.Shots.Count == 0, "Rune input sequence was not accumulated");
-        }
-        fixture.Tick(player == 0 ? fixture.Controls(0, "Primary") : null, player == 1 ? fixture.Controls(1, "Primary") : null);
-        Require(Get<string>(caster, "Runes").Length == 0 && ReferenceEquals(Get<object>(caster, "Pending"), spell), "Primary did not consume rune combo");
-        fixture.Until(() => Get<int>(caster, "Casts") == 1, "Rune windup did not release");
-        Require(Get<int>(caster, "Combos") == 1, "Rune cast did not count combo");
-        if (sequence == "IIF")
-        {
-            Near(Get<float>(caster, "Barrier"), Mathf.Max(1, spell.BarrierCapacity), "Ice barrier capacity", 0.001);
-            Require(Get<float>(caster, "BarrierTime") > 0 && fixture.Shots.Count == 0, "Ice shield was not a real barrier");
-            float barrier = Get<float>(caster, "Barrier"), health = Get<float>(caster, "Health");
-            var attack = fixture.Spell("Fireball");
-            fixture.Cast(0, attack.Key);
-            fixture.Until(() => Get<int>(caster, "Blocks") == 1, "Ice barrier did not absorb actual shot");
-            Near(Get<float>(caster, "Health"), health, "Ice barrier HP");
-            Near(Get<float>(caster, "Barrier"), Mathf.Max(0, barrier - attack.Damage), "Barrier absorption", 0.001);
-            Require(Get<int>(fixture.First, "Hits") == 0 && fixture.Shots.Count == 0, "Barrier leaked HP damage");
-        }
-        else
-        {
-            Require(fixture.Shots.Count == Mathf.Clamp(spell.ProjectileCount, 1, 9), "Rune projectile count");
-            foreach (object shot in fixture.Shots)
-                Require(Get<int>(shot, "Owner") == 0 && ReferenceEquals(Get<SpellDefinition>(shot, "Spell"), spell), "Rune projectile attribution");
-            Damage(fixture, caster, fixture.Second, Get<float>(fixture.Second, "Health"), spell.Damage);
-            if (sequence == "FIA")
-            {
-                Require(Get<float>(fixture.Second, "SlowTime") > 0, "Arcane strike did not slow target");
-                Near(Get<float>(fixture.Second, "SlowFactor"), Mathf.Clamp(spell.SlowFactor, 0.2f, 1), "Arcane slow factor", 0.001);
-            }
-        }
-        fixture.Unfinished();
+        fixture.Arena.Element = element;
+        fixture.Cast(0, "Fireball");
+        var shot = fixture.Shots[0];
+        Require(Get<string>(shot, "Prefix") == MagicArena.ElementArt(element), "Wrong projectile art");
+        Near(Get<float>(shot, "Damage"), fixture.Spell("Fireball").Damage, "Element changed damage", 0.001);
+        Require(Get<UnityEngine.UI.Image>(shot, "Art").sprite != null, "Missing element sprite");
     }
 
     private static void ArenaGuard(TrailGame game)
@@ -821,7 +786,7 @@ public static class AcademyMechanicsChecks
         fixture.Approach(shot);
         fixture.Tick(null, fixture.Controls(1, "Dodge"));
         Require(Get<int>(fixture.Second, "Dodges") == 1 && Get<float>(fixture.Second, "DashTime") > 0
-            && Get<float>(fixture.Second, "Invulnerable") > 0 && Get<float>(fixture.Second, "DashCooldown") > 0,
+            && Get<float>(fixture.Second, "Invulnerable") > 0 && Get<float>(fixture.Second, "DashCooldown") > 4.9f,
             "Dodge did not start invulnerable dash");
         fixture.Tick(null, fixture.Controls(1, "Dodge"));
         Require(Get<int>(fixture.Second, "Dodges") == 1, "Dash cooldown accepted repeated dodge");

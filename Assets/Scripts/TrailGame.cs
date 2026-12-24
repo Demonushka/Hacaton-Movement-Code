@@ -35,6 +35,12 @@ public sealed class TrailGame : MonoBehaviour
         Shell.OnExit = Exit;
         Shell.OnStart = StartTrial;
         Shell.OnRetry = Retry;
+        Shell.OnResultBack = selectedMode =>
+        {
+            StopTrial();
+            Audio.PlayContext(MenuContext);
+            Shell.ShowOptions(selectedMode);
+        };
         Shell.OnPause = Pause;
         Shell.OnResume = Resume;
         MainMenu();
@@ -70,6 +76,7 @@ public sealed class TrailGame : MonoBehaviour
             Audio.PlaySfx(result.Success ? "complete" : "fail");
             Shell.NotifyTrialResult(mode, variant, result);
         };
+        if (ActiveTrial is MagicArena arena) arena.Element = Shell.ArenaElement;
         ActiveTrial.Begin(variant);
         if (mode != 0) Audio.PlayContext(mode == 1 ? ArenaContext : AgilityContext);
         Shell.AddTrialNavigation(mode);

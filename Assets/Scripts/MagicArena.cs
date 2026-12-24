@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,9 +16,9 @@ public sealed class MagicArena : AcademyTrial
     private const float Right = 680;
     private const float Bottom = -250;
     private const float Top = 230;
-    private const float DodgeCooldown = 1.65f;
+    private const float DodgeCooldown = 5f;
     private const float GuardMaximum = 80;
-    private static readonly string[] ControllerActions = { "Primary", "Secondary", "Guard", "Dodge", "RuneFire", "RuneIce", "RuneArcane" };
+    private static readonly string[] ControllerActions = { "Primary", "Secondary", "Guard", "Dodge" };
     private readonly Dictionary<string, SpellDefinition> spells = new Dictionary<string, SpellDefinition>(StringComparer.Ordinal);
     private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
     private readonly List<SpellDefinition> temporarySpells = new List<SpellDefinition>();
@@ -32,6 +32,10 @@ public sealed class MagicArena : AcademyTrial
     private RectTransform effectLayer;
     private TMP_Text clock;
     private TMP_Text announcement;
+    public int Element { get; set; }
+    public static string ElementArt(int index) => index == 1 ? "frost" : index == 2 ? "violet" : "fire";
+    public static Color ElementColor(int index) => index == 1 ? new Color(0.45f, 0.9f, 1f) :
+        index == 2 ? new Color(0.84f, 0.56f, 1f) : new Color(1f, 0.48f, 0.17f);
     public int Difficulty { get; private set; }
     public static string Rank(int level) => level == 0 ? "Новичок" : level == 1 ? "Адепт" : "Мастер";
     private float Tempo => Difficulty == 0 ? 1.65f : Difficulty == 1 ? 1f : 0.72f;
@@ -39,12 +43,9 @@ public sealed class MagicArena : AcademyTrial
     private float elapsed;
     private float countdown;
     private float aiDecision;
-    private float aiRuneDelay;
     private float aiChargeGoal;
     private float aiDefenseDelay;
     private float aiAimError;
-    private string aiRunes = "";
-    private int aiRuneIndex;
 
     private sealed class Fighter
     {
@@ -81,32 +82,26 @@ public sealed class MagicArena : AcademyTrial
         public float Windup;
         public float WindupTotal;
         public Vector2 CastAim;
-        public string Runes = "";
-        public float RuneTime;
         public string Notice = "";
         public float NoticeTime;
         public readonly Dictionary<string, float> Cooldowns = new Dictionary<string, float>(StringComparer.Ordinal);
         public RectTransform View;
         public Image Body;
-        public Image Ground;
         public Image Wake;
         public Image Shield;
         public Image BarrierImage;
-        public Image AimMarker;
-        public Image Telegraph;
         public Image ChargeFill;
         public Image HealthFill;
         public Image GuardFill;
         public Image DashFill;
         public TMP_Text HealthLabel;
-        public TMP_Text RuneLabel;
+        public TMP_Text StatusLabel;
         public int Casts;
         public int Projectiles;
         public int Hits;
         public int Blocks;
         public int Parries;
         public int Dodges;
-        public int Combos;
         public float DamageDealt;
     }
 
@@ -120,14 +115,14 @@ public sealed class MagicArena : AcademyTrial
         public bool SecondaryReleased;
         public bool Guard;
         public bool Dodge;
-        public bool Fire;
-        public bool Ice;
-        public bool Arcane;
     }
 
     private sealed class Shot
     {
         public int Owner;
+        public string Prefix;
+        public string Impact;
+        public Color Tint;
         public SpellDefinition Spell;
         public Vector2 Position;
         public Vector2 Direction;
@@ -177,11 +172,8 @@ public sealed class MagicArena : AcademyTrial
         countdown = 1.8f;
         aiDecision = 0.65f;
         aiDefenseDelay = 0;
-        aiRuneDelay = 0;
         aiChargeGoal = 0;
         aiAimError = 0;
-        aiRunes = "";
-        aiRuneIndex = 0;
         base.SetPaused(false);
         LoadSpells();
         BuildArena();
@@ -219,7 +211,6 @@ public sealed class MagicArena : AcademyTrial
         temporarySpells.Clear();
         spells.Clear();
         sprites.Clear();
-        aiRunes = "";
     }
 
     private void OnDestroy()
@@ -312,9 +303,7 @@ public sealed class MagicArena : AcademyTrial
         var f = new Fighter { Index = index, Position = position, Aim = index == 0 ? Vector2.right : Vector2.left, Health = Mathf.Max(1, MaximumHealth) };
         foreach (string key in spells.Keys) f.Cooldowns.Add(key, 0);
         f.View = AcademyUi.Rect(world, "Fighter " + (index + 1), position, new Vector2(140, 160));
-        Image(f.View, "Foot shadow", new Vector2(0, -8), new Vector2(88, 27), new Color(0, 0, 0, 0.52f), UiKit.Circle);
         f.Wake = Image(f.View, "Dash trail", Vector2.zero, new Vector2(180, 62), Color.white, Sprite(index == 0 ? "frost" : "fire"));
-        f.Ground = Circle(f.View, "Collision body", Vector2.zero, BodyRadius * 2, new Color(color.r, color.g, color.b, 0.48f));
         f.BarrierImage = Circle(f.View, "Ice barrier", Vector2.zero, 90, new Color(0.3f, 0.8f, 1, 0.25f));
         f.Shield = Circle(f.View, "Directional shield", Vector2.zero, 63, new Color(0.4f, 0.9f, 1, 0.5f));
         AcademyUi.Ring(f.Shield.transform, Vector2.zero, 75, new Color(0.72f, 1, 1, 0.95f));
@@ -324,18 +313,14 @@ public sealed class MagicArena : AcademyTrial
         var edge = f.Body.gameObject.AddComponent<Outline>();
         edge.effectColor = new Color(0.055f, 0.03f, 0.1f, 0.83f);
         edge.effectDistance = new Vector2(2, -2);
-        f.AimMarker = Circle(f.View, "Aim", f.Aim * 46, 11, color);
-        f.Telegraph = Image(f.View, "Attack warning", Vector2.zero, new Vector2(330, 4), new Color(1, 0.56f, 0.24f, 0.7f));
-        f.Telegraph.rectTransform.pivot = new Vector2(0, 0.5f);
         f.ChargeFill = AcademyUi.Bar(f.View, new Vector2(0, -40), new Vector2(74, 6), AcademyUi.Gold);
-        AcademyUi.Text(f.View, index == 0 ? "Игрок" : Rank(Difficulty), new Vector2(0, 110), new Vector2(100, 25), 19, color);
         float x = index == 0 ? -352 : 352;
         Image(owned, "Health panel", new Vector2(x, 365), new Vector2(448, 120), AcademyUi.Ink);
         f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(x, 402), new Vector2(420, 32), 24, color);
         f.HealthFill = AcademyUi.Bar(owned, new Vector2(x, 377), new Vector2(404, 13), color);
         f.GuardFill = AcademyUi.Bar(owned, new Vector2(x, 362), new Vector2(404, 6), AcademyUi.Cyan);
         f.DashFill = AcademyUi.Bar(owned, new Vector2(x, 351), new Vector2(404, 5), AcademyUi.Gold);
-        f.RuneLabel = AcademyUi.Text(owned, "", new Vector2(x, 327), new Vector2(430, 36), 19, color);
+        f.StatusLabel = AcademyUi.Text(owned, "", new Vector2(x, 327), new Vector2(430, 36), 19, color);
         return f;
     }
 
@@ -405,7 +390,6 @@ public sealed class MagicArena : AcademyTrial
             SecondaryHeld = Input.Held("Secondary", player),
             SecondaryReleased = Input.Released("Secondary", player),
             Guard = Input.Held("Guard", player), Dodge = Input.Pressed("Dodge", player),
-            Fire = Input.Pressed("RuneFire", player), Ice = Input.Pressed("RuneIce", player), Arcane = Input.Pressed("RuneArcane", player)
         };
     }
 
@@ -415,7 +399,6 @@ public sealed class MagicArena : AcademyTrial
         var opponent = fighters[0];
         aiDecision -= dt / Tempo;
         aiDefenseDelay = Mathf.Max(0, aiDefenseDelay - dt);
-        aiRuneDelay -= dt / Tempo;
         Vector2 to = opponent.Position - f.Position;
         float distance = to.magnitude;
         Vector2 toward = Direction(f.Position, opponent.Position, f.Aim);
@@ -465,7 +448,6 @@ public sealed class MagicArena : AcademyTrial
                 aiDefenseDelay = 0.75f * Tempo;
             }
             else c.Guard = soonest < 0.25f / Tempo && f.GuardEnergy > 8;
-            aiRunes = "";
             aiChargeGoal = 0;
             aiDecision = Mathf.Max(aiDecision, 0.3f);
             return c;
@@ -476,20 +458,6 @@ public sealed class MagicArena : AcademyTrial
             c.SecondaryReleased = !c.SecondaryHeld;
             return c;
         }
-        if (aiRunes.Length > 0)
-        {
-            if (aiRuneDelay <= 0)
-            {
-                if (aiRuneIndex < aiRunes.Length)
-                {
-                    char rune = aiRunes[aiRuneIndex++];
-                    c.Fire = rune == 'F'; c.Ice = rune == 'I'; c.Arcane = rune == 'A';
-                    aiRuneDelay = 0.15f;
-                }
-                else { c.Primary = true; aiRunes = ""; aiDecision = UnityEngine.Random.Range(0.5f, 0.95f); }
-            }
-            return c;
-        }
         if (aiDecision <= 0 && f.Pending == null && f.Recovery <= 0 && f.DashTime <= 0 && f.Stun <= 0)
         {
             aiDecision = UnityEngine.Random.Range(0.58f, 1.05f);
@@ -497,16 +465,7 @@ public sealed class MagicArena : AcademyTrial
             aiAimError = UnityEngine.Random.Range(-spread, spread) * Tempo;
             c.Aim = Rotate(toward, aiAimError);
             float choice = UnityEngine.Random.value;
-            string combo = f.Health < MaximumHealth * 0.45f && f.Barrier <= 0 && Ready(f, "IceShield") ? "IIF"
-                : Ready(f, "ArcaneStrike") && distance > 340 ? "FIA" : Ready(f, "FireBurst") ? "FFF" : "";
-            if (choice < 0.38f / Tempo && combo.Length > 0)
-            {
-                aiRunes = combo;
-                aiRuneIndex = 0;
-                aiRuneDelay = 0;
-                f.Runes = "";
-            }
-            else if (choice < 0.68f && Ready(f, "ChargedFireball"))
+            if (choice < 0.34f && Ready(f, "ChargedFireball"))
             {
                 c.SecondaryPressed = c.SecondaryHeld = true;
                 aiChargeGoal = UnityEngine.Random.Range(0.55f, 0.95f) * Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime);
@@ -519,10 +478,6 @@ public sealed class MagicArena : AcademyTrial
     private void ApplyControls(Fighter f, Controls c)
     {
         if (c.Aim.sqrMagnitude > 0.01f) f.Aim = c.Aim.normalized;
-        if (f.Runes.Length > 0 && elapsed - f.RuneTime > 1) f.Runes = "";
-        if (c.Fire) AddRune(f, 'F');
-        if (c.Ice) AddRune(f, 'I');
-        if (c.Arcane) AddRune(f, 'A');
         bool canGuard = c.Guard && f.DashTime <= 0 && f.Stun <= 0 && f.GuardLock <= 0 && f.GuardEnergy > 0;
         if (canGuard && !f.Guarding)
         {
@@ -546,20 +501,8 @@ public sealed class MagicArena : AcademyTrial
             if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("dash", 0.95f + UnityEngine.Random.value * 0.15f, 0.8f);
         }
         if (f.Guarding || f.DashTime > 0 || f.Stun > 0) return;
-        if (c.Primary)
-        {
-            if (f.Runes.Length > 0)
-            {
-                SpellDefinition combo = FindCombo(f.Runes);
-                if (f.Runes.Length == 3 && combo != null)
-                {
-                    if (StartCast(f, combo, 0)) f.Runes = "";
-                }
-                else Notice(f, f.Runes.Length < 3 ? "Сначала введите три руны" : "Неизвестная комбинация рун", AcademyUi.Gold);
-            }
-            else if (!f.Charging) StartCast(f, spells["Fireball"], 0);
-        }
-        if (c.SecondaryPressed && !f.Charging && f.Runes.Length == 0 && f.Pending == null && f.Recovery <= 0 && Ready(f, "ChargedFireball"))
+        if (c.Primary && !f.Charging) StartCast(f, spells["Fireball"], 0);
+        if (c.SecondaryPressed && !f.Charging && f.Pending == null && f.Recovery <= 0 && Ready(f, "ChargedFireball"))
         {
             f.Charging = true;
             f.Charge = 0;
@@ -570,22 +513,6 @@ public sealed class MagicArena : AcademyTrial
             f.Charging = false;
             StartCast(f, spells["ChargedFireball"], charge);
         }
-    }
-
-    private void AddRune(Fighter f, char rune)
-    {
-        if (f.Runes.Length == 3) f.Runes = f.Runes.Substring(1);
-        f.Runes += rune;
-        f.RuneTime = elapsed;
-        f.Charging = false;
-        f.NoticeTime = 0;
-    }
-
-    private SpellDefinition FindCombo(string sequence)
-    {
-        foreach (string key in SpellDefinition.DefaultKeys)
-            if (spells[key].RuneSequence == sequence) return spells[key];
-        return null;
     }
 
     private static bool Ready(Fighter f, string key)
@@ -630,7 +557,6 @@ public sealed class MagicArena : AcademyTrial
         f.BarrierTime = Down(f.BarrierTime, dt);
         if (f.BarrierTime <= 0) f.Barrier = 0;
         foreach (string key in spells.Keys) f.Cooldowns[key] = Down(f.Cooldowns[key], dt);
-        if (f.Runes.Length > 0 && elapsed - f.RuneTime > 1) f.Runes = "";
         if (f.Guarding)
         {
             f.GuardAge += dt;
@@ -670,7 +596,6 @@ public sealed class MagicArena : AcademyTrial
         f.Pending = null;
         f.Recovery = Mathf.Max(0.05f, spell.Recovery);
         f.Casts++;
-        if (!string.IsNullOrEmpty(spell.RuneSequence)) f.Combos++;
         if (spell.Kind == ArenaSpellKind.Barrier)
         {
             f.Barrier = Mathf.Max(1, spell.BarrierCapacity);
@@ -693,15 +618,29 @@ public sealed class MagicArena : AcademyTrial
         if (shots.Count >= 96) return;
         float radius = Mathf.Clamp(spell.Radius, 2, 100) * Mathf.Lerp(1, 1.25f, charge);
         Vector2 position = f.Position + direction * (BodyRadius + radius + 5);
+        int element = f.Index == 0 ? Element : 0;
+        string prefix = ElementArt(element);
+        Color tint = ElementColor(element);
         var view = AcademyUi.Rect(projectileLayer, spell.Key + " projectile", position, Vector2.one * radius * 2);
-        AcademyUi.Ring(view, Vector2.zero, radius * 3, new Color(1, 0.93f, 0.75f, 0.75f));
-        Image(view, "Spell aura", Vector2.zero, Vector2.one * radius * 6, spell.Color, AcademyUi.Halo);
-        var core = Circle(view, "Visible hit radius", Vector2.zero, radius * 2, spell.Color);
-        var art = Image(view, "Animated spell", Vector2.zero, Vector2.one * radius * 6, Color.white, Sprite(spell.FxPrefix + "_1"));
+        Image(view, "Spell aura", Vector2.zero, Vector2.one * radius * 6, tint, AcademyUi.Halo);
+        var core = Circle(view, "Visible hit radius", Vector2.zero, radius * 2, tint);
+        var art = Image(view, "Animated spell", Vector2.zero, Vector2.one * radius * 6, Color.white, Sprite(prefix + "_1"));
         art.preserveAspect = true;
+        if (element == 2)
+        {
+            // Local to the sprite, so the flash turns with reflected shots.
+            Vector2[] points = { new(-1.35f, 0), new(-0.2f, 0.36f), new(-0.38f, -0.22f), new(1.7f, 0.12f) };
+            for (int i = 1; i < points.Length; i++)
+            {
+                Vector2 d = points[i] - points[i-1];
+                var arc = Image(art.transform, "Lightning", (points[i] + points[i-1]) * (radius * 0.5f),
+                    new Vector2(radius * d.magnitude + 1, 2.5f), Color.white);
+                arc.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            }
+        }
         shots.Add(new Shot
         {
-            Owner = f.Index, Spell = spell, Position = position, Direction = direction.normalized,
+            Owner = f.Index, Prefix = prefix, Tint = tint, Impact = element == 0 ? "glitter" : prefix, Spell = spell, Position = position, Direction = direction.normalized,
             Damage = Mathf.Max(0, spell.Damage) * Mathf.Lerp(1, Mathf.Max(1, spell.ChargedDamageMultiplier), charge),
             Speed = Mathf.Max(1, spell.Speed) * Mathf.Lerp(1, 1.15f, charge), Radius = radius,
             Life = Mathf.Max(0.05f, spell.Lifetime), View = view, Art = art, Core = core
@@ -775,7 +714,7 @@ public sealed class MagicArena : AcademyTrial
             if (coverHit)
             {
                 next = Vector2.Lerp(shot.Position, next, nearest);
-                Impact(next, shot.Spell.ImpactFxPrefix, shot.Spell.Color, 60, 0.24f);
+                Impact(next, shot.Impact, shot.Tint, 60, 0.24f);
                 remove = true;
             }
             shot.Position = next;
@@ -789,8 +728,8 @@ public sealed class MagicArena : AcademyTrial
             }
             shot.View.anchoredPosition = shot.Position;
             shot.Art.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(shot.Direction.y, shot.Direction.x) * Mathf.Rad2Deg + 180);
-            shot.Art.sprite = Sprite(shot.Spell.FxPrefix + "_" + (1 + (int)(shot.Age * 14) % Mathf.Clamp(shot.Spell.FrameCount, 1, 16))) ?? UiKit.Circle;
-            shot.Core.color = Color.Lerp(shot.Spell.Color, Color.white, 0.2f + 0.12f * Mathf.Sin(shot.Age * 24));
+            shot.Art.sprite = Sprite(shot.Prefix + "_" + (1 + (int)(shot.Age * 14) % 4)) ?? UiKit.Circle;
+            shot.Core.color = Color.Lerp(shot.Tint, Color.white, 0.2f + 0.12f * Mathf.Sin(shot.Age * 24));
         }
     }
 
@@ -849,12 +788,12 @@ public sealed class MagicArena : AcademyTrial
         var attacker = fighters[shot.Owner];
         attacker.Hits++;
         attacker.DamageDealt += damage;
-        Impact(target.Position, shot.Spell.ImpactFxPrefix, shot.Spell.Color, 105, 0.34f);
+        Impact(target.Position, shot.Impact, shot.Tint, 105, 0.34f);
         if (AetheriaAudio.Instance != null)
             AetheriaAudio.Instance.PlaySfx(damage >= MaximumHealth * 0.14f ? "hit" : "bump",
                 0.9f + UnityEngine.Random.value * 0.2f, Mathf.Clamp01(0.55f + damage / 90f));
-        FloatingText(target.Position + new Vector2(0, 72), "-" + Mathf.CeilToInt(damage), shot.Spell.Color);
-        Notice(target, "ПОПАДАНИЕ", shot.Spell.Color);
+        FloatingText(target.Position + new Vector2(0, 72), "-" + Mathf.CeilToInt(damage), shot.Tint);
+        Notice(target, "ПОПАДАНИЕ", shot.Tint);
         return true;
     }
 
@@ -872,7 +811,7 @@ public sealed class MagicArena : AcademyTrial
     {
         f.Notice = text;
         f.NoticeTime = 0.9f;
-        if (f.RuneLabel != null) f.RuneLabel.color = color;
+        if (f.StatusLabel != null) f.StatusLabel.color = color;
     }
 
     private void Impact(Vector2 position, string prefix, Color color, float size, float duration)
@@ -936,8 +875,6 @@ public sealed class MagicArena : AcademyTrial
                 f.Wake.rectTransform.localRotation = Quaternion.FromToRotation(Vector3.left, f.DashDirection);
                 f.Wake.color = new Color(1, 1, 1, Mathf.Clamp01(f.DashTime * 9));
             }
-            f.AimMarker.rectTransform.anchoredPosition = f.Aim * (f.Pending != null ? 62f : 46f);
-            f.Ground.color = f.Index == 0 ? new Color(0.32f, 0.88f, 1, 0.5f) : new Color(1, 0.48f, 0.55f, 0.5f);
             f.Body.sprite = BodySprite(f);
             f.Body.rectTransform.localScale = new Vector3((f.Index == 0 ? f.Aim.x < 0 : f.Aim.x > 0) ? -1 : 1, 1, 1);
             f.Body.rectTransform.anchoredPosition = new Vector2(f.HitTime > 0 ? Mathf.Sin(f.HitTime * 100) * 5 : 0, 36 + (f.Velocity.sqrMagnitude > 100 && f.DashTime <= 0 ? Mathf.Sin(elapsed * 18) * 3 : 0));
@@ -948,15 +885,6 @@ public sealed class MagicArena : AcademyTrial
             f.Shield.color = f.ParryReady && f.GuardAge <= 0.16f ? new Color(1, 0.85f, 0.35f, 0.78f) : new Color(0.35f, 0.85f, 1, 0.45f);
             f.BarrierImage.gameObject.SetActive(f.Barrier > 0);
             f.BarrierImage.color = new Color(0.3f, 0.85f, 1, 0.15f + 0.08f * Mathf.Sin(elapsed * 8));
-            f.Telegraph.gameObject.SetActive(f.Pending != null);
-            if (f.Pending != null)
-            {
-                f.Telegraph.rectTransform.anchoredPosition = f.CastAim * 37;
-                f.Telegraph.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(f.CastAim.y, f.CastAim.x) * Mathf.Rad2Deg);
-                Color warning = f.Pending.Color;
-                warning.a = Mathf.Lerp(0.3f, 0.9f, 1 - f.Windup / f.WindupTotal);
-                f.Telegraph.color = warning;
-            }
             f.ChargeFill.transform.parent.gameObject.SetActive(f.Charging);
             AcademyUi.Fill(f.ChargeFill, f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime));
             AcademyUi.Fill(f.HealthFill, f.Health / Mathf.Max(1, MaximumHealth));
@@ -964,14 +892,9 @@ public sealed class MagicArena : AcademyTrial
             AcademyUi.Fill(f.DashFill, 1 - f.DashCooldown / DodgeCooldown);
             string name = f.Index == 0 ? "Игрок" : Rank(Difficulty);
             f.HealthLabel.text = name + "     " + Mathf.CeilToInt(f.Health) + " / " + Mathf.CeilToInt(MaximumHealth);
-            if (f.Runes.Length > 0)
-            {
-                f.RuneLabel.text = "Руны  " + f.Runes + new string('·', 3 - f.Runes.Length) + "   " + Mathf.Max(0, 1 - elapsed + f.RuneTime).ToString("0.0") + " с";
-                f.RuneLabel.color = AcademyUi.Gold;
-            }
-            else if (f.NoticeTime > 0) f.RuneLabel.text = f.Notice;
-            else if (f.Charging) f.RuneLabel.text = "Заряд " + Mathf.RoundToInt(100 * f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime)) + "%";
-            else f.RuneLabel.text = f.Barrier > 0 ? "Щит " + Mathf.CeilToInt(f.Barrier) : "";
+            if (f.NoticeTime > 0) f.StatusLabel.text = f.Notice;
+            else if (f.Charging) f.StatusLabel.text = "Заряд " + Mathf.RoundToInt(100 * f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime)) + "%";
+            else f.StatusLabel.text = f.DashCooldown > 0 ? "Рывок через " + Mathf.CeilToInt(f.DashCooldown) + " с" : "";
         }
     }
 
@@ -999,19 +922,10 @@ public sealed class MagicArena : AcademyTrial
         bool draw = Mathf.Abs(difference) < 0.5f;
         bool success = !draw && difference > 0;
         string title = draw ? "Ничья" : success ? "Победа" : "Поражение";
-        string reason = elapsed >= Mathf.Max(1, RoundSeconds) ? "Время вышло — решает запас здоровья" : "Нокаут";
-        var stats = new StringBuilder();
-        stats.Append(reason).Append(" · ").Append(elapsed.ToString("0.0")).Append(" с\n");
-        foreach (var f in fighters)
-        {
-            stats.Append(f.Index == 0 ? "Игрок" : Rank(Difficulty)).Append(": ОЗ ").Append(Mathf.CeilToInt(f.Health))
-                .Append(" · урон ").Append(f.DamageDealt.ToString("0.0")).Append(" · чары ").Append(f.Casts)
-                .Append(" · снаряды ").Append(f.Projectiles).Append(" · попадания ").Append(f.Hits)
-                .Append(" · комбо ").Append(f.Combos).Append(" · блоки ").Append(f.Blocks)
-                .Append(" · парирования ").Append(f.Parries).Append(" · рывки ").Append(f.Dodges).Append('\n');
-        }
+        string reason = elapsed >= Mathf.Max(1, RoundSeconds) ? "Время вышло" : "Нокаут";
+        string stats = reason + "   ·   " + Mathf.CeilToInt(elapsed) + " с";
         announcement.text = title.ToUpperInvariant();
-        Finish(success, title, stats.ToString().TrimEnd());
+        Finish(success, title, stats);
     }
 
     private static float Down(float value, float dt)

@@ -485,7 +485,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         Require(stick.width > 0f, "No on-screen stick for player " + player);
         found.Add(stick);
         labels.Add("player " + player + " stick");
-        foreach (string action in new[] { "Primary", "Secondary", "Guard", "Dodge", "RuneFire", "RuneIce", "RuneArcane" })
+        foreach (string action in new[] { "Primary", "Secondary", "Guard", "Dodge" })
         {
             Rect rect = rig.PadRect(action, player);
             Require(rect.width > 0f, "No on-screen pad for " + action + " of player " + player);
@@ -840,12 +840,11 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         Require(game.Shell.CurrentPage == "Arena options", "Arena duel selection missing");
         foreach (string duel in new[] { "mentor-0", "mentor-1", "mentor-2" })
             Require(ShellButton(game, duel, null) != null, "Arena mode is not selectable: " + duel);
+        yield return Press(game, "element-2", null, "Lightning");
         yield return Press(game, "mentor-1", null, "Mentor duel");
-        Require(game.Shell.CurrentPage == "Brief", "Arena briefing missing");
-        yield return Press(game, "brief-start", null, "Arena briefing start");
         yield return null;
         yield return null;
-        Require(game.ActiveTrial is MagicArena && game.ActiveTrial.Running, "The briefing never launched the arena");
+        Require(game.ActiveTrial is MagicArena duelTrial && duelTrial.Running && duelTrial.Element == 2 && duelTrial.Difficulty == 1, "Difficulty did not start the duel");
         game.OpenTrials();
         yield return null;
         yield return null;
@@ -1102,7 +1101,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         Require(game.Shell.CurrentPage == "Results", "Brewing results screen missing");
         Require(!Shown(reward), "A reward appeared for a brewing run that failed");
         var continueButton = ShellButton(game, "result-next", null);
-        Require(continueButton != null && (continueButton.text ?? "").Contains("рецепт"), "Alchemy results cannot move to the next recipe");
+        Require(continueButton == null && ShellButton(game, "result-retry", null) != null, "Unexpected brewing actions");
         game.MainMenu();
         yield return null;
 
@@ -1169,7 +1168,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         game.MainMenu();
         yield return null;
         game.Shell.SetResultTarget(0, 0);
-        game.Shell.ShowResult(new TrialResult(true, "Рецепт сварен", "Точность 96% · комбо 42 · очки 812 400"));
+        game.Shell.ShowResult(new TrialResult(true, "Рецепт сварен", "S    ·    96%"));
         yield return new WaitForSecondsRealtime(0.6f);
         yield return Shot(System.IO.Path.Combine(folder, "result.png"));
         game.MainMenu();

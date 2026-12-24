@@ -62,9 +62,7 @@ public sealed class AgilityRun
     public int CheckpointsReached { get; private set; }
     public int CheckpointTotal { get; private set; }
     public Vector2 CheckpointPosition => new Vector2(pads[CheckpointPlatform].X + pads[CheckpointPlatform].W * 0.5f, pads[CheckpointPlatform].Y);
-    public string Stats => "Время: " + Elapsed.ToString("0.0") + " с · предметы: " + Collected + "/" + Total
-        + " · прыжки: " + Jumps + " (двойные: " + DoubleJumps + ") · возвраты: " + Restarts
-        + " · точки: " + CheckpointsReached + "/" + CheckpointTotal;
+    public string Stats => Elapsed.ToString("0.0") + " с    ·    Кристаллы " + Collected + "/" + Total;
 
     private Pad[] pads = Course(0);
     private readonly Pad[] far =
@@ -123,6 +121,19 @@ public sealed class AgilityRun
         if (picture == null) return;
         Level = Mathf.Clamp(level, 0, 9);
         pads = Course(Level);
+        // Keep the checkpoint order and the full landing area at the finish.
+        float extra = 0f;
+        for (int i = 1; i < pads.Length; i++)
+        {
+            float gap = pads[i].X - pads[i - 1].X + extra;
+            extra += Mathf.Min(Mathf.Max(0f, 9.6f - gap), 0.45f + Level * 0.11f + (i % 3 == 0 ? 0.65f : 0f));
+            pads[i].X += extra;
+            if (pads[i].Goal) continue;
+            float trim = Mathf.Min(pads[i].W - 1.94f, 0.36f + Level * 0.06f);
+            pads[i].X += trim * 0.5f;
+            pads[i].W -= trim;
+            if (Level >= 3 && i % 2 == 1) pads[i].Y += 0.18f + Level * 0.035f;
+        }
         Title = CourseName(Level);
         if (root == null) Build(picture);
         else if (root.parent != picture) root.SetParent(picture, false);
@@ -139,7 +150,7 @@ public sealed class AgilityRun
         {
             checkpoints[i] = i % stride == 0;
             if (checkpoints[i]) CheckpointTotal++;
-            hazards[i] = !checkpoints[i] && (i == 1 || i % 3 == (Level % 2 == 0 ? 1 : 2));
+            hazards[i] = !checkpoints[i] && (Level >= 4 || i == 1 || i % 3 == (Level % 2 == 0 ? 1 : 2));
         }
         checkpoints[0] = true;
         lit[0] = true;

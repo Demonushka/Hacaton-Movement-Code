@@ -50,18 +50,12 @@ public sealed class AetherInput : IDisposable
         Button(gameplay, "Jump", "space", null, "<Gamepad>/buttonSouth");
         Button(gameplay, "Guard", "leftCtrl", null, "<Gamepad>/leftShoulder");
         Button(gameplay, "Dodge", "leftShift", null, "<Gamepad>/buttonEast");
-        Button(gameplay, "RuneFire", "q", null, "<Gamepad>/buttonWest");
-        Button(gameplay, "RuneIce", "e", null, "<Gamepad>/buttonNorth");
-        Button(gameplay, "RuneArcane", "r", null, "<Gamepad>/rightShoulder");
         Button(gameplay, "Pause", "escape", null, "<Gamepad>/start");
         Button(second, "Pause", "escape", null, "<Gamepad>/start");
         Button(second, "Primary", "numpad0", null, "<Gamepad>/rightTrigger");
         Button(second, "Secondary", "numpadDecimal", null, "<Gamepad>/leftTrigger");
         Button(second, "Guard", "rightCtrl", null, "<Gamepad>/leftShoulder");
         Button(second, "Dodge", "rightShift", null, "<Gamepad>/buttonEast");
-        Button(second, "RuneFire", "numpad1", null, "<Gamepad>/buttonWest");
-        Button(second, "RuneIce", "numpad2", null, "<Gamepad>/buttonNorth");
-        Button(second, "RuneArcane", "numpad3", null, "<Gamepad>/rightShoulder");
         foreach (var action in gameplay.actions)
         {
             string path = PlayerPrefs.GetString("aetheria_key_" + action.name, "");
