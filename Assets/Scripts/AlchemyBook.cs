@@ -59,7 +59,6 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private Button next;
 
-	private Button close;
 
 	private TMP_Text recipeText;
 
@@ -67,7 +66,6 @@ public sealed class AlchemyBook : MonoBehaviour
 
 	private readonly TMP_Text[] captionLines = new TMP_Text[4];
 
-	private float iconAspect = 0.83f;
 
 	private bool available;
 
@@ -189,7 +187,6 @@ public sealed class AlchemyBook : MonoBehaviour
 		HideTurn();
 		previous = null;
 		next = null;
-		close = null;
 		BuildReader();
 		recipeText = UiKit.Label((Transform)(object)book, "", 18, (TextAnchor)0, new Color(0.98f, 0.93f, 0.82f, 0.96f));
 		if (recipeText != null)
@@ -676,7 +673,6 @@ public sealed class AlchemyBook : MonoBehaviour
 		rect.anchoredPosition = new Vector2(IconX, 16f);
 		rect.sizeDelta = new Vector2(IconSize, IconSize);
 		rect.localScale = Vector3.one;
-		iconAspect = 1f;
 		iconPlate = button.GetComponent<Image>();
 		UiKit.EmphasizeCircle(button);
 		button.gameObject.AddComponent<BookIconPress>();

@@ -267,7 +267,7 @@ public sealed class AcademyShell : MonoBehaviour
         Wire(root.Q<Button>("exit"), () => OnExit?.Invoke());
         Wire(root.Q<Button>("court-back"), () => Show("menu"));
         Wire(root.Q<Button>("court-help"), () => Show("help"));
-        Wire(root.Q<Button>("help-back"), () => Show("court"));
+        Wire(root.Q<Button>("help-back"), () => GoBack());
         Wire(root.Q<Button>("settings-back"), () => Show("menu"));
         Wire(root.Q<Button>("brief-start"), () => OnStart?.Invoke(briefMode, briefVariant));
         Wire(root.Q<Button>("brief-back"), () => GoBack());
@@ -1195,6 +1195,11 @@ public sealed class AcademyShell : MonoBehaviour
 
     public void HidePause()
     {
+        if (page == "pause" && trialRoot != null)
+        {
+            page = "trial";
+            CurrentPage = trialRoot.name;
+        }
         SetTouchBlocked(false);
         if (trialRoot != null) trialRoot.GetComponent<CanvasGroup>().interactable = true;
         if (pauseVeil != null)
@@ -1457,11 +1462,11 @@ public sealed class AcademyShell : MonoBehaviour
             case "court": Show("menu"); return true;
             case "alchemy":
             case "arena":
-            case "agility": Show("court"); return true;
+            case "agility":
+            case "help": Show("court"); return true;
             case "brief": Show(handbookReturn); return true;
             case "settings":
-            case "support":
-            case "help": Show("menu"); return true;
+            case "support": Show("menu"); return true;
             case "handbook": Show(handbookReturn); return true;
             case "vault": Show("alchemy"); return true;
             case "result": Show(ModeScreen(resultMode)); return true;

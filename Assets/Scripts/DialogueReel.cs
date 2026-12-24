@@ -576,7 +576,7 @@ public sealed class DialogueReel
 
 public sealed class DialogueReelDriver : MonoBehaviour
 {
-	public DialogueReel Reel;
+	[System.NonSerialized] public DialogueReel Reel;
 
 	private void Update()
 	{

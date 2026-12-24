@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -45,8 +46,8 @@ public static class BuildScript
         Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
         EditorUserBuildSettings.buildAppBundle = false;
         EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
-        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.Tritropy.TriTropy");
-        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.Tritropy.TriTropy");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;

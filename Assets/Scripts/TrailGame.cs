@@ -78,6 +78,8 @@ public sealed class TrailGame : MonoBehaviour
 
     private void StopTrial()
     {
+        // Retry and menu navigation can bypass Resume while the music is paused.
+        if (paused) Audio.SetPaused(false);
         paused = false;
         if (ActiveTrial != null)
         {

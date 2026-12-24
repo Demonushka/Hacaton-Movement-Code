@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -830,6 +830,13 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         foreach (string caption in new[] { "Начать варку", "Выйти на арену", "Выбрать курс" })
             Require(ShellButton(game, null, caption) != null, "Mode card without an actionable button: " + caption);
 
+        yield return Press(game, "court-help", null, "Trial controls");
+        Require(game.Shell.GoBack() && game.Shell.CurrentPage == "Trial selection", "Back from controls skipped trial selection");
+        yield return null;
+        yield return Press(game, "court-help", null, "Reopen trial controls");
+        yield return Press(game, "help-back", null, "Back from controls");
+        Require(game.Shell.CurrentPage == "Trial selection", "Help back button skipped trial selection");
+
         int difficultyCount;
         int playable = PlayableVariants(out difficultyCount);
         Require(playable >= 6, "The alchemy book has too few recipes backed by real charts");
@@ -1069,11 +1076,13 @@ public sealed class AcademyPlayChecks : MonoBehaviour
                 yield return null;
                 yield return null;
                 Require(game.ActiveTrial != null && game.ActiveTrial.Running, "Trial did not start: " + mode + "/" + variant);
+                string trialPage = game.Shell.CurrentPage;
                 game.Pause();
                 Require(game.ActiveTrial.Paused, "Pause failed");
                 yield return null;
                 game.Resume();
-                Require(!game.ActiveTrial.Paused, "Resume failed");
+                Require(!game.ActiveTrial.Paused && !game.Audio.Paused, "Resume failed");
+                Require(game.Shell.CurrentPage == trialPage, "Resume did not restore " + trialPage);
                 yield return null;
                 game.MainMenu();
                 yield return null;
@@ -1111,6 +1120,23 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         InputSystem.RemoveDevice(pad);
         game.MainMenu();
         yield return null;
+
+        game.StartTrial(1, 0);
+        yield return new WaitForSecondsRealtime(1.5f);
+        Require(game.Audio.ActiveMusic.isPlaying, "Arena music did not start");
+        game.Pause();
+        yield return null;
+        yield return Press(game, null, "Начать заново", "Retry from pause");
+        yield return new WaitForSecondsRealtime(1.5f);
+        Require(game.ActiveTrial is MagicArena && game.ActiveTrial.Running &&
+            !game.Audio.Paused && game.Audio.ActiveMusic.isPlaying, "Music stayed paused after retry");
+        game.Pause();
+        yield return null;
+        yield return Press(game, null, "Главное меню", "Exit from pause");
+        yield return new WaitForSecondsRealtime(1.5f);
+        Require(game.Shell.CurrentPage == "Main menu" && game.Audio.ContextId == TrailGame.MenuContext &&
+            !game.Audio.Paused && game.Audio.ActiveMusic.isPlaying, "Menu music stayed paused after exit");
+        Debug.Log("Aetheria: retry and return to menu from pause kept music playing.");
 
         var reward = game.Shell.Root.Q<VisualElement>("reward-root");
         Require(reward != null, "The reward layer is missing from AlchemyResult.uxml");
