@@ -1484,7 +1484,7 @@
     background-image: url("../Art/orn_action.png"); color: #291629; background-color: transparent;
     border-width: 0; -unity-background-image-tint-color: white;
 }
-.screen .shell-button-primary:hover, .screen .shell-button-primary:focus, .screen .recipe-start:hover { color: #381729; }
+.screen .shell-button-primary:hover, .screen .shell-button-primary:focus, .screen .recipe-start:hover, .screen .recipe-start:focus { color: #381729; }
 .screen .shell-button:active, .screen .chip:active, .screen .handbook-tab:active, .screen #menu-card .shell-button:active {
     scale: 0.965 0.965; -unity-background-image-tint-color: #cfbcd6;
 }
@@ -1524,3 +1524,19 @@
 .screen .setting-slider .unity-base-slider__dragger-border { background-color: transparent; border-width: 0; }
 #result-root .result-actions .shell-button { min-height: 76px; }
 #arena-root .duel-options .shell-button { background-image: url("../Art/orn_choice.png"); }
+
+/* Icon and caption share the native button hit area. */
+.screen .academy-icon {
+    width: 31px; height: 31px; flex-shrink: 0; margin: 0 11px 0 0;
+    transition-property: scale; transition-duration: 0.14s;
+}
+#menu-card .academy-icon { width: 43px; height: 43px; margin-right: 17px; }
+#new-game .academy-icon { width: 51px; height: 51px; }
+.mode-card .academy-icon { width: 36px; height: 36px; }
+.chip .academy-icon, .handbook-tab .academy-icon { width: 25px; height: 25px; margin-right: 7px; }
+.recipe-levels .chip .academy-icon { width: 19px; height: 19px; margin-right: 4px; }
+.screen .recipe-levels .chip { padding: 2px 9px; }
+.screen .recipe-start .academy-icon { width: 24px; height: 24px; margin-right: 6px; }
+.screen .handbook-tab { padding-left: 15px; padding-right: 15px; }
+.screen .shell-button:hover .academy-icon, .screen .chip:hover .academy-icon { scale: 1.1 1.1; }
+.screen .shell-button:active .academy-icon { scale: 0.92 0.92; }

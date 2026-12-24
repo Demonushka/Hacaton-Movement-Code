@@ -1,3 +1,4 @@
+using Emblem = AcademyUi.Emblem;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -501,6 +502,7 @@ public sealed class AcademyShell : MonoBehaviour
                     chip.text = "Нажмите клавишу · Esc — отмена";
                     input.Rebind(action, () => chip.text = caption + " — " + input.Binding(action));
                 };
+                Decorate(chip, Emblem.Keys);
                 Hover(chip);
                 keys.Add(chip);
             }
@@ -602,6 +604,7 @@ public sealed class AcademyShell : MonoBehaviour
                 Click();
                 ShowHandbookPage(section);
             };
+            Decorate(tab, ActionIcon(tab));
             Hover(tab);
             handbookTabs[i] = tab;
             tabs.Add(tab);
@@ -749,6 +752,7 @@ public sealed class AcademyShell : MonoBehaviour
             Click();
             clicked?.Invoke();
         };
+        Decorate(button, ActionIcon(button));
         Hover(button);
         parent.Add(button);
         return button;
@@ -763,6 +767,7 @@ public sealed class AcademyShell : MonoBehaviour
             Click();
             clicked?.Invoke();
         };
+        Decorate(chip, parent.ClassListContains("level-grid") ? Emblem.Flag : Emblem.Gem);
         Hover(chip);
         parent.Add(chip);
     }
@@ -783,6 +788,51 @@ public sealed class AcademyShell : MonoBehaviour
         return row;
     }
 
+    private static void Decorate(Button button, Emblem emblem)
+    {
+        button.iconImage = Background.FromSprite(AcademyUi.Icon(emblem));
+        var icon = button.Q<VisualElement>(className: Button.imageUSSClassName);
+        if (icon == null) return;
+        icon.pickingMode = PickingMode.Ignore;
+        icon.AddToClassList("academy-icon");
+    }
+
+    private static Emblem ActionIcon(Button button)
+    {
+        switch (button.name)
+        {
+            case "new-game": case "brief-start": return Emblem.Play;
+            case "settings": return Emblem.Settings;
+            case "help": return Emblem.Book;
+            case "support": return Emblem.Letter;
+            case "exit": return Emblem.Exit;
+            case "court-help": return Emblem.Keys;
+            case "result-retry": return Emblem.Retry;
+            case "result-next": case "reward-continue": return Emblem.Next;
+            case "result-back": return Emblem.Home;
+        }
+        switch (button.text)
+        {
+            case "Начать варку": case "Алхимия": return Emblem.Potion;
+            case "Выйти на арену": case "Арена": return Emblem.Swords;
+            case "Выбрать курс": case "Ловкость": return Emblem.Wing;
+            case "Хранилище зелий": return Emblem.Chest;
+            case "Дуэль с наставником": return Emblem.Shield;
+            case "Локальный PvP": return Emblem.Pair;
+            case "Справочник": case "Информация о режиме": case "Как играть": return Emblem.Book;
+            case "Звук включён": return Emblem.Sound;
+            case "Звук выключен": return Emblem.Muted;
+            case "Проверить эффект": return Emblem.Wand;
+            case "Начать": case "Продолжить": return Emblem.Play;
+            case "Кнопки": return Emblem.Keys;
+            case "Не получается": return Emblem.Help;
+            case "Закрыть": return Emblem.Close;
+            case "Сбросить клавиши": case "Начать заново": return Emblem.Retry;
+            case "Главное меню": return Emblem.Home;
+        }
+        return button.text.StartsWith("Экранные кнопки") ? Emblem.Touch : Emblem.Back;
+    }
+
     private void Hover(VisualElement element)
     {
         element.RegisterCallback<PointerEnterEvent>(_ =>
@@ -799,6 +849,7 @@ public sealed class AcademyShell : MonoBehaviour
     private static void Wire(Button button, Action action, string extra = "")
     {
         if (button == null) return;
+        Decorate(button, ActionIcon(button));
         if (extra.Length > 0)
             foreach (var part in extra.Split(' '))
                 button.AddToClassList(part);

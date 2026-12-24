@@ -54,6 +54,22 @@ public static class AcademyUi
         return text;
     }
 
+    // Row-major order in the 5 x 5 academy_icons sheet.
+    public enum Emblem
+    {
+        Play, Settings, Book, Letter, Exit,
+        Back, Next, Potion, Swords, Wing,
+        Home, Retry, Keys, Sound, Muted,
+        Wand, Touch, Flag, Pause, Shield,
+        Pair, Close, Chest, Help, Gem
+    }
+
+    public static Sprite Icon(Emblem emblem)
+    {
+        int i = (int)emblem;
+        return Illustration("academy_icons", i % 5 * 128, i / 5 * 128, 128, 128);
+    }
+
     public static Button Button(Transform parent, string value, Vector2 position, Vector2 size, UnityAction clicked)
     {
         var image = Image(parent, value, position, size, Color.white, Sprite("orn_tab"));
@@ -72,7 +88,17 @@ public static class AcademyUi
             if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("click");
             clicked?.Invoke();
         });
-        Text(image.transform, value, Vector2.zero, size - new Vector2(16, 8), 25, Gold);
+        Emblem symbol = value == "Пауза" ? Emblem.Pause : value == "К маяку" ? Emblem.Flag : Emblem.Home;
+        float side = Mathf.Min(38f, size.y * 0.62f);
+        var badge = Image(image.transform, "Emblem", new Vector2(-size.x * 0.38f + side / 2, 0),
+            Vector2.one * side, Color.white, Icon(symbol));
+        badge.raycastTarget = false;
+        var caption = Text(image.transform, value, new Vector2(side / 2 + 3, 0),
+            size - new Vector2(side + 42, 8), 25, Gold);
+        caption.textWrappingMode = TextWrappingModes.NoWrap;
+        caption.enableAutoSizing = true;
+        caption.fontSizeMin = 17;
+        caption.fontSizeMax = 25;
         var outline = image.gameObject.AddComponent<Outline>();
         outline.effectColor = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
         outline.effectDistance = new Vector2(1, -1);
