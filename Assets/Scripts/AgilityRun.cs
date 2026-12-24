@@ -126,7 +126,7 @@ public sealed class AgilityRun
         for (int i = 1; i < pads.Length; i++)
         {
             float gap = pads[i].X - pads[i - 1].X + extra;
-            extra += Mathf.Min(Mathf.Max(0f, 9.6f - gap), 0.45f + Level * 0.11f + (i % 3 == 0 ? 0.65f : 0f));
+            extra += Mathf.Min(Mathf.Max(0f, 10.1f - gap), 0.72f + Level * 0.14f + (i % 3 == 0 ? 0.65f : 0f));
             pads[i].X += extra;
             if (pads[i].Goal) continue;
             float trim = Mathf.Min(pads[i].W - 1.94f, 0.36f + Level * 0.06f);
@@ -134,7 +134,28 @@ public sealed class AgilityRun
             pads[i].W -= trim;
             if (Level >= 3 && i % 2 == 1) pads[i].Y += 0.18f + Level * 0.035f;
         }
+        // The last stretch alternates high steps with long downhill jumps.
+        int last = pads.Length - 1;
+        int extension = 2 + Level / 2;
+        System.Array.Resize(ref pads, pads.Length + extension);
+        pads[last].Goal = false;
+        for (int step = 1; step <= extension; step++)
+        {
+            bool climb = (step + Level) % 2 == 1;
+            float dx = climb ? 4.8f + Level * 0.23f : 6.1f + Level * 0.43f;
+            float dy = climb ? 1.25f + Level * 0.18f : -1.1f - Level * 0.16f;
+            Pad previous = pads[last + step - 1];
+            float width = step == extension ? 2.8f : 2.4f - Level * 0.045f;
+            pads[last + step] = P(previous.X + previous.W * 0.5f + dx - width * 0.5f,
+                Mathf.Max(0.1f, previous.Y + dy), width, step == extension);
+        }
         Title = CourseName(Level);
+        if (root != null && stones.Length != pads.Length)
+        {
+            root.gameObject.SetActive(false);
+            Object.Destroy(root.gameObject);
+            root = null;
+        }
         if (root == null) Build(picture);
         else if (root.parent != picture) root.SetParent(picture, false);
         root.gameObject.SetActive(true);
@@ -509,19 +530,19 @@ public sealed class AgilityRun
         root.offsetMin = root.offsetMax = Vector2.zero;
         Sprite platform = AcademyUi.Sprite("platform");
         haze = Make(root, far.Length, platform, "Far island", new Color(0.65f, 0.63f, 0.86f, 0.34f));
-        stones = Make(root, 12, platform, "Island", Color.white);
+        stones = Make(root, pads.Length, platform, "Island", Color.white);
         foreach (var island in stones)
         {
             var shadow = island.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0.19f, 0.06f, 0.19f, 0.38f);
             shadow.effectDistance = new Vector2(0, -8);
         }
-        checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
-        checkpointLights = Make(root, 12, AetherTouch.Glyph("ring"), "Checkpoint beacon", AcademyUi.Cyan);
+        checkpointPosts = Make(root, pads.Length, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
+        checkpointLights = Make(root, pads.Length, AetherTouch.Glyph("ring"), "Checkpoint beacon", AcademyUi.Cyan);
         for (int i = 0; i < flames.Length; i++) flames[i] = AcademyUi.Sprite("fire_" + (i + 1)) ?? UiKit.Circle;
-        dangerMarks = Make(root, 12, null, "Hot edge", new Color(1f, 0.18f, 0.04f));
-        traps = Make(root, 12, flames[0], "Red edge trap", new Color(1f, 0.22f, 0.12f));
-        items = Make(root, 12, AcademyUi.Sprite("orn_crystal"), "Magic mote", AcademyUi.Gold);
+        dangerMarks = Make(root, pads.Length, null, "Hot edge", new Color(1f, 0.18f, 0.04f));
+        traps = Make(root, pads.Length, flames[0], "Red edge trap", new Color(1f, 0.22f, 0.12f));
+        items = Make(root, pads.Length, AcademyUi.Sprite("orn_crystal"), "Magic mote", AcademyUi.Gold);
         foreach (var mote in items)
         {
             var edge = mote.gameObject.AddComponent<Outline>();

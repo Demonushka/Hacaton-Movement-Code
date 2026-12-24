@@ -15,588 +15,868 @@ MonoBehaviour:
   Id: moonwell_reverie
   Title: "\u041B\u0443\u043D\u043D\u044B\u0439 \u043D\u0430\u0441\u0442\u043E\u0439"
   Order: 5
-  Clip: {fileID: 8300000, guid: e25eece39276196439ec65cbdf8c120d, type: 3}
-  Bpm: 90
-  Offset: 0.35
+  Clip: {fileID: 8300000, guid: acf646f0c3b54828a5aa996d3c319788, type: 3}
+  Bpm: 100
+  Offset: 0
   Theme: {fileID: 0}
   Notes:
-  - Beat: 4
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 4.5
+  - Beat: 0.933333
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 5
-    Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 5.5
+  - Beat: 1.933333
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 6
-    Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 6.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 7
-    Lane: 0
-    DurationBeats: 0
+  - Beat: 1.933333
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 7.5
+  - Beat: 2.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 8
+  - Beat: 2.933333
+    Lane: 1
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 3.450000
     Lane: 0
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 8
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 9
-    Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 10
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 10.5
+  - Beat: 3.933333
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 4.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 5.450000
+    Lane: 0
+    DurationBeats: 1.000000
     MinimumDifficulty: 1
-  - Beat: 11
+  - Beat: 5.933333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 6.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 7.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 7.933333
+    Lane: 1
+    DurationBeats: 1.016667
+    MinimumDifficulty: 0
+  - Beat: 9.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 10.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 10.933333
+    Lane: 1
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 11.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 11.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 13.933333
+    Lane: 0
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 14.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 14.933333
+    Lane: 1
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 15.433333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 16.933333
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 11.5
+  - Beat: 17.933333
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 12
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 12
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 12.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 13
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 13.5
+  - Beat: 17.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 18.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 14
+  - Beat: 18.933333
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 19.433333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 19.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 20.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 21.933333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 21.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 22.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 22.933333
+    Lane: 1
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 23.433333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 23.933333
+    Lane: 0
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 25.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 26.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 26.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 27.433333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 27.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 29.933333
+    Lane: 1
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 30.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 31.433333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 31.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 32.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 14
+  - Beat: 33.950000
     Lane: 1
-    DurationBeats: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 15.5
-    Lane: 0
-    DurationBeats: 0
+  - Beat: 34.450000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 16
-    Lane: 0
-    DurationBeats: 0
+  - Beat: 34.933333
+    Lane: 1
+    DurationBeats: 1.516667
     MinimumDifficulty: 0
-  - Beat: 16.5
+  - Beat: 35.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 36.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 37.950000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 17
+  - Beat: 37.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 17.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 18
+  - Beat: 38.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 38.950000
+    Lane: 0
+    DurationBeats: 0.983333
     MinimumDifficulty: 0
-  - Beat: 18.5
+  - Beat: 39.433333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 39.933333
+    Lane: 1
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 41.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 42.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 42.933333
+    Lane: 1
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 43.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 43.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 45.950000
+    Lane: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 45.950000
+    Lane: 1
+    DurationBeats: 1.983333
+    MinimumDifficulty: 0
+  - Beat: 48.950000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 19
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 19.5
+  - Beat: 49.950000
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 20
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 20
-    Lane: 1
-    DurationBeats: 2
-    MinimumDifficulty: 0
-  - Beat: 20.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 21
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 21.5
+  - Beat: 49.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 50.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 22
+  - Beat: 50.933333
+    Lane: 1
+    DurationBeats: 1.016667
+    MinimumDifficulty: 0
+  - Beat: 51.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 51.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 52.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 53.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 53.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 23
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 23.5
+  - Beat: 54.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 24
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 24
+  - Beat: 54.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.983333
     MinimumDifficulty: 0
-  - Beat: 24.5
+  - Beat: 55.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 25
-    Lane: 1
-    DurationBeats: 0
+  - Beat: 56.950000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 25.5
+  - Beat: 57.950000
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 26
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 26
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 26.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 27
+  - Beat: 58.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 58.950000
+    Lane: 0
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 59.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 59.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 60.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 61.950000
+    Lane: 0
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 62.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 62.950000
+    Lane: 1
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 63.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 63.933333
+    Lane: 0
+    DurationBeats: 1.016667
+    MinimumDifficulty: 0
+  - Beat: 64.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 27.5
+  - Beat: 65.950000
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 28
-    Lane: 0
-    DurationBeats: 1
-    MinimumDifficulty: 0
-  - Beat: 28
-    Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 28.5
+  - Beat: 65.950000
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 29.5
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 66.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 30
+  - Beat: 66.950000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 67.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 67.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 69.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 69.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 70.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 70.950000
+    Lane: 1
+    DurationBeats: 1.983333
+    MinimumDifficulty: 0
+  - Beat: 71.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 71.933333
+    Lane: 0
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 74.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 74.950000
+    Lane: 1
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 75.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 76.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 77.950000
+    Lane: 1
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 78.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 78.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 79.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 79.933333
+    Lane: 1
+    DurationBeats: 1.016667
+    MinimumDifficulty: 0
+  - Beat: 81.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 81.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 82.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 82.950000
+    Lane: 1
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 83.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 83.933333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 85.450000
+    Lane: 0
+    DurationBeats: 1.000000
     MinimumDifficulty: 1
-  - Beat: 30
+  - Beat: 85.950000
     Lane: 1
-    DurationBeats: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 30.5
+  - Beat: 86.950000
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 31.5
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 87.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 32
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 32
+  - Beat: 87.933333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 1.516667
     MinimumDifficulty: 0
-  - Beat: 32.5
+  - Beat: 88.950000
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 33
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 33
+  - Beat: 90.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 90.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 2.000000
+    MinimumDifficulty: 0
+  - Beat: 91.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 91.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 93.950000
+    Lane: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 93.950000
+    Lane: 1
+    DurationBeats: 1.983333
+    MinimumDifficulty: 0
+  - Beat: 96.950000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 33.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 34
+  - Beat: 97.950000
     Lane: 0
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 34
-    Lane: 1
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 36
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 36.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 37
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 37.5
+  - Beat: 97.950000
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 38
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 38.5
-    Lane: 1
-    DurationBeats: 0
+  - Beat: 98.450000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 39
+  - Beat: 98.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 99.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 99.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 100.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 101.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 101.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 39.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 40
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 40
+  - Beat: 102.450000
     Lane: 1
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 41
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 42
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 42.5
+  - Beat: 102.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 103.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 103.933333
+    Lane: 0
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 104.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 43
+  - Beat: 105.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 106.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 106.950000
+    Lane: 0
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 107.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 107.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 108.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 109.950000
+    Lane: 0
+    DurationBeats: 0.983333
     MinimumDifficulty: 1
-  - Beat: 43.5
+  - Beat: 109.950000
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 44
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 1.500000
     MinimumDifficulty: 0
-  - Beat: 44
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 44.5
+  - Beat: 111.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 45
+  - Beat: 111.933333
+    Lane: 0
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 112.933333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 45.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 46
+  - Beat: 113.950000
     Lane: 0
-    DurationBeats: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 46
+  - Beat: 113.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 47.5
+  - Beat: 114.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 48
+  - Beat: 114.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 2.000000
     MinimumDifficulty: 0
-  - Beat: 48.5
+  - Beat: 115.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 116.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 117.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 117.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 118.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 118.950000
+    Lane: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 119.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 119.933333
+    Lane: 1
+    DurationBeats: 2.016667
+    MinimumDifficulty: 0
+  - Beat: 121.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 122.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 122.950000
+    Lane: 1
+    DurationBeats: 0.983333
+    MinimumDifficulty: 0
+  - Beat: 123.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 123.933333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 124.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 125.450000
+    Lane: 0
+    DurationBeats: 1.000000
     MinimumDifficulty: 1
-  - Beat: 49
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 49.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 50
+  - Beat: 125.933333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 1.016667
     MinimumDifficulty: 0
-  - Beat: 50.5
+  - Beat: 126.950000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 2.000000
+    MinimumDifficulty: 0
+  - Beat: 127.450000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 127.933333
+    Lane: 1
+    DurationBeats: 1.016667
+    MinimumDifficulty: 0
+  - Beat: 129.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 129.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 130.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 130.950000
+    Lane: 1
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 131.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 131.933333
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 133.950000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 133.950000
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 51
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 51.5
+  - Beat: 134.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 52
+  - Beat: 134.933333
+    Lane: 1
+    DurationBeats: 1.516667
+    MinimumDifficulty: 0
+  - Beat: 135.450000
     Lane: 0
-    DurationBeats: 2
-    MinimumDifficulty: 0
-  - Beat: 52
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 52.5
-    Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 53
-    Lane: 1
-    DurationBeats: 0
+  - Beat: 136.950000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 53.5
+  - Beat: 137.950000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 138.450000
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 54
+  - Beat: 138.950000
+    Lane: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 139.450000
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 139.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 140.950000
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 141.950000
+    Lane: 0
+    DurationBeats: 1.500000
+    MinimumDifficulty: 0
+  - Beat: 141.950000
+    Lane: 1
+    DurationBeats: 2.000000
+    MinimumDifficulty: 0
+  - Beat: 144.933333
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 55
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 55.5
+  - Beat: 145.933333
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 56
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 56
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 56.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 57
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 57.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 58
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 58
+  - Beat: 145.933333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 0
-  - Beat: 58.5
+  - Beat: 146.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 59
+  - Beat: 146.933333
+    Lane: 0
+    DurationBeats: 2.000000
+    MinimumDifficulty: 0
+  - Beat: 147.433333
     Lane: 1
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 147.933333
+    Lane: 1
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 149.933333
+    Lane: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 59.5
+  - Beat: 149.933333
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 60
+    DurationBeats: 0.000000
+    MinimumDifficulty: 0
+  - Beat: 150.450000
     Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 150.933333
+    Lane: 1
+    DurationBeats: 1.000000
+    MinimumDifficulty: 0
+  - Beat: 151.450000
+    Lane: 0
+    DurationBeats: 0.000000
+    MinimumDifficulty: 2
+  - Beat: 151.933333
+    Lane: 0
+    DurationBeats: 2.000000
+    MinimumDifficulty: 0
+  - Beat: 152.933333
+    Lane: 1
+    DurationBeats: 0.000000
     MinimumDifficulty: 1
-  - Beat: 60
+  - Beat: 154.450000
     Lane: 1
-    DurationBeats: 1
-    MinimumDifficulty: 0
-  - Beat: 60.5
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2
-  - Beat: 61.5
+  - Beat: 154.933333
     Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 62
-    Lane: 0
-    DurationBeats: 1
+    DurationBeats: 1.516667
     MinimumDifficulty: 0
-  - Beat: 62
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 62.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 63.5
+  - Beat: 155.450000
     Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 64
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 64
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 64.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 65
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 65
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 65.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 66
-    Lane: 0
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 66
-    Lane: 1
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 68
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 68.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 69
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 69.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 70
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 70.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 71
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 71.5
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 72
-    Lane: 0
-    DurationBeats: 1.5
-    MinimumDifficulty: 0
-  - Beat: 72
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 73
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 2
-  - Beat: 74
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 0
-  - Beat: 74.5
-    Lane: 0
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 75
-    Lane: 1
-    DurationBeats: 0
-    MinimumDifficulty: 1
-  - Beat: 75.5
-    Lane: 0
-    DurationBeats: 0
+    DurationBeats: 0.000000
     MinimumDifficulty: 2

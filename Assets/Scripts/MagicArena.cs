@@ -17,6 +17,7 @@ public sealed class MagicArena : AcademyTrial
     private const float Bottom = -250;
     private const float Top = 230;
     private const float DodgeCooldown = 5f;
+    private const float GuardCooldown = 3f;
     private const float GuardMaximum = 80;
     private static readonly string[] ControllerActions = { "Primary", "Secondary", "Guard", "Dodge" };
     private readonly Dictionary<string, SpellDefinition> spells = new Dictionary<string, SpellDefinition>(StringComparer.Ordinal);
@@ -407,7 +408,7 @@ public sealed class MagicArena : AcademyTrial
         var c = new Controls
         {
             Aim = Rotate(Direction(f.Position, opponent.Position + opponent.Velocity * 0.13f, f.Aim), aiAimError),
-            Move = toward * (distance > 490 ? 0.9f : distance < 285 ? -1 : 0.05f) + tangent * orbit * 0.66f
+            Move = toward * (distance > 490 ? 0.68f : distance < 235 ? -0.55f : 0f) + tangent * orbit * (0.18f + 0.11f * Difficulty)
         };
         foreach (var pillar in pillars)
         {
@@ -438,16 +439,24 @@ public sealed class MagicArena : AcademyTrial
             danger = shot;
             soonest = t;
         }
-        if (danger != null && soonest < 0.36f / Tempo)
+        // Give the player a clear shot during cast windup and recovery.
+        bool exposed = f.Pending != null || f.Recovery > 0 || f.Charging;
+        if (exposed) c.Move *= 0.12f;
+        if (!exposed && danger != null && soonest < 0.36f / Tempo &&
+            (f.Guarding || aiDefenseDelay <= 0))
         {
             c.Aim = -danger.Direction;
-            if (f.DashCooldown <= 0 && soonest < 0.24f / Tempo && aiDefenseDelay <= 0)
+            if (Difficulty > 0 && !f.Guarding && f.DashCooldown <= 0 && soonest < 0.18f / Tempo && aiDefenseDelay <= 0)
             {
                 c.Dodge = true;
                 c.Move = new Vector2(-danger.Direction.y, danger.Direction.x) * orbit;
-                aiDefenseDelay = 0.75f * Tempo;
+                aiDefenseDelay = 3.4f * Tempo;
             }
-            else c.Guard = soonest < 0.25f / Tempo && f.GuardEnergy > 8;
+            else
+            {
+                c.Guard = (f.Guarding || soonest < 0.21f / Tempo) && f.GuardEnergy > 8 && f.GuardLock <= 0;
+                if (c.Guard && !f.Guarding) aiDefenseDelay = 3.4f * Tempo;
+            }
             aiChargeGoal = 0;
             aiDecision = Mathf.Max(aiDecision, 0.3f);
             return c;
@@ -460,7 +469,7 @@ public sealed class MagicArena : AcademyTrial
         }
         if (aiDecision <= 0 && f.Pending == null && f.Recovery <= 0 && f.DashTime <= 0 && f.Stun <= 0)
         {
-            aiDecision = UnityEngine.Random.Range(0.58f, 1.05f);
+            aiDecision = UnityEngine.Random.Range(0.82f, 1.25f);
             float spread = Mathf.Lerp(4f, 8f, Mathf.InverseLerp(250f, 700f, distance));
             aiAimError = UnityEngine.Random.Range(-spread, spread) * Tempo;
             c.Aim = Rotate(toward, aiAimError);
@@ -487,6 +496,7 @@ public sealed class MagicArena : AcademyTrial
             if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("shield", 0.85f, 0.55f);
             CancelCast(f);
         }
+        if (f.Guarding && !canGuard) LowerShield(f);
         f.Guarding = canGuard;
         if (c.Dodge && f.DashCooldown <= 0 && f.Stun <= 0)
         {
@@ -494,7 +504,7 @@ public sealed class MagicArena : AcademyTrial
             f.DashTime = 0.2f;
             f.DashCooldown = DodgeCooldown;
             f.Invulnerable = Mathf.Max(f.Invulnerable, 0.26f);
-            f.Guarding = false;
+            LowerShield(f);
             f.Dodges++;
             CancelCast(f);
             Impact(f.Position, "shade", AcademyUi.Violet, 75, 0.25f);
@@ -777,7 +787,7 @@ public sealed class MagicArena : AcademyTrial
         target.Invulnerable = 0.22f;
         target.HitTime = 0.3f;
         target.Stun = 0.13f;
-        target.Guarding = false;
+        LowerShield(target);
         target.GuardRest = 0.9f;
         CancelCast(target);
         if (shot.Spell.SlowDuration > 0)
@@ -797,11 +807,17 @@ public sealed class MagicArena : AcademyTrial
         return true;
     }
 
-    private void BreakGuard(Fighter f)
+    private static void LowerShield(Fighter f)
     {
+        if (!f.Guarding) return;
         f.Guarding = false;
         f.ParryReady = false;
-        f.GuardLock = 0.85f;
+        f.GuardLock = GuardCooldown;
+    }
+
+    private void BreakGuard(Fighter f)
+    {
+        LowerShield(f);
         f.Stun = Mathf.Max(f.Stun, 0.28f);
         f.GuardRest = 0.9f;
         Notice(f, "БЛОК ПРОБИТ", new Color(1, 0.45f, 0.4f));
@@ -894,7 +910,13 @@ public sealed class MagicArena : AcademyTrial
             f.HealthLabel.text = name + "     " + Mathf.CeilToInt(f.Health) + " / " + Mathf.CeilToInt(MaximumHealth);
             if (f.NoticeTime > 0) f.StatusLabel.text = f.Notice;
             else if (f.Charging) f.StatusLabel.text = "Заряд " + Mathf.RoundToInt(100 * f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime)) + "%";
-            else f.StatusLabel.text = f.DashCooldown > 0 ? "Рывок через " + Mathf.CeilToInt(f.DashCooldown) + " с" : "";
+            else
+            {
+                f.StatusLabel.color = AcademyUi.Cream;
+                string shield = f.GuardLock > 0 ? "Щит " + Mathf.CeilToInt(f.GuardLock) + " с" : "";
+                string dash = f.DashCooldown > 0 ? "Рывок " + Mathf.CeilToInt(f.DashCooldown) + " с" : "";
+                f.StatusLabel.text = shield + (shield.Length > 0 && dash.Length > 0 ? "   ·   " : "") + dash;
+            }
         }
     }
 
@@ -923,7 +945,7 @@ public sealed class MagicArena : AcademyTrial
         bool success = !draw && difference > 0;
         string title = draw ? "Ничья" : success ? "Победа" : "Поражение";
         string reason = elapsed >= Mathf.Max(1, RoundSeconds) ? "Время вышло" : "Нокаут";
-        string stats = reason + "   ·   " + Mathf.CeilToInt(elapsed) + " с";
+        string stats = reason + "   ·   " + Mathf.CeilToInt(Mathf.Min(elapsed, RoundSeconds)) + " с";
         announcement.text = title.ToUpperInvariant();
         Finish(success, title, stats);
     }

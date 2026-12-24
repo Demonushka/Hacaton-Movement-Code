@@ -1435,9 +1435,9 @@ public sealed class AcademyShell : MonoBehaviour
     {
         courtyard.style.display = key == "menu" ? DisplayStyle.Flex : DisplayStyle.None;
         backdrop.EnableInClassList("academy-home", key == "menu");
-        if (key == "alchemy" || key == "brief" || key == "result")
+        if (key == "alchemy" || key == "brief")
         {
-            int mode = key == "brief" ? briefMode : resultMode;
+            int mode = briefMode;
             PlayLoop(key == "alchemy" || mode == 0 ? "alchemy"
                 : mode == 1 ? "bridge" : "ruins");
             return;
@@ -1451,6 +1451,11 @@ public sealed class AcademyShell : MonoBehaviour
         currentLoop = null;
         switch (key)
         {
+            case "result":
+                if (resultMode == 0) SetBackdropArt("moon_lab");
+                else backdrop.style.backgroundImage = new StyleBackground(
+                    AcademyUi.Illustration("trial_endings", 2, resultMode == 1 ? 3 : 630, 1250, 620));
+                break;
             case "arena":
             case "agility":
                 // Leave a small gutter between the two panoramas to avoid texture bleed.
