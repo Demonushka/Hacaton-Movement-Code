@@ -71,6 +71,7 @@ public sealed class AcademyShell : MonoBehaviour
     private PanelSettings panelSettings;
     private VisualElement root;
     private VisualElement backdrop;
+    private AcademyCourtyard courtyard;
     private VisualElement backdropVeil;
     private readonly Dictionary<string, VisualElement> screens = new Dictionary<string, VisualElement>();
     private string page = "";
@@ -195,6 +196,7 @@ public sealed class AcademyShell : MonoBehaviour
         backdropVeil.AddToClassList("screen-veil");
         backdropVeil.pickingMode = PickingMode.Ignore;
         root.Add(backdrop);
+        courtyard = new AcademyCourtyard(backdrop);
         root.Add(backdropVeil);
         var menu = Clone("UI/MainMenu", "menu-root", "menu");
         var courts = Clone("UI/CourtMap", "court-root", "court");
@@ -1413,10 +1415,12 @@ public sealed class AcademyShell : MonoBehaviour
 
     private void ShowScenery(string key)
     {
-        if (key == "menu" || key == "alchemy" || key == "brief" || key == "result")
+        courtyard.style.display = key == "menu" ? DisplayStyle.Flex : DisplayStyle.None;
+        backdrop.EnableInClassList("academy-home", key == "menu");
+        if (key == "alchemy" || key == "brief" || key == "result")
         {
             int mode = key == "brief" ? briefMode : resultMode;
-            PlayLoop(key == "menu" ? "hearth" : key == "alchemy" || mode == 0 ? "alchemy"
+            PlayLoop(key == "alchemy" || mode == 0 ? "alchemy"
                 : mode == 1 ? "bridge" : "ruins");
             return;
         }
@@ -1435,6 +1439,8 @@ public sealed class AcademyShell : MonoBehaviour
                 backdrop.style.backgroundImage = new StyleBackground(
                     AcademyUi.Illustration("academy_vistas", 3, key == "arena" ? 631 : 4, 1248, 619));
                 break;
+            case "court": SetBackdropArt("star_hall"); break;
+            case "menu": SetBackdropArt("courtyard"); break;
             case "vault": SetBackdropArt("academy_apothecary"); break;
             case "handbook": SetBackdropArt("library"); break;
             case "help": SetBackdropArt("forest"); break;
@@ -1566,7 +1572,8 @@ public sealed class AcademyShell : MonoBehaviour
     private void Update()
     {
         FitSafe();
-        if (page != "menu" || menuTitle == null) return;
+        if (page != "menu" || menuTitle == null || !backdropVisible) return;
+        courtyard.Animate(Time.unscaledTime);
         for (int i = 0; i < sparks.Length; i++)
         {
             float t = Mathf.Repeat(Time.unscaledTime * (0.18f + i % 4 * 0.04f) + i * 0.618f, 1f);
