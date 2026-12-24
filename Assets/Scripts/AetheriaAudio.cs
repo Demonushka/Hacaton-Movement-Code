@@ -24,6 +24,7 @@ public sealed class AetheriaAudio : MonoBehaviour
     private bool fading;
     private bool paused;
     private int nextVoice;
+    private float nextHover;
     private int sfxPlayed;
 
     public string ContextId => contextId;
@@ -103,7 +104,7 @@ public sealed class AetheriaAudio : MonoBehaviour
             if (contextId != id) Stop();
             return;
         }
-        if (context == next && !fading && music[active].isPlaying) return;
+        if (context == next && (fading || music[active].isPlaying)) return;
         if (context == next && !fading && music[active].clip == next.Clip) return;
         context = next;
         contextId = next.Id;
@@ -174,6 +175,13 @@ public sealed class AetheriaAudio : MonoBehaviour
     public void PlaySfx(string key, float pitch = 1f, float gain = 1f)
     {
         if (!sfx.TryGetValue(key, out var clip) || clip == null || SfxGain <= 0) return;
+        if (key == "hover")
+        {
+            if (AetherTouch.Active || Time.unscaledTime < nextHover) return;
+            nextHover = Time.unscaledTime + 0.12f;
+            pitch *= 0.82f;
+        }
+        else if (key == "click") nextHover = Time.unscaledTime + 0.15f;
         var index = nextVoice;
         nextVoice = (nextVoice + 1) % voices.Length;
         var voice = voices[index];

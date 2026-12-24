@@ -503,6 +503,7 @@ public sealed class AcademyShell : MonoBehaviour
                 chip.clicked += () =>
                 {
                     if (input.Rebinding || !input.RebindAvailable) return;
+                    Click();
                     chip.text = "Нажмите клавишу · Esc — отмена";
                     input.Rebind(action, () => chip.text = caption + " — " + input.Binding(action));
                 };
@@ -556,7 +557,7 @@ public sealed class AcademyShell : MonoBehaviour
             art.AddToClassList("vault-slot-art");
             art.pickingMode = PickingMode.Ignore;
             cell.Add(art);
-            cell.clicked += () => SelectVault(slot, track);
+            cell.clicked += () => { Click(); SelectVault(slot, track); };
             Hover(cell);
             vaultCells.Add(cell);
             vaultShelf.Add(cell);

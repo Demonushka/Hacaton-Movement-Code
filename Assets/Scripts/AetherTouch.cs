@@ -453,6 +453,8 @@ public sealed class AetherTouchRig : MonoBehaviour
             var pad = Pick(finger.screen);
             if (pad == null || Blocked(finger.screen)) continue;
             pad.touchId = finger.id;
+            if (pad.action == "Pause" && AetheriaAudio.Instance != null)
+                AetheriaAudio.Instance.PlaySfx("click");
             pad.screen = finger.screen;
             pad.origin = finger.screen;
             pad.anchor = finger.screen;
