@@ -64,6 +64,7 @@ public sealed class AgilityTrial : AcademyTrial
     private Sprite[] idleFrames;
     private Sprite[] runFrames;
     private float landing;
+    private bool doubleLift;
     private Sprite[] jumpFrames;
     private Sprite[] fallFrames;
 
@@ -136,9 +137,12 @@ public sealed class AgilityTrial : AcademyTrial
     {
         if (!Running || Paused || Input == null || Input.Rebinding || Run == null) return;
         int jumps = Run.Jumps, collected = Run.Collected, beacons = Run.CheckpointsReached, falls = Run.Restarts;
+        int previousDoubles = Run.DoubleJumps;
         bool airborne = !Run.Grounded;
         Run.Tick(Time.unscaledDeltaTime, Input.Vector("Move").x, Input.Pressed("Jump"), Input.Held("Jump"));
         bool landed = airborne && Run.Grounded && Run.Restarts == falls;
+        if (Run.Grounded || Run.Restarts != falls) doubleLift = false;
+        else if (Run.Jumps > jumps) doubleLift = Run.DoubleJumps > previousDoubles;
         landing = landed ? 1f : Mathf.Max(0f, landing - Time.unscaledDeltaTime * 7f);
         var audio = AetheriaAudio.Instance;
         if (audio != null)
@@ -164,7 +168,7 @@ public sealed class AgilityTrial : AcademyTrial
     {
         AcademyUi.Fill(progress, Run.Progress);
         statistics.text = "Путь: " + Mathf.RoundToInt(Run.Progress * 100f) + "% · " + Run.Elapsed.ToString("0.0")
-            + " с · прыжки: " + Run.Jumps + " · огоньки: " + Run.Collected + "/" + Run.Total + " · возвраты: " + Run.Restarts;
+            + " с · прыжки: " + Run.Jumps + " · кристаллы: " + Run.Collected + "/" + Run.Total + " · возвраты: " + Run.Restarts;
         checkpoint.text = "Маяки: " + Run.CheckpointsReached + "/" + Run.CheckpointTotal
             + " · сохранён остров " + (Run.CheckpointPlatform + 1) + "/" + Run.PlatformCount;
         hint.text = Run.Hint;
@@ -195,7 +199,13 @@ public sealed class AgilityTrial : AcademyTrial
         rect.anchoredPosition = Vector2.zero;
         float height = picture.rect.width / 16f * 1.65f / heights[index];
         rect.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
-        rect.localScale = new Vector3(Run.Facing * (1f + landing * 0.08f), 1f - landing * 0.1f, 1f);
+        // Animate around the soles so the contact point never drifts.
+        float lift = Run.Rising ? Mathf.Sin(Mathf.PI * Mathf.Clamp01(Run.AirTime / 0.24f)) : 0f;
+        float apex = Run.Grounded ? 0f : Mathf.Clamp01(1f - Mathf.Abs(Run.VelocityY) / 2.4f);
+        float stretch = lift * (doubleLift ? 0.12f : 0.065f) - apex * 0.04f - landing * 0.12f;
+        float lean = Run.Grounded ? 0f : -Mathf.Clamp(Run.VelocityX, -6f, 6f) * (1f - apex);
+        rect.localRotation = Quaternion.Euler(0, 0, lean + (doubleLift ? Run.Facing * lift * 12f : 0f));
+        rect.localScale = new Vector3(Run.Facing * (1f - stretch * 0.72f), 1f + stretch, 1f);
         actor.transform.SetAsLastSibling();
     }
 

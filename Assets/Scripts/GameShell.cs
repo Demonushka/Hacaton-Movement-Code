@@ -152,9 +152,12 @@ public sealed class GameShell : MonoBehaviour
         else if (mode == 1)
         {
             AcademyUi.Text(root, "WASD — движение; мышь — прицел; ЛКМ — Fireball; ПКМ — усиленный удар.\n" + input.Binding("RuneFire") + " / " + input.Binding("RuneIce") + " / " + input.Binding("RuneArcane") + " — руны огня / льда / арканы, затем ЛКМ для комбо.\n" + input.Binding("Guard") + " — щит и парирование; " + input.Binding("Dodge") + " — уклонение.", new Vector2(0, 165), new Vector2(1330, 170), 27);
-            first = AcademyUi.Button(root, "Дуэль с AI", new Vector2(-325, -15), new Vector2(540, 80), () => OnStart?.Invoke(1, 0));
-            AcademyUi.Button(root, "Локальный PvP", new Vector2(325, -15), new Vector2(540, 80), () => OnStart?.Invoke(1, 1));
-            AcademyUi.Text(root, "Второй игрок: стрелки; Num0 / Num. — атаки; Num1 / Num2 / Num3 — руны.\nRight Ctrl — щит; Right Shift — уклонение. Прицел направлен на соперника.\nМожно использовать геймпад: стики, триггеры, LB, B, X / Y / RB.", new Vector2(0, -190), new Vector2(1300, 155), 25);
+            for (int i = 0; i < 3; i++)
+            {
+                int rank = i;
+                var choice = AcademyUi.Button(root, MagicArena.Rank(i), new Vector2((i - 1) * 410, -15), new Vector2(385, 80), () => OnStart?.Invoke(1, rank));
+                if (i == 0) first = choice;
+            }
         }
         else
         {

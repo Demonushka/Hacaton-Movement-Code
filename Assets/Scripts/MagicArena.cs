@@ -32,7 +32,9 @@ public sealed class MagicArena : AcademyTrial
     private RectTransform effectLayer;
     private TMP_Text clock;
     private TMP_Text announcement;
-    private bool local;
+    public int Difficulty { get; private set; }
+    public static string Rank(int level) => level == 0 ? "Новичок" : level == 1 ? "Адепт" : "Мастер";
+    private float Tempo => Difficulty == 0 ? 1.65f : Difficulty == 1 ? 1f : 0.72f;
     private bool finished;
     private float elapsed;
     private float countdown;
@@ -171,7 +173,7 @@ public sealed class MagicArena : AcademyTrial
         End();
         if (Root == null || Input == null)
             throw new InvalidOperationException("MagicArena.Initialize must precede Begin.");
-        local = variant == 1;
+        Difficulty = Mathf.Clamp(variant, 0, 2);
         finished = false;
         elapsed = 0;
         countdown = 1.8f;
@@ -284,7 +286,7 @@ public sealed class MagicArena : AcademyTrial
         owned = AcademyUi.Rect(Root, "Magic Arena", Vector2.zero, new Vector2(1600, 900));
         owned.SetSiblingIndex(1);
         Image(owned, "Backdrop", Vector2.zero, new Vector2(1600, 900), new Color(0.035f, 0.03f, 0.09f));
-        var backdrop = AcademyUi.Background(owned, local ? "corridor" : "star_hall", 0.36f);
+        var backdrop = AcademyUi.Background(owned, "star_hall", 0.36f);
         backdrop.raycastTarget = false;
         world = AcademyUi.Rect(owned, "Arena world", Vector2.zero, new Vector2(1600, 900));
         var centre = new Vector2(0, -10);
@@ -305,7 +307,7 @@ public sealed class MagicArena : AcademyTrial
         fighters[1] = CreateFighter(1, new Vector2(470, -35), new Color(1, 0.48f, 0.55f));
         projectileLayer = AcademyUi.Rect(world, "Projectiles", Vector2.zero, new Vector2(1600, 900));
         effectLayer = AcademyUi.Rect(world, "Impact effects", Vector2.zero, new Vector2(1600, 900));
-        AcademyUi.Text(owned, local ? "МАГИЧЕСКАЯ АРЕНА — НА ДВОИХ" : "МАГИЧЕСКАЯ АРЕНА — ДУЭЛЬ С ИИ",
+        AcademyUi.Text(owned, "НАСТАВНИК · " + Rank(Difficulty).ToUpperInvariant(),
             AetherTouch.Active ? new Vector2(120, 420) : new Vector2(-440, 418), new Vector2(650, 42), 30, AcademyUi.Gold);
         clock = AcademyUi.Text(owned, "", new Vector2(0, 351), new Vector2(175, 65), 37, AcademyUi.Gold);
         announcement = AcademyUi.Text(owned, "ПРИГОТОВЬТЕСЬ", new Vector2(0, 228), new Vector2(590, 42), 26, AcademyUi.Gold);
@@ -343,7 +345,7 @@ public sealed class MagicArena : AcademyTrial
         f.Telegraph = Image(f.View, "Attack warning", Vector2.zero, new Vector2(330, 4), new Color(1, 0.56f, 0.24f, 0.7f));
         f.Telegraph.rectTransform.pivot = new Vector2(0, 0.5f);
         f.ChargeFill = AcademyUi.Bar(f.View, new Vector2(0, -40), new Vector2(74, 6), AcademyUi.Gold);
-        AcademyUi.Text(f.View, index == 0 ? "Игрок 1" : local ? "Игрок 2" : "ИИ", new Vector2(0, 110), new Vector2(100, 25), 19, color);
+        AcademyUi.Text(f.View, index == 0 ? "Игрок" : Rank(Difficulty), new Vector2(0, 110), new Vector2(100, 25), 19, color);
         if (AetherTouch.Active)
         {
             float tx = index == 0 ? -400 : 400;
@@ -369,7 +371,6 @@ public sealed class MagicArena : AcademyTrial
             ? "Ход: " + Input.Binding("Move") + " · Прицел: мышь · Атака: " + Input.Binding("Primary") + "/ЛКМ · Заряд: " + Input.Binding("Secondary") + "/ПКМ\n"
                 + "F: " + Input.Binding("RuneFire") + " · I: " + Input.Binding("RuneIce") + " · A: " + Input.Binding("RuneArcane")
                 + " · Блок: " + Input.Binding("Guard") + " · Рывок: " + Input.Binding("Dodge")
-            : local ? "Ход: стрелки · Атака: Num0 · Заряд: Num. · Или геймпад\nF: Num1 · I: Num2 · A: Num3 · Блок: правый Ctrl · Рывок: правый Shift"
                 : "ИИ: те же заклинания и здоровье\nБлок, отражение и рывок — как у игрока";
         f.Status = AcademyUi.Text(owned, controls, new Vector2(hx, -395), new Vector2(715, 46), 18, AcademyUi.Cream);
         f.DashFill = AcademyUi.Bar(owned, new Vector2(hx, -422), new Vector2(700, 4), AcademyUi.Gold);
@@ -388,7 +389,7 @@ public sealed class MagicArena : AcademyTrial
             return;
         }
         Controls first = ReadHuman(fighters[0]);
-        Controls second = local ? ReadHuman(fighters[1]) : ReadAi(dt);
+        Controls second = ReadAi(dt);
         ApplyControls(fighters[0], first);
         ApplyControls(fighters[1], second);
         int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.0125f));
@@ -422,8 +423,6 @@ public sealed class MagicArena : AcademyTrial
             bool pointerMoved = f.PointerKnown && (pointer - f.LastPointer).sqrMagnitude > 4;
             f.LastPointer = pointer;
             f.PointerKnown = true;
-            if (local) f.ControllerAim = false;
-            else
             {
                 if (pointerMoved || Input.Pressed("Primary") && Input.Action("Primary").activeControl?.device is Mouse)
                     f.ControllerAim = false;
@@ -451,9 +450,9 @@ public sealed class MagicArena : AcademyTrial
     {
         var f = fighters[1];
         var opponent = fighters[0];
-        aiDecision -= dt;
+        aiDecision -= dt / Tempo;
         aiDefenseDelay = Mathf.Max(0, aiDefenseDelay - dt);
-        aiRuneDelay -= dt;
+        aiRuneDelay -= dt / Tempo;
         Vector2 to = opponent.Position - f.Position;
         float distance = to.magnitude;
         Vector2 toward = Direction(f.Position, opponent.Position, f.Aim);
@@ -493,16 +492,16 @@ public sealed class MagicArena : AcademyTrial
             danger = shot;
             soonest = t;
         }
-        if (danger != null && soonest < 0.36f)
+        if (danger != null && soonest < 0.36f / Tempo)
         {
             c.Aim = -danger.Direction;
-            if (f.DashCooldown <= 0 && soonest < 0.24f && aiDefenseDelay <= 0)
+            if (f.DashCooldown <= 0 && soonest < 0.24f / Tempo && aiDefenseDelay <= 0)
             {
                 c.Dodge = true;
                 c.Move = new Vector2(-danger.Direction.y, danger.Direction.x) * orbit;
-                aiDefenseDelay = 0.75f;
+                aiDefenseDelay = 0.75f * Tempo;
             }
-            else c.Guard = soonest < 0.25f && f.GuardEnergy > 8;
+            else c.Guard = soonest < 0.25f / Tempo && f.GuardEnergy > 8;
             aiRunes = "";
             aiChargeGoal = 0;
             aiDecision = Mathf.Max(aiDecision, 0.3f);
@@ -532,12 +531,12 @@ public sealed class MagicArena : AcademyTrial
         {
             aiDecision = UnityEngine.Random.Range(0.58f, 1.05f);
             float spread = Mathf.Lerp(4f, 8f, Mathf.InverseLerp(250f, 700f, distance));
-            aiAimError = UnityEngine.Random.Range(-spread, spread);
+            aiAimError = UnityEngine.Random.Range(-spread, spread) * Tempo;
             c.Aim = Rotate(toward, aiAimError);
             float choice = UnityEngine.Random.value;
             string combo = f.Health < MaximumHealth * 0.45f && f.Barrier <= 0 && Ready(f, "IceShield") ? "IIF"
                 : Ready(f, "ArcaneStrike") && distance > 340 ? "FIA" : Ready(f, "FireBurst") ? "FFF" : "";
-            if (choice < 0.38f && combo.Length > 0)
+            if (choice < 0.38f / Tempo && combo.Length > 0)
             {
                 aiRunes = combo;
                 aiRuneIndex = 0;
@@ -635,7 +634,7 @@ public sealed class MagicArena : AcademyTrial
     {
         if (f.Pending != null || f.Recovery > 0 || f.Charging || !Ready(f, spell.Key)) return false;
         f.Pending = spell;
-        f.WindupTotal = Mathf.Max(local || f.Index == 0 ? 0.12f : 0.34f, spell.Windup);
+        f.WindupTotal = Mathf.Max(f.Index == 0 ? 0.12f : 0.34f * Tempo, spell.Windup);
         f.Windup = f.WindupTotal;
         f.CastAim = f.Aim;
         f.CastCharge = charge;
@@ -1000,7 +999,7 @@ public sealed class MagicArena : AcademyTrial
             AcademyUi.Fill(f.HealthFill, f.Health / Mathf.Max(1, MaximumHealth));
             AcademyUi.Fill(f.GuardFill, f.GuardEnergy / GuardMaximum);
             AcademyUi.Fill(f.DashFill, 1 - f.DashCooldown / DodgeCooldown);
-            string name = f.Index == 0 ? "Игрок 1" : local ? "Игрок 2" : "ИИ";
+            string name = f.Index == 0 ? "Игрок" : Rank(Difficulty);
             f.HealthLabel.text = name + "   Здоровье " + Mathf.CeilToInt(f.Health) + " / " + Mathf.CeilToInt(MaximumHealth) + "   Блок " + Mathf.CeilToInt(f.GuardEnergy);
             f.CooldownLabel.text = "Атака: " + Cooldown(f, "Fireball") + "   Заряд: " + Cooldown(f, "ChargedFireball") + "   FFF: " + Cooldown(f, "FireBurst") + "   IIF: " + Cooldown(f, "IceShield") + "   FIA: " + Cooldown(f, "ArcaneStrike");
             if (f.Runes.Length > 0)
@@ -1043,13 +1042,13 @@ public sealed class MagicArena : AcademyTrial
         float difference = fighters[0].Health - fighters[1].Health;
         bool draw = Mathf.Abs(difference) < 0.5f;
         bool success = !draw && difference > 0;
-        string title = draw ? "Ничья" : local ? success ? "Победа игрока 1" : "Победа игрока 2" : success ? "Победа" : "Поражение";
+        string title = draw ? "Ничья" : success ? "Победа" : "Поражение";
         string reason = elapsed >= Mathf.Max(1, RoundSeconds) ? "Время вышло — решает запас здоровья" : "Нокаут";
         var stats = new StringBuilder();
         stats.Append(reason).Append(" · ").Append(elapsed.ToString("0.0")).Append(" с\n");
         foreach (var f in fighters)
         {
-            stats.Append(f.Index == 0 ? "Игрок 1" : local ? "Игрок 2" : "ИИ").Append(": ОЗ ").Append(Mathf.CeilToInt(f.Health))
+            stats.Append(f.Index == 0 ? "Игрок" : Rank(Difficulty)).Append(": ОЗ ").Append(Mathf.CeilToInt(f.Health))
                 .Append(" · урон ").Append(f.DamageDealt.ToString("0.0")).Append(" · чары ").Append(f.Casts)
                 .Append(" · снаряды ").Append(f.Projectiles).Append(" · попадания ").Append(f.Hits)
                 .Append(" · комбо ").Append(f.Combos).Append(" · блоки ").Append(f.Blocks)

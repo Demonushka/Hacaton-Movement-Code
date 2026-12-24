@@ -1562,7 +1562,7 @@
 #alchemy-root .difficulty-row .shell-button-primary { background-image: url("../Art/orn_action.png"); color: #301725; }
 #arena-root .opponents { margin: 12px 0 24px; }
 #arena-root .opponent {
-    width: 45%; margin: 0 14px; padding: 0 0 22px;
+    width: 30%; margin: 0 10px; padding: 0 0 22px;
     border-radius: 112px 112px 20px 20px; border-color: #be9662; border-width: 2px;
     background-color: #1b1329; background-image: none; overflow: hidden;
     flex-direction: column; align-items: center; justify-content: center;
@@ -1571,7 +1571,7 @@
 #arena-root .opponent:hover, #arena-root .opponent:focus { background-color: #422946; border-color: #ffe0a2; translate: 0 -5px; }
 #arena-root .opponent:active { scale: 0.97 0.97; }
 .duel-art { width: 100%; height: 308px; flex-direction: row; align-items: center; justify-content: center; -unity-background-scale-mode: scale-and-crop; }
-.duel-figure { width: 49%; height: 88%; -unity-background-scale-mode: scale-to-fit; }
+.duel-figure { width: 94%; height: 88%; -unity-background-scale-mode: scale-to-fit; }
 .duel-name { font-size: 36px; -unity-font-style: bold; color: #ffdb9c; margin-top: 16px; }
 .duel-hint { font-size: 25px; color: #dfcfe7; margin-top: 3px; }
 #agility-root .level-grid { justify-content: center; margin: 0 0 18px; }

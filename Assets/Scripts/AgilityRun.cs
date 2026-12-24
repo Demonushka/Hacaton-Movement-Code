@@ -80,7 +80,8 @@ public sealed class AgilityRun
     private Image[] stones;
     private Image[] haze;
     private Image[] items;
-    private Image[] traps;
+    private Image[] traps, dangerMarks;
+    private readonly Sprite[] flames = new Sprite[4];
     private Image[] checkpointPosts;
     private Image[] checkpointLights;
     private Image goal;
@@ -247,7 +248,7 @@ public sealed class AgilityRun
         if (y < floor - 4.2f)
         {
             Falls++;
-            Restart("Возврат к маяку. Огоньки сохранены.");
+            Restart("Возврат к маяку. Кристаллы сохранены.");
             return false;
         }
         if (grounded && pads[pad].Goal && Mathf.Abs(x - GoalX) < 0.45f)
@@ -333,7 +334,7 @@ public sealed class AgilityRun
 
     public void RestartAtCheckpoint()
     {
-        if (Active && !finished) Restart("Возврат к сохранённому маяку. Огоньки и время сохранены.");
+        if (Active && !finished) Restart("Возврат к сохранённому маяку. Кристаллы и время сохранены.");
     }
 
     private void Restart(string reason)
@@ -380,13 +381,13 @@ public sealed class AgilityRun
         {
             fallClock = 0f;
             Pose = 1;
-            PoseU = Mathf.Min(0.99f, AirTime / 0.58f);
+            PoseU = Mathf.Min(0.99f, 1f - vy / JumpSpeed);
         }
         else
         {
             fallClock += dt;
             Pose = 2;
-            PoseU = (Mathf.FloorToInt(fallClock * 10f) % 6 + 0.5f) / 6f;
+            PoseU = Mathf.Clamp01(fallClock * 1.85f);
         }
     }
 
@@ -419,7 +420,7 @@ public sealed class AgilityRun
             items[i].enabled = exists && i > 0 && !taken[i];
             if (items[i].gameObject.activeSelf != items[i].enabled)
                 items[i].gameObject.SetActive(items[i].enabled);
-            traps[i].enabled = exists && hazards[i];
+            dangerMarks[i].enabled = traps[i].enabled = exists && hazards[i];
             checkpointPosts[i].enabled = checkpointLights[i].enabled = exists && checkpoints[i];
             if (!exists) continue;
             Pad platform = pads[i];
@@ -427,8 +428,11 @@ public sealed class AgilityRun
             if (items[i].enabled) PlaceObject(items[i], center, ItemY(i), 0.48f, 0.48f);
             if (traps[i].enabled)
             {
-                traps[i].color = new Color(1f, 0.36f + 0.14f * Mathf.Sin(Elapsed * 6f + i), 0.12f);
-                PlaceObject(traps[i], HazardX(i), platform.Y + HazardHeight * 0.5f, HazardHalfWidth * 2f, HazardHeight);
+                traps[i].rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+                traps[i].sprite = flames[(Mathf.FloorToInt(Elapsed * 10f) + i) % flames.Length];
+                traps[i].color = new Color(1f, 0.78f, 0.48f);
+                PlaceObject(dangerMarks[i], HazardX(i), platform.Y + 0.035f, HazardHalfWidth * 2f, 0.07f);
+                PlaceObject(traps[i], HazardX(i), platform.Y + HazardHeight * 0.76f, HazardHeight * 1.6f, HazardHalfWidth * 3.6f);
             }
             if (checkpoints[i])
             {
@@ -501,7 +505,9 @@ public sealed class AgilityRun
         }
         checkpointPosts = Make(root, 12, UiKit.Panel, "Checkpoint post", AcademyUi.Cyan);
         checkpointLights = Make(root, 12, AetherTouch.Glyph("ring"), "Checkpoint beacon", AcademyUi.Cyan);
-        traps = Make(root, 12, AcademyUi.Sprite("fire_1") ?? UiKit.Circle, "Red edge trap", new Color(1f, 0.22f, 0.12f));
+        for (int i = 0; i < flames.Length; i++) flames[i] = AcademyUi.Sprite("fire_" + (i + 1)) ?? UiKit.Circle;
+        dangerMarks = Make(root, 12, null, "Hot edge", new Color(1f, 0.18f, 0.04f));
+        traps = Make(root, 12, flames[0], "Red edge trap", new Color(1f, 0.22f, 0.12f));
         items = Make(root, 12, AcademyUi.Sprite("orn_crystal"), "Magic mote", AcademyUi.Gold);
         foreach (var mote in items)
         {
@@ -559,7 +565,7 @@ public sealed class AgilityRun
         {
             case 0: return "Широкие острова, короткие прыжки и первые ступени высоты.";
             case 1: return "Острова разной высоты: отпускайте прыжок для точной посадки.";
-            case 2: return "Чередуйте короткие и высокие прыжки; огоньки можно собрать на земле.";
+            case 2: return "Чередуйте короткие и высокие прыжки; кристаллы можно собрать на земле.";
             case 3: return "Узкие площадки: тормозите и меняйте направление в воздухе.";
             case 4: return "Чередование дальних и коротких прыжков. Берегитесь красных краёв.";
             case 5: return "Высокие ступени: удерживайте прыжок и используйте второй в воздухе.";

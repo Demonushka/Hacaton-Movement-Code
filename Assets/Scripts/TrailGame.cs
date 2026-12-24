@@ -46,7 +46,7 @@ public sealed class TrailGame : MonoBehaviour
         mode = trialMode;
         variant = trialVariant;
         Shell.SetResultTarget(trialMode, trialVariant);
-        Controls.SetLocalArena(mode == 1 && variant == 1);
+        Controls.SetLocalArena(false);
         Controls.SuppressGameplayForFrame();
         string[] names = { "Alchemy Rhythm", "Magic Arena", "Agility Trials" };
         RectTransform root = Shell.CreateTrialRoot(names[mode]);
@@ -73,7 +73,7 @@ public sealed class TrailGame : MonoBehaviour
         ActiveTrial.Begin(variant);
         if (mode != 0) Audio.PlayContext(mode == 1 ? ArenaContext : AgilityContext);
         Shell.AddTrialNavigation(mode);
-        Shell.AttachTouchControls(mode, mode == 1 && variant == 1 ? 2 : 1);
+        Shell.AttachTouchControls(mode, 1);
     }
 
     private void StopTrial()

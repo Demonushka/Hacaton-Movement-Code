@@ -627,69 +627,14 @@ public sealed class AcademyPlayChecks : MonoBehaviour
             game.MainMenu();
             yield return null;
 
-            game.StartTrial(1, 1);
-            yield return null;
-            yield return null;
-            rig = game.Shell.TouchRig;
-            Require(rig != null && rig.Players == 2, "The local duel did not build two control sets");
-            Require(rig.HasStick(0) && rig.HasStick(1), "A duellist has no on-screen stick");
-            Require(rig.HasSurface(0) && rig.HasSurface(1), "A duellist has no gesture half");
-            yield return TouchShot("local_duel");
-            var own = LivePads(rig, 0);
-            var foe = LivePads(rig, 1);
-            foreach (var mine in own)
-                foreach (var theirs in foe)
-                    Require(!Overlaps(mine, theirs), "Duellist one controls overlap duellist two on the live layout");
-            float fit = rig.StageSize.x > 1f ? (float)Screen.width / rig.StageSize.x : 1f;
-            var predicted = AetherTouchRig.LocalPadRect(0, 0, rig.StageSize, AetherTouch.Inset);
-            var live = rig.StickRect(0);
-            Require(Mathf.Abs(predicted.xMin * fit - live.xMin) < 2f && Mathf.Abs(predicted.yMin * fit - live.yMin) < 2f,
-                "The duel layout on screen does not match the pad table the aspect checks use");
-            Vector2 pull = new Vector2(160f, 0f);
-            for (int order = 0; order < 2; order++)
+            for (int rank = 0; rank < 3; rank++)
             {
-                rig.ClearFedTouches();
+                game.StartTrial(1, rank);
                 yield return null;
-                var one = rig.StickRect(0).center - pull;
-                var two = rig.StickRect(1).center + pull;
-                if (order == 0)
-                {
-                    rig.FeedTouch(71, rig.StickRect(0).center);
-                    rig.FeedTouch(72, rig.PadRect("Primary", 0).center);
-                    rig.FeedTouch(73, rig.StickRect(1).center);
-                    rig.FeedTouch(74, rig.PadRect("Guard", 1).center);
-                }
-                else
-                {
-                    rig.FeedTouch(73, rig.StickRect(1).center);
-                    rig.FeedTouch(74, rig.PadRect("Guard", 1).center);
-                    rig.FeedTouch(71, rig.StickRect(0).center);
-                    rig.FeedTouch(72, rig.PadRect("Primary", 0).center);
-                }
+                rig = game.Shell.TouchRig;
+                Require(rig != null && rig.Players == 1 && rig.HasStick(0) && game.ActiveTrial is MagicArena mentor && mentor.Difficulty == rank, "Wrong mentor or touch layout");
+                game.MainMenu();
                 yield return null;
-                rig.FeedTouch(71, one);
-                rig.FeedTouch(73, two);
-                yield return null;
-                string when = order == 0 ? "left duellist first" : "right duellist first";
-                Require(rig.Down("Primary", 0), "Duellist one lost the attack pad when touching " + when);
-                Require(rig.Down("Guard", 1), "Duellist two lost the shield pad when touching " + when);
-                Require(game.Controls.Held("Primary", 0), "Duellist one attack never reached the input map");
-                Require(game.Controls.Held("Guard", 1), "Duellist two shield never reached the input map");
-                Require(game.Controls.Vector("Move").x < -0.9f, "Duellist one stick died when touching " + when);
-                Require(game.Controls.Vector("Move", 1).x > 0.9f, "Duellist two stick died when touching " + when);
-                var rune = rig.PadRect("RuneIce", 1).center;
-                rig.FeedTouch(72, rig.PadRect("Primary", 0).center + Vector2.up * 100f);
-                rig.FeedTouch(75, rune);
-                yield return null;
-                Require(game.Controls.Pressed("RuneIce", 1), "Duellist two runes never fired while duellist one was busy");
-                Require(game.Controls.Held("Primary", 0) && game.Controls.Vector("Move").x < -0.9f, "Duellist one was dropped while duellist two acted");
-                Require(game.Controls.Vector("Aim").y > 0.5f && !game.Controls.Pressed("Primary"), "Attack fired before aiming");
-                rig.ClearFedTouches();
-                yield return null;
-                Require(game.Controls.Pressed("Primary") && game.Controls.Vector("Aim").y > 0.5f, "Attack lost its direction on release");
-                Require(Mathf.Abs(game.Controls.Vector("Move").x) < 0.05f && Mathf.Abs(game.Controls.Vector("Move", 1).x) < 0.05f,
-                    "A duellist stick stayed pushed after every finger lifted");
-                Require(!game.Controls.Held("Primary", 0) && !game.Controls.Held("Guard", 1), "A duellist button stayed held after lifting");
             }
             game.MainMenu();
             yield return null;
@@ -705,7 +650,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         foreach (var rect in UnityEngine.Object.FindObjectsByType<RectTransform>())
             if (rect.name == "Touch layer") leftover++;
         Require(leftover == 0, "The on-screen control overlay survived its trial: " + leftover + " leftover touch layers in the HUD");
-        Debug.Log("Aetheria: on-screen controls drove movement with a jump, both alchemy lanes, held and released buttons, and four simultaneous fingers in the local duel.");
+        Debug.Log("Aetheria: on-screen controls drove movement with a jump, both alchemy lanes, held and released buttons, and single-player input at all mentor ranks.");
     }
 
     private IEnumerator LoopSeam(TrailGame game)
@@ -893,9 +838,9 @@ public sealed class AcademyPlayChecks : MonoBehaviour
 
         yield return Press(game, null, "Выйти на арену", "Arena mode card");
         Require(game.Shell.CurrentPage == "Arena options", "Arena duel selection missing");
-        foreach (string duel in new[] { "solo-duel", "local-duel" })
+        foreach (string duel in new[] { "mentor-0", "mentor-1", "mentor-2" })
             Require(ShellButton(game, duel, null) != null, "Arena mode is not selectable: " + duel);
-        yield return Press(game, "local-duel", null, "Local duel");
+        yield return Press(game, "mentor-1", null, "Mentor duel");
         Require(game.Shell.CurrentPage == "Brief", "Arena briefing missing");
         yield return Press(game, "brief-start", null, "Arena briefing start");
         yield return null;
@@ -1166,8 +1111,7 @@ public sealed class AcademyPlayChecks : MonoBehaviour
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.RightArrow));
         yield return null;
         yield return null;
-        Require(game.Controls.Vector("Move").sqrMagnitude < 0.01f, "Local controls affect both players");
-        Require(game.Controls.Vector("Move", 1).x > 0.9f, "Second player controls failed");
+        Require(game.Controls.Vector("Move").x > 0.9f, "Arrow keys must move the human player against the mentor");
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         game.MainMenu();
         yield return null;

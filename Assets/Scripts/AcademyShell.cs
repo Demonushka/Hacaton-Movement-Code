@@ -213,7 +213,6 @@ public sealed class AcademyShell : MonoBehaviour
         }
         menuTitle = root.Q<Label>("menu-title");
         var portrait = menu.Q<VisualElement>("stargazer");
-        portrait.style.backgroundImage = new StyleBackground(AcademyUi.Sprite("stargazer"));
         for (int i = 0; i < sparks.Length; i++)
         {
             var spark = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -310,7 +309,7 @@ public sealed class AcademyShell : MonoBehaviour
             card.Add(Word(ModeTitle(i), "mode-name"));
             card.Add(Word(i == 0 ? "Ловите ноты в такт музыке и сварите волшебное зелье."
                 : i == 1 ? "Сплетайте руны в заклинания и отражайте удары соперника."
-                : "Прыгайте по парящим островам и собирайте огоньки.", "mode-text"));
+                : "Прыгайте по парящим островам и собирайте кристаллы.", "mode-text"));
             TextButton(card, CourtCaption[i], open[i]);
             holder.Add(card);
         }
@@ -386,28 +385,27 @@ public sealed class AcademyShell : MonoBehaviour
 
     private void BuildArenaOptions()
     {
-        var well = BuildScreen("arena", "wide-stack", "Магическая арена", null);
+        var well = BuildScreen("arena", "wide-stack", "Дуэль с наставником", null);
         var choices = Row(well);
         choices.AddToClassList("opponents");
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 3; i++)
         {
             int duel = i;
-            var card = new Button { name = i == 0 ? "solo-duel" : "local-duel" };
+            var card = new Button { name = "mentor-" + i };
             card.AddToClassList("opponent");
             var art = new VisualElement { pickingMode = PickingMode.Ignore };
             art.AddToClassList("duel-art");
             art.style.backgroundImage = new StyleBackground(
                 AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369));
-            if (i == 1) art.Add(Fighter("mage_1"));
-            art.Add(Fighter("foe_guard_1"));
+            art.Add(Fighter(i == 0 ? "foe_idle" : i == 1 ? "foe_guard_3" : "foe_atk_5"));
             card.Add(art);
-            var title = Word(i == 0 ? "С наставником" : "Вдвоём", "duel-name");
+            var title = Word(MagicArena.Rank(i), "duel-name");
             title.pickingMode = PickingMode.Ignore;
             card.Add(title);
-            var hint = Word(i == 0 ? "Один игрок" : "На одном устройстве", "duel-hint");
+            var hint = Word(i == 0 ? "Медленные атаки" : i == 1 ? "Блоки и рывки" : "Точные комбо", "duel-hint");
             hint.pickingMode = PickingMode.Ignore;
             card.Add(hint);
-            card.clicked += () => { Click(); Brief(1, duel, duel == 0 ? "Дуэль с наставником" : "Дуэль вдвоём"); };
+            card.clicked += () => { Click(); Brief(1, duel, "Наставник · " + MagicArena.Rank(duel)); };
             Hover(card);
             choices.Add(card);
         }
@@ -940,8 +938,6 @@ public sealed class AcademyShell : MonoBehaviour
         if (briefControls != null)
         {
             briefControls.text = Controls(mode);
-            if (mode == 1 && variant == 1 && !AetherTouch.Active)
-                briefControls.text += "\nИгрок 2 — стрелки, Num 0 и Num ., правые Ctrl и Shift, Num 1–3.";
         }
         Show("brief");
     }

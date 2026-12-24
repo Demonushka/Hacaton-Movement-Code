@@ -180,7 +180,7 @@ public static class AcademyMechanicsChecks
             Fixture(game, "arena dash invulnerability", () => ArenaDash(game));
             Fixture(game, "arena knockout result", () => ArenaKnockout(game));
             Fixture(game, "audio integration", () => Audio(game, preferences));
-            Debug.Log("Aetheria mechanics: every perfect rhythm chart, all cleared courses, local combat and the audio integration passed.");
+            Debug.Log("Aetheria mechanics: every perfect rhythm chart, all cleared courses, mentor combat and the audio integration passed.");
         }
         finally
         {
@@ -857,10 +857,10 @@ public static class AcademyMechanicsChecks
             Require(fixture.Completion.Count == 0, "KO bypassed CheckResult");
             Call(fixture.Arena, "CheckResult");
             fixture.Completion.Check(game, fixture.Arena, true);
-            Require(Get<bool>(fixture.Arena, "local") && Get<float>(fixture.First, "Health") > 0 && Get<float>(fixture.Second, "Health") == 0
+            Require(fixture.Arena.Difficulty == 1 && Get<float>(fixture.First, "Health") > 0 && Get<float>(fixture.Second, "Health") == 0
                 && !string.IsNullOrWhiteSpace(fixture.Completion.Result.Title)
                 && (fixture.Completion.Result.Statistics.Contains("Knockout") || fixture.Completion.Result.Statistics.Contains("Нокаут")),
-                "Local KO result attribution");
+                "Mentor KO result attribution");
             var page = Results(game);
             Call(fixture.Arena, "CheckResult");
             fixture.Completion.Check(game, fixture.Arena, true);
