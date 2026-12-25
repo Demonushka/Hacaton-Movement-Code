@@ -1,0 +1,788 @@
+using System;
+using System.Collections.Generic;
+
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+public sealed partial class MagicArena : AcademyTrial
+{
+    [Min(1)] public float RoundSeconds = 90;
+    [Min(1)] public float MaximumHealth = 120;
+    [Min(50)] public float MoveSpeed = 255;
+    private const float BodyRadius = 26;
+    private const float Left = -680;
+    private const float Right = 680;
+    private const float Bottom = -250;
+    private const float Top = 230;
+    private const float DodgeCooldown = 5f;
+    private const float GuardCooldown = 3f;
+    private const float GuardMaximum = 80;
+    private static readonly string[] ControllerActions = { "Primary", "Secondary", "Guard", "Dodge" };
+    private readonly Dictionary<string, SpellDefinition> spells = new Dictionary<string, SpellDefinition>(StringComparer.Ordinal);
+    private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(StringComparer.Ordinal);
+    private readonly List<SpellDefinition> temporarySpells = new List<SpellDefinition>();
+    private readonly List<Shot> shots = new List<Shot>();
+    private readonly List<Effect> effects = new List<Effect>();
+    private readonly List<Pillar> pillars = new List<Pillar>();
+    private readonly Fighter[] fighters = new Fighter[2];
+    private RectTransform owned;
+    private RectTransform world;
+    private RectTransform projectileLayer;
+    private RectTransform effectLayer;
+    private TMP_Text clock;
+    private TMP_Text announcement;
+    public int Element { get; set; }
+    public static string ElementArt(int index) => index == 1 ? "frost" : index == 2 ? "violet" : "fire";
+    public static Color ElementColor(int index) => index == 1 ? new Color(0.45f, 0.9f, 1f) :
+        index == 2 ? new Color(0.84f, 0.56f, 1f) : new Color(1f, 0.48f, 0.17f);
+    public int Difficulty { get; private set; }
+    public static string Rank(int level) => level == 0 ? "Новичок" : level == 1 ? "Адепт" : "Мастер";
+    private float Tempo => Difficulty == 0 ? 1.65f : Difficulty == 1 ? 1f : 0.72f;
+    private bool finished;
+    private float elapsed;
+    private float countdown;
+    private float aiDecision;
+    private float aiChargeGoal;
+    private float aiDefenseDelay;
+    private float aiAimError;
+
+    private sealed class Fighter
+    {
+        public int Index;
+        public Vector2 Position;
+        public Vector2 Aim;
+        public Vector2 Velocity;
+        public Vector2 DashDirection;
+        public bool ControllerAim;
+        public Vector2 LastPointer;
+        public bool PointerKnown;
+        public float Health;
+        public float GuardEnergy = GuardMaximum;
+        public float GuardAge;
+        public float GuardLock;
+        public float GuardRest;
+        public float ParryCooldown;
+        public bool Guarding;
+        public bool ParryReady;
+        public float DashTime;
+        public float DashCooldown;
+        public float Invulnerable;
+        public float HitTime;
+        public float Stun;
+        public float Recovery;
+        public float SlowTime;
+        public float SlowFactor = 1;
+        public float BarrierTime;
+        public float Barrier;
+        public bool Charging;
+        public float Charge;
+        public float CastCharge;
+        public SpellDefinition Pending;
+        public float Windup;
+        public float WindupTotal;
+        public Vector2 CastAim;
+        public string Notice = "";
+        public float NoticeTime;
+        public readonly Dictionary<string, float> Cooldowns = new Dictionary<string, float>(StringComparer.Ordinal);
+        public RectTransform View;
+        public Image Body;
+        public Image Wake;
+        public Image Shield;
+        public Image BarrierImage;
+        public Image ChargeFill;
+        public Image HealthFill;
+        public Image GuardFill;
+        public Image DashFill;
+        public TMP_Text HealthLabel;
+        public TMP_Text StatusLabel;
+        public int Casts;
+        public int Projectiles;
+        public int Hits;
+        public int Blocks;
+        public int Parries;
+        public int Dodges;
+        public float DamageDealt;
+    }
+
+    private struct Controls
+    {
+        public Vector2 Move;
+        public Vector2 Aim;
+        public bool Primary;
+        public bool SecondaryPressed;
+        public bool SecondaryHeld;
+        public bool SecondaryReleased;
+        public bool Guard;
+        public bool Dodge;
+    }
+
+    private sealed class Shot
+    {
+        public int Owner;
+        public string Prefix;
+        public string Impact;
+        public Color Tint;
+        public SpellDefinition Spell;
+        public Vector2 Position;
+        public Vector2 Direction;
+        public float Damage;
+        public float Speed;
+        public float Radius;
+        public float Life;
+        public float Age;
+        public int Reflections;
+        public RectTransform View;
+        public Image Art;
+        public Image Core;
+    }
+
+    private sealed class Effect
+    {
+        public Image Image;
+        public TMP_Text Text;
+        public Vector2 Position;
+        public float Age;
+        public float Duration;
+        public string Prefix;
+        public Color Color;
+        public float Size;
+    }
+
+    private struct Pillar
+    {
+        public Vector2 Position;
+        public float Radius;
+    }
+
+    public override void Initialize(RectTransform root, AetherInput input)
+    {
+        End();
+        base.Initialize(root, input);
+    }
+
+    public override void Begin(int variant)
+    {
+        End();
+        if (Root == null || Input == null)
+            throw new InvalidOperationException("MagicArena.Initialize must precede Begin.");
+        Difficulty = Mathf.Clamp(variant, 0, 2);
+        finished = false;
+        elapsed = 0;
+        countdown = 1.8f;
+        aiDecision = 0.65f;
+        aiDefenseDelay = 0;
+        aiChargeGoal = 0;
+        aiAimError = 0;
+        base.SetPaused(false);
+        LoadSpells();
+        BuildArena();
+        Running = true;
+        Render();
+    }
+
+    public override void SetPaused(bool paused)
+    {
+        base.SetPaused(paused);
+        if (announcement != null && Running)
+            announcement.text = paused ? "ПАУЗА" : countdown > 0 ? "ПРИГОТОВЬТЕСЬ" : "";
+    }
+
+    public override void End()
+    {
+        base.End();
+        if (owned != null)
+        {
+            owned.gameObject.SetActive(false);
+            DestroyOwned(owned.gameObject);
+        }
+        owned = null;
+        world = null;
+        projectileLayer = null;
+        effectLayer = null;
+        clock = null;
+        announcement = null;
+        shots.Clear();
+        effects.Clear();
+        pillars.Clear();
+        fighters[0] = fighters[1] = null;
+        foreach (var spell in temporarySpells)
+            if (spell != null) DestroyOwned(spell);
+        temporarySpells.Clear();
+        spells.Clear();
+        sprites.Clear();
+    }
+
+    private void OnDestroy()
+    {
+        End();
+    }
+
+    private static void DestroyOwned(UnityEngine.Object value)
+    {
+        if (Application.isPlaying) Destroy(value);
+        else DestroyImmediate(value);
+    }
+
+    private void LoadSpells()
+    {
+        var assets = Resources.LoadAll<SpellDefinition>("Spells");
+        Array.Sort(assets, (a, b) => string.Compare(a.name, b.name, StringComparison.Ordinal));
+        foreach (var spell in assets)
+        {
+            if (spell == null || string.IsNullOrWhiteSpace(spell.Key)) continue;
+            if (!spells.ContainsKey(spell.Key)) spells.Add(spell.Key, spell);
+        }
+        foreach (string key in SpellDefinition.DefaultKeys)
+        {
+            if (spells.ContainsKey(key)) continue;
+            var spell = SpellDefinition.CreateDefault(key);
+            spell.hideFlags = HideFlags.DontSave;
+            spells.Add(key, spell);
+            temporarySpells.Add(spell);
+        }
+        foreach (string prefix in new[] { "mage", "cast", "foe_atk", "guard", "foe_guard", "glitter", "shade", "frost" })
+            for (int i = 1; i <= 8; i++) Sprite(prefix + "_" + i);
+        foreach (var spell in spells.Values)
+            for (int i = 1; i <= Mathf.Clamp(spell.FrameCount, 1, 16); i++) Sprite(spell.FxPrefix + "_" + i);
+    }
+
+    private Sprite Sprite(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        if (!sprites.TryGetValue(key, out var value))
+        {
+            value = AcademyUi.Sprite(key);
+            sprites.Add(key, value);
+        }
+        return value;
+    }
+
+    private Image Image(Transform parent, string name, Vector2 position, Vector2 size, Color color, Sprite sprite = null)
+    {
+        var image = AcademyUi.Image(parent, name, position, size, color, sprite);
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private Image Circle(Transform parent, string name, Vector2 position, float diameter, Color color)
+    {
+        return Image(parent, name, position, Vector2.one * diameter, color, UiKit.Circle);
+    }
+
+    private void BuildArena()
+    {
+        owned = AcademyUi.Rect(Root, "Magic Arena", Vector2.zero, new Vector2(1600, 900));
+        owned.SetSiblingIndex(1);
+        UiKit.Stretch(owned);
+        AcademyUi.Cover(Image(owned, "Celestial court", Vector2.zero, Vector2.zero, Color.white,
+            AcademyUi.Illustration("academy_worlds", 1, 419, 1252, 369)));
+        world = AcademyUi.Rect(owned, "Arena world", new Vector2(0, AetherTouch.Active ? 0 : -44), new Vector2(1600, 900));
+        world.localScale = Vector3.one * (AetherTouch.Active ? 1f : 1.1f);
+        Image(owned, "Clock well", new Vector2(0, 351), Vector2.one * 105, Color.white, AcademyUi.Sprite("orn_rune"));
+        AddPillar(new Vector2(0, 15), 42);
+        AddPillar(new Vector2(-250, -135), 31);
+        AddPillar(new Vector2(250, 135), 31);
+        fighters[0] = CreateFighter(0, new Vector2(-470, -35), AcademyUi.Cyan);
+        fighters[1] = CreateFighter(1, new Vector2(470, -35), new Color(1, 0.48f, 0.55f));
+        projectileLayer = AcademyUi.Rect(world, "Projectiles", Vector2.zero, new Vector2(1600, 900));
+        effectLayer = AcademyUi.Rect(world, "Impact effects", Vector2.zero, new Vector2(1600, 900));
+        clock = AcademyUi.Text(owned, "", new Vector2(0, 351), new Vector2(175, 65), 37, AcademyUi.Gold);
+        announcement = AcademyUi.Text(owned, "ПРИГОТОВЬТЕСЬ", new Vector2(0, 228), new Vector2(590, 42), 26, AcademyUi.Gold);
+    }
+
+    private void AddPillar(Vector2 position, float radius)
+    {
+        pillars.Add(new Pillar { Position = position, Radius = radius });
+        Image(world, "Solid cover", position, Vector2.one * (radius * 2 + 8), Color.white, AcademyUi.Sprite("orn_rune"));
+        Image(world, "Keystone", position, Vector2.one * radius, AcademyUi.Cyan, AcademyUi.Sprite("orn_crystal"));
+    }
+
+    private Fighter CreateFighter(int index, Vector2 position, Color color)
+    {
+        var f = new Fighter { Index = index, Position = position, Aim = index == 0 ? Vector2.right : Vector2.left, Health = Mathf.Max(1, MaximumHealth) };
+        foreach (string key in spells.Keys) f.Cooldowns.Add(key, 0);
+        f.View = AcademyUi.Rect(world, "Fighter " + (index + 1), position, new Vector2(140, 160));
+        f.Wake = Image(f.View, "Dash trail", Vector2.zero, new Vector2(180, 62), Color.white, Sprite(index == 0 ? "frost" : "fire"));
+        f.BarrierImage = Circle(f.View, "Ice barrier", Vector2.zero, 90, new Color(0.3f, 0.8f, 1, 0.25f));
+        f.Shield = Circle(f.View, "Directional shield", Vector2.zero, 63, new Color(0.4f, 0.9f, 1, 0.5f));
+        AcademyUi.Ring(f.Shield.transform, Vector2.zero, 75, new Color(0.72f, 1, 1, 0.95f));
+        AcademyUi.Ring(f.BarrierImage.transform, Vector2.zero, 100, AcademyUi.Cyan);
+        f.Body = Image(f.View, "Mage", new Vector2(0, 36), new Vector2(132, 145), Color.white, Sprite(index == 0 ? "mage_battle_1" : "foe_idle"));
+        f.Body.preserveAspect = true;
+        var edge = f.Body.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(0.055f, 0.03f, 0.1f, 0.83f);
+        edge.effectDistance = new Vector2(2, -2);
+        f.ChargeFill = AcademyUi.Bar(f.View, new Vector2(0, -40), new Vector2(74, 6), AcademyUi.Gold);
+        float x = index == 0 ? -352 : 352;
+        Image(owned, "Health panel", new Vector2(x, 365), new Vector2(448, 120), AcademyUi.Ink);
+        f.HealthLabel = AcademyUi.Text(owned, "", new Vector2(x, 402), new Vector2(420, 32), 24, color);
+        f.HealthFill = AcademyUi.Bar(owned, new Vector2(x, 377), new Vector2(404, 13), color);
+        f.GuardFill = AcademyUi.Bar(owned, new Vector2(x, 362), new Vector2(404, 6), AcademyUi.Cyan);
+        f.DashFill = AcademyUi.Bar(owned, new Vector2(x, 351), new Vector2(404, 5), AcademyUi.Gold);
+        f.StatusLabel = AcademyUi.Text(owned, "", new Vector2(x, 327), new Vector2(430, 36), 19, color);
+        return f;
+    }
+
+    private void Update()
+    {
+        if (!Running || Paused || owned == null) return;
+        float dt = Mathf.Min(Time.deltaTime, 0.15f);
+        if (dt <= 0) return;
+        if (countdown > 0)
+        {
+            countdown = Mathf.Max(0, countdown - dt);
+            Render();
+            return;
+        }
+        Controls first = ReadHuman(fighters[0]);
+        Controls second = ReadAi(dt);
+        ApplyControls(fighters[0], first);
+        ApplyControls(fighters[1], second);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.0125f));
+        float step = dt / steps;
+        for (int i = 0; i < steps && Running; i++)
+        {
+            elapsed += step;
+            TickFighter(fighters[0], first, step);
+            TickFighter(fighters[1], second, step);
+            SeparateFighters();
+            TickShots(step);
+            TickEffects(step);
+            CheckResult();
+        }
+        if (owned != null && fighters[0] != null) Render();
+    }
+
+    private Controls ReadHuman(Fighter f)
+    {
+        int player = f.Index;
+        Vector2 move = Vector2.ClampMagnitude(Input.Vector("Move", player), 1);
+        Vector2 stick = Input.Vector("Aim", player);
+        Vector2 aim = f.Aim;
+        if (AetherTouch.Active && (Input.Held("Primary", player) || Input.Pressed("Primary", player) || !Input.HasTouchAim(player)))
+            aim = stick.sqrMagnitude > 0.06f ? stick.normalized : Direction(f.Position, fighters[1 - player].Position, aim);
+        else if (player == 1)
+            aim = stick.sqrMagnitude > 0.04f ? stick.normalized : Direction(f.Position, fighters[0].Position, aim);
+        else
+        {
+            Vector2 pointer = Input.HasTouchAim(player) ? Input.TouchAim(player) : Input.PointerLocal(Root);
+            pointer = (pointer - world.anchoredPosition) / world.localScale.x;
+            bool pointerMoved = f.PointerKnown && (pointer - f.LastPointer).sqrMagnitude > 4;
+            f.LastPointer = pointer;
+            f.PointerKnown = true;
+            {
+                if (pointerMoved || Input.Pressed("Primary") && Input.Action("Primary").activeControl?.device is Mouse)
+                    f.ControllerAim = false;
+                if (stick.sqrMagnitude > 0.04f || move.sqrMagnitude > 0.01f && Input.Action("Move").activeControl?.device is Gamepad)
+                    f.ControllerAim = true;
+                foreach (string action in ControllerActions)
+                    if (Input.Held(action) && Input.Action(action).activeControl?.device is Gamepad) f.ControllerAim = true;
+            }
+            if (!f.ControllerAim) aim = Direction(f.Position, pointer, aim);
+            else if (stick.sqrMagnitude > 0.04f) aim = stick.normalized;
+        }
+        return new Controls
+        {
+            Move = move, Aim = aim,
+            Primary = Input.Pressed("Primary", player),
+            SecondaryPressed = Input.Pressed("Secondary", player),
+            SecondaryHeld = Input.Held("Secondary", player),
+            SecondaryReleased = Input.Released("Secondary", player),
+            Guard = Input.Held("Guard", player), Dodge = Input.Pressed("Dodge", player),
+        };
+    }
+
+    private void ApplyControls(Fighter f, Controls c)
+    {
+        if (c.Aim.sqrMagnitude > 0.01f) f.Aim = c.Aim.normalized;
+        bool canMove = f.DashTime <= 0 && f.Stun <= 0;
+        bool shieldReady = f.GuardLock <= 0 && f.GuardEnergy > 0;
+        bool canGuard = c.Guard && canMove && shieldReady;
+        if (canGuard && !f.Guarding)
+        {
+            f.GuardAge = 0;
+            f.ParryReady = f.ParryCooldown <= 0;
+            if (f.ParryReady) f.ParryCooldown = 0.6f;
+            if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("shield", 0.85f, 0.55f);
+            CancelCast(f);
+        }
+        if (f.Guarding && !canGuard) LowerShield(f);
+        f.Guarding = canGuard;
+        if (c.Dodge && f.DashCooldown <= 0 && f.Stun <= 0)
+        {
+            f.DashDirection = c.Move.sqrMagnitude > 0.02f ? c.Move.normalized : f.Aim;
+            f.DashTime = 0.2f;
+            f.DashCooldown = DodgeCooldown;
+            f.Invulnerable = Mathf.Max(f.Invulnerable, 0.26f);
+            LowerShield(f);
+            f.Dodges++;
+            CancelCast(f);
+            Impact(f.Position, "shade", AcademyUi.Violet, 75, 0.25f);
+            if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("dash", 0.95f + UnityEngine.Random.value * 0.15f, 0.8f);
+        }
+        if (f.Guarding || f.DashTime > 0 || f.Stun > 0) return;
+        if (c.Primary && !f.Charging) StartCast(f, spells["Fireball"], 0);
+        if (c.SecondaryPressed && !f.Charging && f.Pending == null && f.Recovery <= 0 && Ready(f, "ChargedFireball"))
+        {
+            f.Charging = true;
+            f.Charge = 0;
+        }
+        if (f.Charging && (c.SecondaryReleased || !c.SecondaryHeld))
+        {
+            float charge = Mathf.Clamp01(f.Charge / Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime));
+            f.Charging = false;
+            StartCast(f, spells["ChargedFireball"], charge);
+        }
+    }
+
+    private static bool Ready(Fighter f, string key)
+    {
+        return f.Cooldowns.TryGetValue(key, out float value) && value <= 0;
+    }
+
+    private bool StartCast(Fighter f, SpellDefinition spell, float charge)
+    {
+        if (f.Pending != null || f.Recovery > 0 || f.Charging || !Ready(f, spell.Key)) return false;
+        f.Pending = spell;
+        f.WindupTotal = Mathf.Max(f.Index == 0 ? 0.12f : 0.34f * Tempo, spell.Windup);
+        f.Windup = f.WindupTotal;
+        f.CastAim = f.Aim;
+        f.CastCharge = charge;
+        f.Cooldowns[spell.Key] = Mathf.Max(0.05f, spell.Cooldown);
+        f.Notice = spell.DisplayName;
+        f.NoticeTime = f.WindupTotal + 0.4f;
+        return true;
+    }
+
+    private static void CancelCast(Fighter f)
+    {
+        if (f.Pending != null) f.Recovery = Mathf.Max(f.Recovery, 0.12f);
+        f.Pending = null;
+        f.Charging = false;
+        f.Charge = 0;
+    }
+
+    private void TickFighter(Fighter f, Controls c, float dt)
+    {
+        f.DashCooldown = Down(f.DashCooldown, dt);
+        f.Invulnerable = Down(f.Invulnerable, dt);
+        f.HitTime = Down(f.HitTime, dt);
+        f.Stun = Down(f.Stun, dt);
+        f.Recovery = Down(f.Recovery, dt);
+        f.GuardLock = Down(f.GuardLock, dt);
+        f.GuardRest = Down(f.GuardRest, dt);
+        f.ParryCooldown = Down(f.ParryCooldown, dt);
+        f.SlowTime = Down(f.SlowTime, dt);
+        f.NoticeTime = Down(f.NoticeTime, dt);
+        f.BarrierTime = Down(f.BarrierTime, dt);
+        if (f.BarrierTime <= 0) f.Barrier = 0;
+        foreach (string key in spells.Keys) f.Cooldowns[key] = Down(f.Cooldowns[key], dt);
+        if (f.Guarding)
+        {
+            f.GuardAge += dt;
+            f.GuardEnergy = Mathf.Max(0, f.GuardEnergy - dt * 12);
+            f.GuardRest = 0.65f;
+            if (f.GuardEnergy <= 0) BreakGuard(f);
+        }
+        else if (f.GuardRest <= 0) f.GuardEnergy = Mathf.Min(GuardMaximum, f.GuardEnergy + dt * 23);
+        if (f.Charging) f.Charge = Mathf.Min(f.Charge + dt, Mathf.Max(0.1f, spells["ChargedFireball"].ChargeTime));
+        Vector2 previous = f.Position;
+        if (f.DashTime > 0)
+        {
+            f.Position += f.DashDirection * (dt * 1030);
+            f.DashTime = Down(f.DashTime, dt);
+        }
+        else if (f.Stun <= 0)
+        {
+            float speed = Mathf.Max(50, MoveSpeed);
+            if (f.Guarding) speed *= 0.42f;
+            if (f.Charging) speed *= 0.64f;
+            if (f.Pending != null) speed *= 0.58f;
+            if (f.SlowTime > 0) speed *= Mathf.Clamp(f.SlowFactor, 0.2f, 1);
+            f.Position += Vector2.ClampMagnitude(c.Move, 1) * (dt * speed);
+        }
+        f.Position = Constrain(f.Position);
+        f.Velocity = (f.Position - previous) / dt;
+        if (f.Pending != null)
+        {
+            f.Windup -= dt;
+            if (f.Windup <= 0) ReleaseSpell(f);
+        }
+    }
+
+    private void ReleaseSpell(Fighter f)
+    {
+        var spell = f.Pending;
+        f.Pending = null;
+        f.Recovery = Mathf.Max(0.05f, spell.Recovery);
+        f.Casts++;
+        if (spell.Kind == ArenaSpellKind.Barrier)
+        {
+            f.Barrier = Mathf.Max(1, spell.BarrierCapacity);
+            f.BarrierTime = Mathf.Max(0.1f, spell.BarrierDuration);
+            Impact(f.Position, spell.FxPrefix, spell.Color, 125, 0.45f);
+            return;
+        }
+        AetheriaAudio.Instance?.PlaySfx("dash", 1.35f, 0.32f);
+        int count = Mathf.Clamp(spell.ProjectileCount, 1, 9);
+        float spread = Mathf.Clamp(spell.SpreadDegrees, 0, 120);
+        for (int i = 0; i < count; i++)
+        {
+            float angle = count == 1 ? 0 : Mathf.Lerp(-spread * 0.5f, spread * 0.5f, (float)i / (count - 1));
+            Launch(f, spell, Rotate(f.CastAim, angle), f.CastCharge);
+        }
+    }
+
+    private void Launch(Fighter f, SpellDefinition spell, Vector2 direction, float charge)
+    {
+        if (shots.Count >= 96) return;
+        float radius = Mathf.Clamp(spell.Radius, 2, 100) * Mathf.Lerp(1, 1.25f, charge);
+        Vector2 position = f.Position + direction * (BodyRadius + radius + 5);
+        int element = f.Index == 0 ? Element : 0;
+        string prefix = ElementArt(element);
+        Color tint = ElementColor(element);
+        var view = AcademyUi.Rect(projectileLayer, spell.Key + " projectile", position, Vector2.one * radius * 2);
+        Image(view, "Spell aura", Vector2.zero, Vector2.one * radius * 6, tint, AcademyUi.Halo);
+        var core = Circle(view, "Visible hit radius", Vector2.zero, radius * 2, tint);
+        var art = Image(view, "Animated spell", Vector2.zero, Vector2.one * radius * 6, Color.white, Sprite(prefix + "_1"));
+        art.preserveAspect = true;
+        if (element == 2)
+        {
+            // Local to the sprite, so the flash turns with reflected shots.
+            Vector2[] points = { new(-1.35f, 0), new(-0.2f, 0.36f), new(-0.38f, -0.22f), new(1.7f, 0.12f) };
+            for (int i = 1; i < points.Length; i++)
+            {
+                Vector2 d = points[i] - points[i-1];
+                var arc = Image(art.transform, "Lightning", (points[i] + points[i-1]) * (radius * 0.5f),
+                    new Vector2(radius * d.magnitude + 1, 2.5f), Color.white);
+                arc.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            }
+        }
+        shots.Add(new Shot
+        {
+            Owner = f.Index, Prefix = prefix, Tint = tint, Impact = element == 0 ? "glitter" : prefix, Spell = spell, Position = position, Direction = direction.normalized,
+            Damage = Mathf.Max(0, spell.Damage) * Mathf.Lerp(1, Mathf.Max(1, spell.ChargedDamageMultiplier), charge),
+            Speed = Mathf.Max(1, spell.Speed) * Mathf.Lerp(1, 1.15f, charge), Radius = radius,
+            Life = Mathf.Max(0.05f, spell.Lifetime), View = view, Art = art, Core = core
+        });
+        f.Projectiles++;
+    }
+
+    private Vector2 Constrain(Vector2 position)
+    {
+        position.x = Mathf.Clamp(position.x, Left, Right);
+        position.y = Mathf.Clamp(position.y, Bottom, Top);
+        foreach (var pillar in pillars)
+        {
+            Vector2 delta = position - pillar.Position;
+            float radius = pillar.Radius + BodyRadius;
+            if (delta.sqrMagnitude < radius * radius)
+                position = pillar.Position + (delta.sqrMagnitude > 0.001f ? delta.normalized : Vector2.up) * radius;
+        }
+        position.x = Mathf.Clamp(position.x, Left, Right);
+        position.y = Mathf.Clamp(position.y, Bottom, Top);
+        return position;
+    }
+
+    private void SeparateFighters()
+    {
+        Vector2 delta = fighters[1].Position - fighters[0].Position;
+        float distance = delta.magnitude;
+        if (distance >= BodyRadius * 2) return;
+        Vector2 push = (distance > 0.001f ? delta / distance : Vector2.right) * ((BodyRadius * 2 - distance) * 0.5f);
+        fighters[0].Position = Constrain(fighters[0].Position - push);
+        fighters[1].Position = Constrain(fighters[1].Position + push);
+    }
+
+    private void TickShots(float dt)
+    {
+        for (int i = shots.Count - 1; i >= 0; i--)
+        {
+            Shot shot = shots[i];
+            shot.Age += dt;
+            shot.Life -= dt;
+            Vector2 next = shot.Position + shot.Direction * (shot.Speed * dt);
+            if (shot.Life <= 0)
+            {
+                shot.View.gameObject.SetActive(false);
+                DestroyOwned(shot.View.gameObject);
+                shots.RemoveAt(i);
+                continue;
+            }
+            bool remove = false;
+            float nearest = 1;
+            bool coverHit = false;
+            foreach (var pillar in pillars)
+            {
+                if (!SegmentCircle(shot.Position, next, pillar.Position, pillar.Radius + shot.Radius, out float t) || t > nearest) continue;
+                nearest = t;
+                coverHit = true;
+            }
+            var target = fighters[1 - shot.Owner];
+            float hitTime = 0;
+            bool targetHit = target.Health > 0 && target.Invulnerable <= 0 && SegmentCircle(shot.Position, next, target.Position, BodyRadius + shot.Radius, out hitTime);
+            if (targetHit)
+            {
+                if (!coverHit || hitTime < nearest)
+                {
+                    shot.Position = Vector2.Lerp(shot.Position, next, hitTime);
+                    remove = ResolveHit(shot, target);
+                    coverHit = false;
+                    next = shot.Position;
+                }
+            }
+            if (coverHit)
+            {
+                next = Vector2.Lerp(shot.Position, next, nearest);
+                Impact(next, shot.Impact, shot.Tint, 60, 0.24f);
+                remove = true;
+            }
+            shot.Position = next;
+            if (next.x < Left - 22 || next.x > Right + 22 || next.y < Bottom - 22 || next.y > Top + 22) remove = true;
+            if (remove)
+            {
+                shot.View.gameObject.SetActive(false);
+                DestroyOwned(shot.View.gameObject);
+                shots.RemoveAt(i);
+                continue;
+            }
+            shot.View.anchoredPosition = shot.Position;
+            shot.Art.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(shot.Direction.y, shot.Direction.x) * Mathf.Rad2Deg + 180);
+            shot.Art.sprite = Sprite(shot.Prefix + "_" + (1 + (int)(shot.Age * 14) % 4)) ?? UiKit.Circle;
+            shot.Core.color = Color.Lerp(shot.Tint, Color.white, 0.2f + 0.12f * Mathf.Sin(shot.Age * 24));
+        }
+    }
+
+    // Сначала отражение и защита, затем урон. false оставляет отражённый снаряд в игре.
+    private bool ResolveHit(Shot shot, Fighter target)
+    {
+        bool front = Vector2.Dot(target.Aim, -shot.Direction) > 0.1f;
+        if (target.Guarding && front && target.ParryReady && target.GuardAge <= 0.16f && shot.Reflections < 4)
+        {
+            target.ParryReady = false;
+            target.Parries++;
+            target.GuardEnergy = Mathf.Min(GuardMaximum, target.GuardEnergy + 8);
+            int originalOwner = shot.Owner;
+            shot.Owner = target.Index;
+            shot.Direction = Direction(target.Position, fighters[originalOwner].Position, -shot.Direction);
+            shot.Position = target.Position + shot.Direction * (BodyRadius + shot.Radius + 6);
+            shot.Damage *= 1.15f;
+            shot.Speed *= 1.08f;
+            shot.Life = Mathf.Max(shot.Life, 0.7f);
+            shot.Reflections++;
+            Impact(target.Position, "glitter", AcademyUi.Gold, 105, 0.3f);
+            Notice(target, "ПАРИРОВАНИЕ — атака отражена", AcademyUi.Gold);
+            return false;
+        }
+        if (target.Barrier > 0)
+        {
+            target.Barrier = Mathf.Max(0, target.Barrier - shot.Damage);
+            target.Blocks++;
+            Impact(target.Position, "frost", AcademyUi.Cyan, 95, 0.3f);
+            Notice(target, "Ледяной щит поглотил удар", AcademyUi.Cyan);
+            return true;
+        }
+        if (target.Guarding && front)
+        {
+            target.GuardEnergy = Mathf.Max(0, target.GuardEnergy - shot.Damage * 1.4f);
+            target.GuardRest = 0.9f;
+            target.Blocks++;
+            Impact(target.Position, "glitter", AcademyUi.Cyan, 80, 0.25f);
+            if (AetheriaAudio.Instance != null) AetheriaAudio.Instance.PlaySfx("shield", 1.1f, 0.8f);
+            if (target.GuardEnergy <= 0) BreakGuard(target);
+            else Notice(target, "БЛОК", AcademyUi.Cyan);
+            return true;
+        }
+        float damage = Mathf.Min(target.Health, Mathf.Max(0, shot.Damage));
+        target.Health = Mathf.Max(0, target.Health - damage);
+        target.Invulnerable = 0.22f;
+        target.HitTime = 0.3f;
+        target.Stun = 0.13f;
+        LowerShield(target);
+        target.GuardRest = 0.9f;
+        CancelCast(target);
+        if (shot.Spell.SlowDuration > 0)
+        {
+            target.SlowTime = Mathf.Max(0, shot.Spell.SlowDuration);
+            target.SlowFactor = Mathf.Clamp(shot.Spell.SlowFactor, 0.2f, 1);
+        }
+        var attacker = fighters[shot.Owner];
+        attacker.Hits++;
+        attacker.DamageDealt += damage;
+        Impact(target.Position, shot.Impact, shot.Tint, 105, 0.34f);
+        if (AetheriaAudio.Instance != null)
+            AetheriaAudio.Instance.PlaySfx(damage >= MaximumHealth * 0.14f ? "hit" : "bump",
+                0.9f + UnityEngine.Random.value * 0.2f, Mathf.Clamp01(0.55f + damage / 90f));
+        FloatingText(target.Position + new Vector2(0, 72), "-" + Mathf.CeilToInt(damage), shot.Tint);
+        Notice(target, "ПОПАДАНИЕ", shot.Tint);
+        return true;
+    }
+
+    private static void LowerShield(Fighter f)
+    {
+        if (!f.Guarding) return;
+        f.Guarding = false;
+        f.ParryReady = false;
+        f.GuardLock = GuardCooldown;
+    }
+
+    private void BreakGuard(Fighter f)
+    {
+        LowerShield(f);
+        f.Stun = Mathf.Max(f.Stun, 0.28f);
+        f.GuardRest = 0.9f;
+        Notice(f, "БЛОК ПРОБИТ", new Color(1, 0.45f, 0.4f));
+    }
+
+    private void CheckResult()
+    {
+        if (finished || !Running) return;
+        if (fighters[0].Health > 0 && fighters[1].Health > 0 && elapsed < Mathf.Max(1, RoundSeconds)) return;
+        finished = true;
+        float difference = fighters[0].Health - fighters[1].Health;
+        bool draw = Mathf.Abs(difference) < 0.5f;
+        bool success = !draw && difference > 0;
+        string title = draw ? "Ничья" : success ? "Победа" : "Поражение";
+        string reason = elapsed >= Mathf.Max(1, RoundSeconds) ? "Время вышло" : "Нокаут";
+        string stats = reason + "   ·   " + Mathf.CeilToInt(Mathf.Min(elapsed, RoundSeconds)) + " с";
+        announcement.text = title.ToUpperInvariant();
+        Finish(success, title, stats);
+    }
+
+    private static float Down(float value, float dt)
+    {
+        return Mathf.Max(0, value - dt);
+    }
+
+    private static Vector2 Direction(Vector2 from, Vector2 to, Vector2 fallback)
+    {
+        Vector2 delta = to - from;
+        return delta.sqrMagnitude > 4 ? delta.normalized : fallback;
+    }
+
+    private static Vector2 Rotate(Vector2 direction, float degrees)
+    {
+        float radians = degrees * Mathf.Deg2Rad;
+        float sin = Mathf.Sin(radians);
+        float cos = Mathf.Cos(radians);
+        return new Vector2(direction.x * cos - direction.y * sin, direction.x * sin + direction.y * cos);
+    }
+
+    private static bool SegmentCircle(Vector2 from, Vector2 to, Vector2 center, float radius, out float time)
+    {
+        Vector2 offset = from - center;
+        Vector2 delta = to - from;
+        float c = Vector2.Dot(offset, offset) - radius * radius;
+        time = 0;
+        if (c <= 0) return true;
+        float a = Vector2.Dot(delta, delta);
+        if (a <= 0.00001f) return false;
+        float b = Vector2.Dot(offset, delta);
+        float discriminant = b * b - a * c;
+        if (discriminant < 0) return false;
+        time = (-b - Mathf.Sqrt(discriminant)) / a;
+        return time >= 0 && time <= 1;
+    }
+}
